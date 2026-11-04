@@ -9,11 +9,11 @@ var tile_map: TileMapLayer = null
 func _ready() -> void:
 	tile_map = $TileMapLayer
 	tile_map.update_internals() # Ensure the map is fully instantiated
-	spawn_location = get_tile($SpawnLocation.position)
+	spawn_location = get_tile(tile_map.local_to_map($SpawnLocation.position))
 	$SpawnLocation.visible = false
+	assign_tile_data()
 
-func get_tile(pos: Vector2i) -> MapTile:
-	var tile_pos = tile_map.local_to_map(pos)
+func get_tile(tile_pos: Vector2i) -> MapTile:
 	var source_id = tile_map.get_cell_source_id(tile_pos)
 	if source_id < 0:
 		return null
@@ -29,6 +29,11 @@ func get_tile(pos: Vector2i) -> MapTile:
 					return child
 	
 	return null
+
+func assign_tile_data() -> void:
+	for child in tile_map.get_children():
+		var tile = child as MapTile
+		tile.tile_pos = tile_map.local_to_map(tile.global_position)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:

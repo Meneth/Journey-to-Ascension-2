@@ -9,8 +9,8 @@ var map: Map = null
 func _ready() -> void:
 	map = $Map
 	pawn = pawn_scene.instantiate()
-	pawn.position = map.spawn_location.position
 	pawn.tile = map.spawn_location
+	pawn.update_position()
 	add_child(pawn)
 
 
