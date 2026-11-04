@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Incremental Scheduler"
-run/main_scene="uid://c3vyuv1iagjaa"
+run/main_scene="uid://djcopmdumsrbc"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://icon.svg"
 

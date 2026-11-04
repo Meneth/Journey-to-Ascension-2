@@ -22,10 +22,10 @@ func get_tile(tile_pos: Vector2i) -> MapTile:
 	if scene_source is TileSetScenesCollectionSource:
 		var alt_id = tile_map.get_cell_alternative_tile(tile_pos)
 		var scene = scene_source.get_scene_tile_scene(alt_id)
-		var tile_global_pos = tile_map.map_to_local(tile_pos)
+		var tile_local_pos = tile_map.map_to_local(tile_pos)
 		for child in tile_map.get_children():
 			if child.scene_file_path == scene.resource_path:
-				if child.global_position == tile_global_pos:
+				if child.position == tile_local_pos:
 					return child
 	
 	return null
@@ -33,7 +33,7 @@ func get_tile(tile_pos: Vector2i) -> MapTile:
 func assign_tile_data() -> void:
 	for child in tile_map.get_children():
 		var tile = child as MapTile
-		tile.tile_pos = tile_map.local_to_map(tile.global_position)
+		tile.tile_pos = tile_map.local_to_map(tile.position)
 
 func find_tile_data_for_scene(scene: PackedScene) -> Dictionary:
 	var tile_set = tile_map.tile_set
