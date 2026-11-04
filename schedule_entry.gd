@@ -2,7 +2,7 @@
 class_name ScheduleEntry
 extends Control
 
-enum Action { UP, DOWN, LEFT, RIGHT }
+enum Action { UP, DOWN, LEFT, RIGHT, NONE }
 
 @export var action: Action = Action.UP : set = _set_action
 

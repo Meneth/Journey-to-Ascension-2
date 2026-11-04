@@ -5,16 +5,18 @@
 
 [node name="ScheduleEntry" type="Control" unique_id=590055282]
 custom_minimum_size = Vector2(16, 16)
+custom_maximum_size = Vector2(16, 16)
+propagate_maximum_size = true
 layout_mode = 3
 anchor_right = 0.014
 anchor_bottom = 0.025
 offset_right = -0.12800026
 offset_bottom = -0.20000076
-grow_horizontal = 2
-grow_vertical = 2
 script = ExtResource("1_cfwsy")
 
 [node name="Icon" type="TextureRect" parent="." unique_id=385522831]
+custom_maximum_size = Vector2(16, 16)
+propagate_maximum_size = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
