@@ -1,8 +1,0 @@
-[gd_scene format=3 uid="uid://j6p85gds77ol"]
-
-[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map_tile.tscn" id="1_vd7qx"]
-
-[node name="RockTile" unique_id=253835656 instance=ExtResource("1_vd7qx")]
-
-[node name="ColorRect" parent="." index="0" unique_id=602336443]
-color = Color(0.50140655, 0.5014065, 0.5014065, 1)

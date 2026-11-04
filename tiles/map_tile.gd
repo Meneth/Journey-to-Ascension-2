@@ -3,6 +3,7 @@ class_name MapTile
 extends Area2D
 
 @export var traversible: bool
+@export var replacement_on_entering: PackedScene
 var tile_pos: Vector2i
 
 func is_traverisble() -> bool:

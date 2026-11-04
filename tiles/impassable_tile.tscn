@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://ckybydddqr2bp"]
+
+[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://tiles/map_tile.tscn" id="1_3abgg"]
+
+[node name="ImpassableTile" unique_id=2005301643 instance=ExtResource("1_3abgg")]
+
+[node name="ColorRect" parent="Control" parent_id_path=PackedInt32Array(1175435085) index="0" unique_id=602336443]
+color = Color(0.3515629, 0.3515629, 0.35156286, 1)

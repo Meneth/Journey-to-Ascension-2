@@ -4,10 +4,12 @@ extends Node2D
 
 var tile: MapTile = null
 var map: Map = null
+var play_area: PlayArea = null
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	map = $"../Map"
+	play_area = $".."
 
 func update_position() -> void:
 	position = tile.position
@@ -27,6 +29,5 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_down"):
 		target_tile = map.get_tile(tile.tile_pos + Vector2i(0, 1))
 	
-	if target_tile and target_tile.is_traverisble():
-		tile = target_tile
-		update_position()
+	if target_tile:
+		play_area.try_move_to(self, target_tile)

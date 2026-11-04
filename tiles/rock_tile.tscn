@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://cs7fvtgk3l1it"]
+
+[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://tiles/map_tile.tscn" id="1_q5unw"]
+[ext_resource type="PackedScene" uid="uid://w86odp7p1ekf" path="res://tiles/path_tile.tscn" id="2_3356l"]
+
+[node name="RockTile" unique_id=2005301643 instance=ExtResource("1_q5unw")]
+traversible = true
+replacement_on_entering = ExtResource("2_3356l")
+
+[node name="ColorRect" parent="Control" parent_id_path=PackedInt32Array(1175435085) index="0" unique_id=602336443]
+color = Color(0.7494183, 0.35124925, 0.07455831, 1)
