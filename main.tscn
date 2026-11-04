@@ -1,8 +1,19 @@
 [gd_scene format=3 uid="uid://djcopmdumsrbc"]
 
 [ext_resource type="PackedScene" uid="uid://c3vyuv1iagjaa" path="res://play_area.tscn" id="1_ig7tw"]
+[ext_resource type="PackedScene" uid="uid://lc2kspu52ihq" path="res://schedule.tscn" id="2_0xm2m"]
 
 [node name="Main" type="Node" unique_id=474178234]
 
 [node name="PlayArea" parent="." unique_id=1962010575 instance=ExtResource("1_ig7tw")]
 position = Vector2(82, 29)
+
+[node name="ScheduleView" parent="." unique_id=814315125 instance=ExtResource("2_0xm2m")]
+anchor_left = 0.069000006
+anchor_top = 0.37300003
+anchor_right = 0.59000003
+anchor_bottom = 0.41900003
+offset_left = 0.5119934
+offset_top = 0.29599
+offset_right = 0.5119629
+offset_bottom = 0.2079773

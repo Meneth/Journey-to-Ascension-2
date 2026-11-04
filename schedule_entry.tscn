@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://cb3cgjs07xbq"]
+
+[ext_resource type="Script" uid="uid://csj4li4gw1ot" path="res://schedule_entry.gd" id="1_cfwsy"]
+[ext_resource type="Texture2D" uid="uid://c40eb81xv12ar" path="res://icons/up.png" id="2_keojj"]
+
+[node name="ScheduleEntry" type="Control" unique_id=590055282]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 3
+anchor_right = 0.014
+anchor_bottom = 0.025
+offset_right = -0.12800026
+offset_bottom = -0.20000076
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cfwsy")
+
+[node name="Icon" type="TextureRect" parent="." unique_id=385522831]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_keojj")
+expand_mode = 1
