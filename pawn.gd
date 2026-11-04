@@ -18,15 +18,15 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var target_tile: MapTile = null
-	if Input.is_action_just_pressed("ui_left"):
+	if event.is_action_pressed("ui_left"):
 		target_tile = map.get_tile(tile.tile_pos + Vector2i(-1, 0))
-	if Input.is_action_just_pressed("ui_right"):
+	if event.is_action_pressed("ui_right"):
 		target_tile = map.get_tile(tile.tile_pos + Vector2i(1, 0))
-	if Input.is_action_just_pressed("ui_up"):
+	if event.is_action_pressed("ui_up"):
 		target_tile = map.get_tile(tile.tile_pos + Vector2i(0, -1))
-	if Input.is_action_just_pressed("ui_down"):
+	if event.is_action_pressed("ui_down"):
 		target_tile = map.get_tile(tile.tile_pos + Vector2i(0, 1))
 	
-	if target_tile:
+	if target_tile and target_tile.is_traverisble():
 		tile = target_tile
 		update_position()

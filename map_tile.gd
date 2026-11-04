@@ -2,8 +2,11 @@ class_name MapTile
 
 extends Area2D
 
+@export var traversible: bool
 var tile_pos: Vector2i
 
+func is_traverisble() -> bool:
+	return traversible
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
