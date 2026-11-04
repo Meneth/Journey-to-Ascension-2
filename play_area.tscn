@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://c3vyuv1iagjaa"]
+
+[ext_resource type="PackedScene" uid="uid://dk2jr81xreseh" path="res://map.tscn" id="1_63gna"]
+[ext_resource type="Script" uid="uid://cr4q7iin2ny65" path="res://play_area.gd" id="1_vkdyd"]
+[ext_resource type="PackedScene" uid="uid://d0xu4q01aby4a" path="res://pawn.tscn" id="2_vkdyd"]
+
+[node name="PlayArea" type="Node2D" unique_id=1962010575]
+script = ExtResource("1_vkdyd")
+pawn_scene = ExtResource("2_vkdyd")
+
+[node name="Map" parent="." unique_id=128680315 instance=ExtResource("1_63gna")]
