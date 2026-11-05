@@ -11,7 +11,8 @@ func _ready() -> void:
 	map = $"../Map"
 	play_area = $".."
 
-func update_position() -> void:
+func set_tile(new_tile: MapTile) -> void:
+	tile = new_tile
 	position = tile.position
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

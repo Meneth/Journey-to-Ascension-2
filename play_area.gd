@@ -13,20 +13,18 @@ func _ready() -> void:
 	map = $Map
 	schedule = $Schedule
 	pawn = pawn_scene.instantiate()
-	pawn.tile = map.spawn_location
-	pawn.update_position()
+	pawn.set_tile(map.spawn_location)
 	add_child(pawn)
 
 func try_move_to(pawn: Pawn, tile: MapTile) -> void:
 	if !tile or !tile.is_traverisble():
 		return
 	
-	pawn.tile = tile
-	pawn.update_position()
+	pawn.set_tile(tile)
 
 	if tile.replacement_on_entering:
 		map.replace_tile(tile, tile.replacement_on_entering)
-		pawn.tile = map.get_tile(tile.tile_pos)
+		pawn.set_tile(map.get_tile(tile.tile_pos))
 
 
 func handle_action(action: ScheduleEntry.Action) -> void:
