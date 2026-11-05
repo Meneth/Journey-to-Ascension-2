@@ -1,14 +1,6 @@
-[gd_scene format=3 uid="uid://lc2kspu52ihq"]
+[gd_scene format=3 uid="uid://du1dteri0imhc"]
 
-[ext_resource type="Script" uid="uid://cxistlpo516g2" path="res://schedule.gd" id="1_7rf78"]
+[ext_resource type="Script" uid="uid://ckw38s2bbna4c" path="res://schedule.gd" id="1_7rf78"]
 
-[node name="Schedule" type="HBoxContainer" unique_id=1176480003]
-custom_maximum_size = Vector2(-1, 16)
-anchors_preset = -1
-anchor_right = 0.521
-anchor_bottom = 0.015000001
-offset_right = -0.1920166
-offset_bottom = 46.28
-grow_horizontal = 2
-grow_vertical = 2
+[node name="Schedule" type="Node" unique_id=722711563]
 script = ExtResource("1_7rf78")

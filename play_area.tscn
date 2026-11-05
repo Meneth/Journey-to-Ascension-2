@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://dk2jr81xreseh" path="res://map.tscn" id="1_63gna"]
 [ext_resource type="Script" uid="uid://cr4q7iin2ny65" path="res://play_area.gd" id="1_vkdyd"]
 [ext_resource type="PackedScene" uid="uid://d0xu4q01aby4a" path="res://pawn.tscn" id="2_vkdyd"]
-[ext_resource type="PackedScene" uid="uid://lc2kspu52ihq" path="res://schedule.tscn" id="4_frxyd"]
+[ext_resource type="PackedScene" uid="uid://lc2kspu52ihq" path="res://schedule_view.tscn" id="4_frxyd"]
 
 [node name="PlayArea" type="Control" unique_id=2027076367]
 layout_mode = 3
@@ -16,7 +16,7 @@ pawn_scene = ExtResource("2_vkdyd")
 
 [node name="Map" parent="." unique_id=128680315 instance=ExtResource("1_63gna")]
 
-[node name="Schedule" parent="." unique_id=1176480003 instance=ExtResource("4_frxyd")]
+[node name="ScheduleView" parent="." unique_id=1176480003 instance=ExtResource("4_frxyd")]
 layout_mode = 1
 offset_left = 57.0
 offset_top = 212.0

@@ -6,15 +6,16 @@ extends Control
 
 var pawn: Pawn = null
 var map: Map = null
-var schedule: Schedule = null
+var schedule_view: ScheduleView = null
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	map = $Map
-	schedule = $Schedule
+	schedule_view = $ScheduleView
 	pawn = pawn_scene.instantiate()
 	pawn.set_tile(map.spawn_location)
 	add_child(pawn)
+	schedule_view.set_schedule(pawn.schedule)
 
 func try_move_to(pawn: Pawn, tile: MapTile) -> void:
 	if !tile or !tile.is_traverisble():
@@ -26,26 +27,6 @@ func try_move_to(pawn: Pawn, tile: MapTile) -> void:
 		map.replace_tile(tile, tile.replacement_on_entering)
 		pawn.set_tile(map.get_tile(tile.tile_pos))
 
-
-func handle_action(action: ScheduleEntry.Action) -> void:
-	var tile = pawn.tile
-	var target_tile: MapTile = null
-	match action:
-		ScheduleEntry.Action.LEFT:
-			target_tile = map.get_tile(tile.tile_pos + Vector2i(-1, 0))
-		ScheduleEntry.Action.RIGHT:
-			target_tile = map.get_tile(tile.tile_pos + Vector2i(1, 0))
-		ScheduleEntry.Action.UP:
-			target_tile = map.get_tile(tile.tile_pos + Vector2i(0, -1))
-		ScheduleEntry.Action.DOWN:
-			target_tile = map.get_tile(tile.tile_pos + Vector2i(0, 1))
-		
-	if target_tile:
-		try_move_to(pawn, target_tile)
-
-
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	var action := schedule.advance_and_return_action()
-	if action != ScheduleEntry.Action.NONE:
-		handle_action(action)
+	pass
