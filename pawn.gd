@@ -14,13 +14,15 @@ func _ready() -> void:
 	map = $"../Map"
 	play_area = $".."
 	schedule = SCHEDULE_SCENE.instantiate()
+	schedule.pawn = self
+	schedule.action_completed.connect(_on_action_completed)
 	add_child(schedule)
 
 func set_tile(new_tile: MapTile) -> void:
 	tile = new_tile
 	position = tile.position
 
-func handle_action(action: ScheduleEntry.Action) -> void:
+func get_target_tile(action: ScheduleEntry.Action) -> MapTile:
 	var target_tile: MapTile = null
 	match action:
 		ScheduleEntry.Action.LEFT:
@@ -31,13 +33,22 @@ func handle_action(action: ScheduleEntry.Action) -> void:
 			target_tile = map.get_tile(tile.tile_pos + Vector2i(0, -1))
 		ScheduleEntry.Action.DOWN:
 			target_tile = map.get_tile(tile.tile_pos + Vector2i(0, 1))
-		
+	
+	return target_tile
+
+func _on_action_completed(action: ScheduleEntry.Action) -> void:
+	var target_tile: MapTile = get_target_tile(action)
 	if target_tile:
 		play_area.try_move_to(self, target_tile)
 
+func calc_action_duration(action: ScheduleEntry.Action) -> float:
+	var target_tile: MapTile = get_target_tile(action)
+	
+	if !target_tile:
+		push_error("No target tile")
+	
+	return target_tile.calc_enter_cost()
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	var action := schedule.advance_and_return_action()
-	if action != ScheduleEntry.Action.NONE:
-		handle_action(action)
+	pass

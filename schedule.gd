@@ -5,11 +5,22 @@ extends Node
 
 var actions: Array[ScheduleEntry.Action] = []
 var next_action: int = 0
+var progress_towards_next_action: float = 0
+var pawn: Pawn = null
 
 signal action_added(action: ScheduleEntry.Action)
+signal action_completed(action: ScheduleEntry.Action)
 
-func _ready() -> void:
-	pass
+func _process(delta: float) -> void:
+	if next_action >= actions.size():
+		return
+	
+	progress_towards_next_action += delta
+	var duration := pawn.calc_action_duration(actions[next_action])
+	if progress_towards_next_action >= duration:
+		progress_towards_next_action -= duration
+		action_completed.emit(actions[next_action])
+		next_action += 1
 
 func _unhandled_input(event: InputEvent) -> void:
 	var new_action = -1
@@ -29,10 +40,3 @@ func _unhandled_input(event: InputEvent) -> void:
 func add_action(action: ScheduleEntry.Action) -> void:
 	actions.append(action)
 	action_added.emit(action)
-
-func advance_and_return_action() -> ScheduleEntry.Action:
-	if next_action < actions.size():
-		next_action += 1
-		return actions[next_action - 1]
-	
-	return ScheduleEntry.Action.NONE

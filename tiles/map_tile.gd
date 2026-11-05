@@ -4,10 +4,14 @@ extends Area2D
 
 @export var traversible: bool
 @export var replacement_on_entering: PackedScene
+@export var enter_cost: float
 var tile_pos: Vector2i
 
 func is_traverisble() -> bool:
 	return traversible
+
+func calc_enter_cost() -> float:
+	return enter_cost
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
