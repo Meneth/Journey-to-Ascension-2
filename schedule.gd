@@ -11,8 +11,11 @@ var pawn: Pawn = null
 signal action_added(action: ScheduleEntry.Action)
 signal action_completed(action: ScheduleEntry.Action)
 
+func has_remaining_actions() -> bool:
+	return next_action < actions.size()
+
 func _process(delta: float) -> void:
-	if next_action >= actions.size():
+	if not is_active():
 		return
 	
 	progress_towards_next_action += delta
@@ -40,3 +43,6 @@ func _unhandled_input(event: InputEvent) -> void:
 func add_action(action: ScheduleEntry.Action) -> void:
 	actions.append(action)
 	action_added.emit(action)
+
+func is_active() -> bool:
+	return has_remaining_actions() and pawn.play_area.is_active

@@ -36,6 +36,9 @@ func get_target_tile(action: ScheduleEntry.Action) -> MapTile:
 	
 	return target_tile
 
+func is_acting() -> bool:
+	return schedule.is_active()
+
 func _on_action_completed(action: ScheduleEntry.Action) -> void:
 	var target_tile: MapTile = get_target_tile(action)
 	if target_tile:

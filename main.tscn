@@ -1,11 +1,30 @@
 [gd_scene format=3 uid="uid://djcopmdumsrbc"]
 
+[ext_resource type="Script" uid="uid://dc610gv6rrwjv" path="res://main.gd" id="1_0xm2m"]
 [ext_resource type="PackedScene" uid="uid://c3vyuv1iagjaa" path="res://play_area.tscn" id="1_ig7tw"]
 
-[node name="Main" type="Node" unique_id=474178234]
+[node name="Main" type="Control" unique_id=1511030784]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_0xm2m")
 
-[node name="PlayArea" parent="." unique_id=1962010575 instance=ExtResource("1_ig7tw")]
-offset_left = 82.0
-offset_top = 29.0
-offset_right = 67.76001
-offset_bottom = 111.0
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1288970154]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="EnergyBar" type="ProgressBar" parent="VBoxContainer" unique_id=682215699]
+layout_mode = 2
+value = 20.0
+rounded = true
+allow_greater = true
+
+[node name="PlayArea" parent="VBoxContainer" unique_id=1962010575 instance=ExtResource("1_ig7tw")]
+layout_mode = 2

@@ -3,7 +3,13 @@
 [ext_resource type="TileSet" uid="uid://nj874g6ix4hk" path="res://map_1.tres" id="2_wijl4"]
 [ext_resource type="Script" uid="uid://bfrpmcn62dssv" path="res://map.gd" id="3_e0an3"]
 
-[node name="Map" type="Node2D" unique_id=1794280583]
+[node name="Map" type="Control" unique_id=888292794]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("3_e0an3")
 
 [node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=1060293920]
@@ -11,6 +17,7 @@ tile_map_data = PackedByteArray("AAAAAAAAAAAAAAAAAwAAAAEAAAAAAAAAAwAAAAIAAAAAAAA
 tile_set = ExtResource("2_wijl4")
 
 [node name="SpawnLocation" type="ColorRect" parent="." unique_id=1822394952]
+layout_mode = 0
 offset_left = 43.0
 offset_top = 43.0
 offset_right = 53.0

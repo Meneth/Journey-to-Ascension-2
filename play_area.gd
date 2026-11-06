@@ -7,6 +7,7 @@ extends Control
 var pawn: Pawn = null
 var map: Map = null
 var schedule_view: ScheduleView = null
+var is_active := true
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:

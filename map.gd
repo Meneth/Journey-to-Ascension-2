@@ -1,6 +1,6 @@
 class_name Map
 
-extends Node2D
+extends Control
 
 var spawn_location: MapTile = null
 var tile_map: TileMapLayer = null
