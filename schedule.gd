@@ -9,6 +9,7 @@ var progress_towards_next_action: float = 0.0
 var pawn: Pawn = null
 
 signal action_added(action: ScheduleEntry.Action)
+signal action_removed(index: int)
 signal action_completed(action: ScheduleEntry.Action)
 
 func has_remaining_actions() -> bool:
@@ -36,6 +37,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		new_action = ScheduleEntry.Action.UP
 	if event.is_action_pressed("ui_down"):
 		new_action = ScheduleEntry.Action.DOWN
+	if event.is_action_pressed("ui_text_backspace") and not actions.is_empty():
+		actions.pop_back()
+		action_removed.emit(actions.size())
+		next_action = min(next_action, actions.size())
 
 	if new_action >= 0:
 		add_action(new_action)
