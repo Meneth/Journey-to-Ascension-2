@@ -22,6 +22,10 @@ func set_tile(new_tile: MapTile) -> void:
 	tile = new_tile
 	position = tile.position
 
+func restart(new_tile: MapTile) -> void:
+	set_tile(new_tile)
+	schedule.restart()
+
 func get_target_tile(action: ScheduleEntry.Action) -> MapTile:
 	var target_tile: MapTile = null
 	match action:

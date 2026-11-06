@@ -18,6 +18,10 @@ func _ready() -> void:
 	add_child(pawn)
 	schedule_view.set_schedule(pawn.schedule)
 
+func restart_loop() -> void:
+	map.reset()
+	pawn.restart(map.spawn_location)
+
 func try_move_to(pawn: Pawn, tile: MapTile) -> void:
 	if !tile or !tile.is_traverisble():
 		return

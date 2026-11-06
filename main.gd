@@ -1,6 +1,6 @@
 extends Control
 
-var max_energy := 100.0
+var max_energy := 25.0
 var remaining_energy := max_energy
 var play_area: PlayArea = null
 
@@ -13,9 +13,10 @@ func _ready() -> void:
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	if play_area.pawn.is_acting():
-		remaining_energy -= delta * 20
+		remaining_energy -= delta * 10
 	if remaining_energy <= 0:
-		remaining_energy = 0
-		play_area.is_active = false
+		remaining_energy = max_energy
+		play_area.restart_loop()
+		# play_area.is_active = false
 	
 	$VBoxContainer/EnergyBar.value = remaining_energy

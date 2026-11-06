@@ -5,7 +5,7 @@ extends Node
 
 var actions: Array[ScheduleEntry.Action] = []
 var next_action: int = 0
-var progress_towards_next_action: float = 0
+var progress_towards_next_action: float = 0.0
 var pawn: Pawn = null
 
 signal action_added(action: ScheduleEntry.Action)
@@ -46,3 +46,7 @@ func add_action(action: ScheduleEntry.Action) -> void:
 
 func is_active() -> bool:
 	return has_remaining_actions() and pawn.play_area.is_active
+
+func restart() -> void:
+	next_action = 0
+	progress_towards_next_action = 0.0
