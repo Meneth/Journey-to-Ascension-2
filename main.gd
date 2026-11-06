@@ -8,6 +8,7 @@ var play_area: PlayArea = null
 func _ready() -> void:
 	play_area = $VBoxContainer/PlayArea
 	$VBoxContainer/EnergyBar.max_value = max_energy
+	play_area.mana_tile_interacted_with.connect(_on_mana_tile_interacted_with)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -20,3 +21,9 @@ func _process(delta: float) -> void:
 		# play_area.is_active = false
 	
 	$VBoxContainer/EnergyBar.value = remaining_energy
+
+func _on_mana_tile_interacted_with() -> void:
+	max_energy += 3
+	remaining_energy += 3
+	$VBoxContainer/EnergyBar.value = remaining_energy
+	$VBoxContainer/EnergyBar.max_value = max_energy

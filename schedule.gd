@@ -37,6 +37,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		new_action = ScheduleEntry.Action.UP
 	if event.is_action_pressed("ui_down"):
 		new_action = ScheduleEntry.Action.DOWN
+	if event.is_action_pressed("interact"):
+		new_action = ScheduleEntry.Action.INTERACT
 	if event.is_action_pressed("ui_text_backspace") and not actions.is_empty():
 		actions.pop_back()
 		action_removed.emit(actions.size())

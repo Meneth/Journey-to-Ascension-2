@@ -22,8 +22,9 @@ func set_tile(new_tile: MapTile) -> void:
 	tile = new_tile
 	position = tile.position
 
-func restart(new_tile: MapTile) -> void:
-	set_tile(new_tile)
+func restart(new_map: Map) -> void:
+	map = new_map
+	set_tile(map.spawn_location)
 	schedule.restart()
 
 func get_target_tile(action: ScheduleEntry.Action) -> MapTile:
@@ -37,6 +38,8 @@ func get_target_tile(action: ScheduleEntry.Action) -> MapTile:
 			target_tile = map.get_tile(tile.tile_pos + Vector2i(0, -1))
 		ScheduleEntry.Action.DOWN:
 			target_tile = map.get_tile(tile.tile_pos + Vector2i(0, 1))
+		_:
+			target_tile = tile
 	
 	return target_tile
 
@@ -45,16 +48,27 @@ func is_acting() -> bool:
 
 func _on_action_completed(action: ScheduleEntry.Action) -> void:
 	var target_tile: MapTile = get_target_tile(action)
-	if target_tile:
+	if not target_tile:
+		push_error("No target tile")
+		return
+	
+	if ScheduleEntry.is_move_action(action):
 		play_area.try_move_to(self, target_tile)
+	elif action == ScheduleEntry.Action.INTERACT:
+		play_area.interact_with(self, target_tile)
 
 func calc_action_duration(action: ScheduleEntry.Action) -> float:
 	var target_tile: MapTile = get_target_tile(action)
 	
 	if !target_tile:
 		push_error("No target tile")
+		return 0
 	
-	return target_tile.calc_enter_cost()
+	if ScheduleEntry.is_move_action(action):
+		return target_tile.calc_enter_cost()
+	elif action == ScheduleEntry.Action.INTERACT:
+		return target_tile.calc_interaction_cost()
+	return 0
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:

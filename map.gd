@@ -5,13 +5,14 @@ extends Control
 var spawn_location: MapTile = null
 var tile_map: TileMapLayer = null
 
-const ORIGINAL_MAP_FILE = preload("res://tile_map_layer.tscn")
-
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	tile_map = $TileMapLayer
 	$SpawnLocation.visible = false
-	reset()
+	tile_map.update_internals() # Ensure the map is fully instantiated
+	
+	spawn_location = get_tile(tile_map.local_to_map($SpawnLocation.position))
+	assign_tile_data()
 
 func get_tile(tile_pos: Vector2i) -> MapTile:
 	var source_id = tile_map.get_cell_source_id(tile_pos)
@@ -71,17 +72,6 @@ func replace_tile(tile: MapTile, replacement: PackedScene) -> MapTile:
 	var return_tile = get_tile(tile.tile_pos)
 	return_tile.tile_pos = tile.tile_pos
 	return return_tile
-
-func reset() -> void:
-	var fresh_map = ORIGINAL_MAP_FILE.instantiate()
-	add_child(fresh_map)
-	move_child(fresh_map, tile_map.get_index())
-	tile_map.queue_free()
-	tile_map = fresh_map
-	tile_map.update_internals() # Ensure the map is fully instantiated
-	
-	spawn_location = get_tile(tile_map.local_to_map($SpawnLocation.position))
-	assign_tile_data()
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:

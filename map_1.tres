@@ -2,10 +2,12 @@
 
 [ext_resource type="PackedScene" uid="uid://w86odp7p1ekf" path="res://tiles/path_tile.tscn" id="1_ujgj0"]
 [ext_resource type="PackedScene" uid="uid://ckybydddqr2bp" path="res://tiles/impassable_tile.tscn" id="2_02c43"]
+[ext_resource type="PackedScene" uid="uid://df2ojue2r3kr7" path="res://tiles/mana_tile.tscn" id="2_2qcjp"]
 [ext_resource type="PackedScene" uid="uid://cs7fvtgk3l1it" path="res://tiles/rock_tile.tscn" id="3_f8qyb"]
 
 [sub_resource type="TileSetScenesCollectionSource" id="TileSetScenesCollectionSource_e6lj2"]
 scenes/1/scene = ExtResource("1_ujgj0")
+scenes/2/scene = ExtResource("2_2qcjp")
 scenes/3/scene = ExtResource("2_02c43")
 scenes/4/scene = ExtResource("3_f8qyb")
 

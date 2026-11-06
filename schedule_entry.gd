@@ -2,7 +2,7 @@
 class_name ScheduleEntry
 extends Control
 
-enum Action { UP, DOWN, LEFT, RIGHT, NONE }
+enum Action { UP, DOWN, LEFT, RIGHT, INTERACT, NONE }
 
 @export var action: Action = Action.UP : set = _set_action
 
@@ -11,6 +11,7 @@ const ICONS := {
 	Action.DOWN: preload("res://icons/down.png"),
 	Action.LEFT: preload("res://icons/left.png"),
 	Action.RIGHT: preload("res://icons/right.png"),
+	Action.INTERACT: preload("res://icons/interact.png"),
 }
 
 func _set_action(value: Action) -> void:
@@ -24,3 +25,10 @@ func _update_icon() -> void:
 	var icon := get_node_or_null("Icon") as TextureRect
 	if icon and ICONS.has(action):
 		icon.texture = ICONS[action]
+
+static func is_move_action(action: Action) -> bool:
+	match action:
+		Action.LEFT, Action.RIGHT, Action.UP, Action.DOWN:
+			return true
+		_:
+			return false
