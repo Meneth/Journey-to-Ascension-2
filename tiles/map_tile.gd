@@ -36,13 +36,13 @@ func get_tooltip_contents() -> String:
 	if interaction_time > 0:
 		ret += "\nInteraction energy cost: %d" % interaction_time
 		if interaction_item != Inventory.Item.NONE:
-			ret += "\nUses granted_item: %s" % Inventory.ItemNames[interaction_item]
+			ret += "\nUses item: %s" % Inventory.ItemNames[interaction_item]
 	if max_energy_granted > 0:
-		ret += "\nIncreases Max Energy by %d" % max_energy_granted
+		ret += "\nPermanently increases Max Energy by %d" % max_energy_granted
 	if energy_granted > 0:
 		ret += "\nIncreases Energy by %d" % energy_granted
 	if granted_item != Inventory.Item.NONE:
-		ret += "\nGives granted_item: %s" % Inventory.ItemNames[granted_item]
+		ret += "\nGives item: %s" % Inventory.ItemNames[granted_item]
 
 	return ret.trim_prefix("\n")
 
