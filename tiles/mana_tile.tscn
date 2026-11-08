@@ -8,5 +8,5 @@ script = ExtResource("2_2nk0k")
 traversible = true
 enter_cost = 0.1
 
-[node name="ColorRect" parent="Control" parent_id_path=PackedInt32Array(1175435085) index="0" unique_id=602336443]
+[node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.23744014, 0.41491488, 1, 1)
