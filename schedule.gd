@@ -5,7 +5,7 @@ extends Node
 
 var actions: Array[ScheduleEntry.Action] = []
 var next_action: int = 0
-var progress_towards_next_action: float = 0.0
+var progress_towards_next_action: int = 0
 var pawn: Pawn = null
 
 signal action_added(action: ScheduleEntry.Action)
@@ -17,9 +17,9 @@ func tick(energy_per_tick: int) -> void:
 		return
 
 	var action = actions[next_action]
-	if not pawn.is_action_legal(action):
+	while not pawn.is_action_legal(action) and next_action < actions.size():
 		next_action += 1
-		return
+		action = actions[next_action]
 	
 	progress_towards_next_action += energy_per_tick
 	var cost: int = pawn.calc_action_cost(action)
@@ -29,7 +29,11 @@ func tick(energy_per_tick: int) -> void:
 		next_action += 1
 
 func has_remaining_actions() -> bool:
-	return next_action < actions.size()
+	for i in range(next_action, actions.size()):
+		if pawn.is_action_legal(actions[i]):
+			return true
+
+	return false
 
 func _unhandled_input(event: InputEvent) -> void:
 	var new_action = -1
