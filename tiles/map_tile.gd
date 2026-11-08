@@ -35,7 +35,7 @@ func get_tooltip_contents() -> String:
 	if interaction_time > 0:
 		ret += "Interaction time: %.1fs" % interaction_time
 		if interaction_item != Inventory.Item.NONE:
-			ret += "\nUses item: %s" % Inventory.Item.keys()[interaction_item]
+			ret += "\nUses item: %s" % Inventory.ItemNames[interaction_item]
 
 	return ret
 

@@ -3,6 +3,9 @@ class_name Inventory
 extends Control
 
 enum Item { NONE, AMBIENT_ENERGY }
+static var ItemNames: Dictionary[Item, String] = {
+	Item.AMBIENT_ENERGY: "Ambient Energy"
+}
 
 const ENTRY_SCENE := preload("res://inventory_entry.tscn")
 
