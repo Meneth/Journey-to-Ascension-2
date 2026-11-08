@@ -9,9 +9,11 @@ var inventory: Inventory = null
 func _ready() -> void:
 	play_area = $VBoxContainer/PlayArea
 	inventory = $Inventory
+	play_area.inventory = inventory
 	update_energy_bar()
 	play_area.tile_interacted_with.connect(_on_tile_interacted_with)
 	inventory.used_item.connect(_on_item_used)
+	play_area.entered_tile.connect(inventory._on_entered_tile)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

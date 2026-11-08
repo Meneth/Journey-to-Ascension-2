@@ -18,12 +18,17 @@ func has_remaining_actions() -> bool:
 func _process(delta: float) -> void:
 	if not is_active():
 		return
+
+	var action = actions[next_action]
+	if not pawn.is_action_legal(action):
+		next_action += 1
+		return
 	
 	progress_towards_next_action += delta
-	var duration := pawn.calc_action_duration(actions[next_action])
+	var duration := pawn.calc_action_duration(action)
 	if progress_towards_next_action >= duration:
 		progress_towards_next_action -= duration
-		action_completed.emit(actions[next_action])
+		action_completed.emit(action)
 		next_action += 1
 
 func _unhandled_input(event: InputEvent) -> void:

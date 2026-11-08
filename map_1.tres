@@ -4,12 +4,16 @@
 [ext_resource type="PackedScene" uid="uid://ckybydddqr2bp" path="res://tiles/impassable_tile.tscn" id="2_02c43"]
 [ext_resource type="PackedScene" uid="uid://df2ojue2r3kr7" path="res://tiles/mana_tile.tscn" id="2_2qcjp"]
 [ext_resource type="PackedScene" uid="uid://cs7fvtgk3l1it" path="res://tiles/rock_tile.tscn" id="3_f8qyb"]
+[ext_resource type="PackedScene" uid="uid://wsbnu1idc3dm" path="res://tiles/ambient_energy_tile.tscn" id="5_ry0b0"]
+[ext_resource type="PackedScene" uid="uid://bes1nu6r5hw55" path="res://tiles/meditation_tile.tscn" id="6_70bnf"]
 
 [sub_resource type="TileSetScenesCollectionSource" id="TileSetScenesCollectionSource_e6lj2"]
 scenes/1/scene = ExtResource("1_ujgj0")
 scenes/2/scene = ExtResource("2_2qcjp")
 scenes/3/scene = ExtResource("2_02c43")
 scenes/4/scene = ExtResource("3_f8qyb")
+scenes/5/scene = ExtResource("5_ry0b0")
+scenes/6/scene = ExtResource("6_70bnf")
 
 [resource]
 tile_size = Vector2i(32, 32)

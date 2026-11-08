@@ -23,6 +23,9 @@ func use_item(item: Item) -> void:
 func add_item(item: Item) -> void:
 	items[item] = get_item_count(item) + 1
 
+func has_item(item: Item) -> bool:
+	return get_item_count(item) > 0 or item == Item.NONE
+
 func _on_entered_tile(tile: MapTile) -> void:
 	if tile.item != Item.NONE:
-		add_item(tile.item )
+		add_item(tile.item)

@@ -70,6 +70,15 @@ func calc_action_duration(action: ScheduleEntry.Action) -> float:
 		return target_tile.calc_interaction_cost()
 	return 0
 
+func is_action_legal(action: ScheduleEntry.Action) -> bool:
+	var target_tile: MapTile = get_target_tile(action)
+	
+	if !target_tile:
+		push_error("No target tile")
+		return false
+
+	return play_area.is_action_legal(target_tile, action)
+
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass
