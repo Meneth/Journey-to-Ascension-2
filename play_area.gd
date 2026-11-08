@@ -4,7 +4,8 @@ extends Control
 
 @export var pawn_scene: PackedScene
 const ORIGINAL_MAP_FILE = preload("res://map.tscn")
-signal mana_tile_interacted_with()
+signal tile_interacted_with()
+signal entered_tile(tile: MapTile)
 
 var pawn_singleton: Pawn = null
 var map: Map = null
@@ -47,11 +48,13 @@ func try_move_to(pawn: Pawn, tile: MapTile) -> void:
 	if tile.replacement_on_entering:
 		map.replace_tile(tile, tile.replacement_on_entering)
 		pawn.set_tile(map.get_tile(tile.tile_pos))
+	
+	entered_tile.emit(tile)
+
 
 func interact_with(_pawn: Pawn, tile: MapTile) -> void:
 	tile_interact_counts[tile.tile_pos] = tile_interact_counts.get(tile.tile_pos, 0) + 1
-	# TODO - Handle future interaction types
-	mana_tile_interacted_with.emit()
+	tile_interacted_with.emit(tile)
 	map.get_tile(tile.tile_pos).interaction_count += 1
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.

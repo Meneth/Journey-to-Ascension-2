@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dc610gv6rrwjv" path="res://main.gd" id="1_0xm2m"]
 [ext_resource type="PackedScene" uid="uid://c3vyuv1iagjaa" path="res://play_area.tscn" id="1_ig7tw"]
+[ext_resource type="Script" uid="uid://c6dusljpgya8h" path="res://inventory.gd" id="3_h2yge"]
 
 [node name="Main" type="Control" unique_id=1511030784]
 layout_mode = 3
@@ -39,3 +40,12 @@ vertical_alignment = 1
 
 [node name="PlayArea" parent="VBoxContainer" unique_id=1962010575 instance=ExtResource("1_ig7tw")]
 layout_mode = 2
+
+[node name="Inventory" type="Control" parent="." unique_id=1430795793]
+anchors_preset = 0
+offset_left = 416.0
+offset_top = 43.0
+offset_right = 456.0
+offset_bottom = 83.0
+script = ExtResource("3_h2yge")
+metadata/_custom_type_script = "uid://c6dusljpgya8h"

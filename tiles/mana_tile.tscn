@@ -5,9 +5,10 @@
 
 [node name="ManaTile" unique_id=2005301643 instance=ExtResource("1_2nk0k")]
 script = ExtResource("2_2nk0k")
+display_name = "Mana"
 traversible = true
 enter_cost = 0.1
-display_name = "Mana"
+max_energy_granted = 3
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.23744014, 0.41491488, 1, 1)

@@ -3,12 +3,15 @@ extends Control
 var max_energy := 25.0
 var remaining_energy := max_energy
 var play_area: PlayArea = null
+var inventory: Inventory = null
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	play_area = $VBoxContainer/PlayArea
+	inventory = $Inventory
 	update_energy_bar()
-	play_area.mana_tile_interacted_with.connect(_on_mana_tile_interacted_with)
+	play_area.tile_interacted_with.connect(_on_tile_interacted_with)
+	inventory.used_item.connect(_on_item_used)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -27,7 +30,12 @@ func update_energy_bar() -> void:
 	$VBoxContainer/PanelContainer/EnergyBar.max_value = max_energy
 	$VBoxContainer/PanelContainer/Label.text = "%d/%d" % [remaining_energy, max_energy]
 
-func _on_mana_tile_interacted_with() -> void:
-	max_energy += 3
-	remaining_energy += 3
+func _on_tile_interacted_with(tile: MapTile) -> void:
+	max_energy += tile.max_energy_granted
+	remaining_energy += tile.max_energy_granted + tile.energy_granted
 	update_energy_bar()
+
+func _on_item_used(item: Inventory.Item) -> void:
+	match item:
+		Inventory.Item.AMBIENT_ENERGY:
+			remaining_energy += 10

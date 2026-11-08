@@ -2,10 +2,17 @@ class_name MapTile
 
 extends Control
 
+@export var display_name: String
 @export var traversible: bool
 @export var replacement_on_entering: PackedScene
 @export var enter_cost: float
-@export var display_name: String
+@export var item: Inventory.Item
+
+@export_group("Interaction")
+@export var interaction_item: Inventory.Item
+@export var max_energy_granted: int = 0
+@export var energy_granted: int = 0
+
 var tile_pos: Vector2i
 var interaction_count: int = 0
 
