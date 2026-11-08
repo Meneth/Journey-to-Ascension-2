@@ -1,11 +1,13 @@
 class_name MapTile
 
-extends Area2D
+extends Control
 
 @export var traversible: bool
 @export var replacement_on_entering: PackedScene
 @export var enter_cost: float
+@export var display_name: String
 var tile_pos: Vector2i
+var interaction_count: int = 0
 
 func is_traverisble() -> bool:
 	return traversible
@@ -19,11 +21,16 @@ func calc_interaction_cost() -> float:
 func can_interact() -> bool:
 	return false
 
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	pass # Replace with function body.
+func get_tooltip_contents() -> String:
+	var ret := ""
+	var interaction_time = calc_interaction_cost()
+	if interaction_time > 0:
+		ret += "Interaction time: %.1fs" % interaction_time
+	return ret
 
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
+func _get_tooltip(at_position: Vector2) -> String:
+	var contents := get_tooltip_contents()
+	if !contents:
+		return display_name
+	
+	return display_name + "\n" + contents

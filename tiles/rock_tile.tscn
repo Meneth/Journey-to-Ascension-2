@@ -7,6 +7,7 @@
 traversible = true
 replacement_on_entering = ExtResource("2_3356l")
 enter_cost = 0.5
+display_name = "Rock"
 
-[node name="ColorRect" parent="Control" parent_id_path=PackedInt32Array(1175435085) index="0" unique_id=602336443]
+[node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.7494183, 0.35124925, 0.07455831, 1)
