@@ -34,8 +34,8 @@ func has_item(item: Item) -> bool:
 	return get_item_count(item) > 0 or item == Item.NONE
 
 func _on_entered_tile(tile: MapTile) -> void:
-	if tile.item != Item.NONE:
-		add_item(tile.item)
+	if tile.granted_item != Item.NONE:
+		add_item(tile.granted_item)
 
 func render_item_list() -> void:
 	for node in get_children():
