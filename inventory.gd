@@ -4,7 +4,7 @@ extends Control
 
 enum Item { NONE, AMBIENT_ENERGY }
 
-signal used_item(item: Item)
+const ENTRY_SCENE := preload("res://inventory_entry.tscn")
 
 var items: Dictionary[Item, int] = {}
 
@@ -12,16 +12,20 @@ func get_item_count(item: Item) -> int:
 	return items.get(item, 0)
 
 func use_item(item: Item) -> void:
+	if item == Item.NONE:
+		return
+
 	var item_count := get_item_count(item)
 	if item_count <= 0:
 		push_error("Trying to use item you don't have")
 		return
 	
 	items[item] -= 1
-	used_item.emit(item)
+	render_item_list()
 
 func add_item(item: Item) -> void:
 	items[item] = get_item_count(item) + 1
+	render_item_list()
 
 func has_item(item: Item) -> bool:
 	return get_item_count(item) > 0 or item == Item.NONE
@@ -29,3 +33,14 @@ func has_item(item: Item) -> bool:
 func _on_entered_tile(tile: MapTile) -> void:
 	if tile.item != Item.NONE:
 		add_item(tile.item)
+
+func render_item_list() -> void:
+	for node in get_children():
+		remove_child(node)
+		node.queue_free()
+	
+	for item in Item.values():
+		if items.has(item):
+			var entry = ENTRY_SCENE.instantiate()
+			entry.setup(item, get_item_count(item))
+			add_child(entry)
