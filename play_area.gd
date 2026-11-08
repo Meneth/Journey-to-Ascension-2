@@ -14,7 +14,6 @@ var is_active := true
 var tile_interact_counts: Dictionary[Vector2i, int] = {}
 var inventory: Inventory = null
 
-# Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	map = $Map
 	schedule_view = $ScheduleView
@@ -23,6 +22,9 @@ func _ready() -> void:
 	pawn_singleton.restart(map)
 	schedule_view.set_schedule(pawn_singleton.schedule)
 	start_loop()
+
+func tick(energy_per_tick: int) -> void:
+	pawn_singleton.tick(energy_per_tick)
 
 func start_loop() -> void:
 	for tile_pos in tile_interact_counts:
@@ -60,14 +62,10 @@ func interact_with(_pawn: Pawn, tile: MapTile) -> void:
 
 func is_action_legal(target_tile: MapTile, action: ScheduleEntry.Action) -> bool:
 	if ScheduleEntry.is_move_action(action):
-		return target_tile.traversible
+		return target_tile.is_traverisble()
 	elif action == ScheduleEntry.Action.INTERACT:
 		if not target_tile.can_interact():
 			return false
 		return inventory.has_item(target_tile.interaction_item)
 	
 	return true
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass

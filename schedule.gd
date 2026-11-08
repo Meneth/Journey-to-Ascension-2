@@ -12,10 +12,7 @@ signal action_added(action: ScheduleEntry.Action)
 signal action_removed(index: int)
 signal action_completed(action: ScheduleEntry.Action)
 
-func has_remaining_actions() -> bool:
-	return next_action < actions.size()
-
-func _process(delta: float) -> void:
+func tick(energy_per_tick: int) -> void:
 	if not is_active():
 		return
 
@@ -24,12 +21,15 @@ func _process(delta: float) -> void:
 		next_action += 1
 		return
 	
-	progress_towards_next_action += delta
-	var duration := pawn.calc_action_duration(action)
-	if progress_towards_next_action >= duration:
-		progress_towards_next_action -= duration
+	progress_towards_next_action += energy_per_tick
+	var cost: int = pawn.calc_action_cost(action)
+	if progress_towards_next_action >= cost:
+		progress_towards_next_action -= cost
 		action_completed.emit(action)
 		next_action += 1
+
+func has_remaining_actions() -> bool:
+	return next_action < actions.size()
 
 func _unhandled_input(event: InputEvent) -> void:
 	var new_action = -1
@@ -61,4 +61,4 @@ func is_active() -> bool:
 
 func restart() -> void:
 	next_action = 0
-	progress_towards_next_action = 0.0
+	progress_towards_next_action = 0

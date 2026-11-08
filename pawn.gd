@@ -9,7 +9,6 @@ var map: Map = null
 var play_area: PlayArea = null
 var schedule: Schedule = null
 
-# Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	map = $"../Map"
 	play_area = $".."
@@ -17,6 +16,9 @@ func _ready() -> void:
 	schedule.pawn = self
 	schedule.action_completed.connect(_on_action_completed)
 	add_child(schedule)
+
+func tick(energy_per_tick: int) -> void:
+	schedule.tick(energy_per_tick)
 
 func set_tile(new_tile: MapTile) -> void:
 	tile = new_tile
@@ -57,7 +59,7 @@ func _on_action_completed(action: ScheduleEntry.Action) -> void:
 	elif action == ScheduleEntry.Action.INTERACT:
 		play_area.interact_with(self, target_tile)
 
-func calc_action_duration(action: ScheduleEntry.Action) -> float:
+func calc_action_cost(action: ScheduleEntry.Action) -> int:
 	var target_tile: MapTile = get_target_tile(action)
 	
 	if !target_tile:
@@ -78,7 +80,3 @@ func is_action_legal(action: ScheduleEntry.Action) -> bool:
 		return false
 
 	return play_area.is_action_legal(target_tile, action)
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass

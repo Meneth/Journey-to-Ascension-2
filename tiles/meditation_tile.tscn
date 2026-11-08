@@ -4,11 +4,10 @@
 
 [node name="MeditationTile" unique_id=2005301643 instance=ExtResource("1_fnd8h")]
 display_name = "Meditation Spot"
-traversible = true
-enter_cost = 0.1
+enter_cost = 1.0
 interaction_item = 1
-interaction_cost = 0.2
-energy_granted = 10
+interaction_cost = 2.0
+energy_granted = 20
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.2636523, 0.5491641, 0.4202403, 1)
