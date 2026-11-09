@@ -101,8 +101,8 @@ func replace_tile(tile: MapTile, replacement: PackedScene) -> MapTile:
 func restart_loop() -> void:
 	var fresh_map = ORIGINAL_MAP_FILE.instantiate()
 	add_child(fresh_map)
-	move_child(fresh_map, tiles.get_index())
-	tiles.queue_free()
+	move_child(fresh_map, map.get_index())
+	map.queue_free()
 	map = fresh_map
 	finalize_map()
 
