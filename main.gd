@@ -2,7 +2,7 @@ extends Control
 
 var max_energy := 30
 var remaining_energy := max_energy
-var play_area: PlayArea = null
+@export var play_area: PlayArea
 var schedule_view: ScheduleView = null
 var inventory: Inventory = null
 var energy_bar: ProgressBar = null
@@ -15,7 +15,6 @@ var energy_per_tick = 1
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	play_area = $VBoxContainer/PlayArea
 	inventory = $Inventory
 	schedule_view = $VBoxContainer/ScheduleView
 	schedule_view.set_schedule(play_area.pawn_singleton.schedule)

@@ -7,15 +7,18 @@ const ORIGINAL_MAP_FILE = preload("res://map_1.tscn")
 signal entered_tile(tile: MapTile)
 signal tile_interacted_with()
 
+var play_area: PlayArea = null
 var spawn_location: MapTile = null
 var map: Control = null
 var tiles: TileMapLayer = null
 var tile_interact_counts: Dictionary[Vector2i, int] = {}
 var uncovered_tiles: Dictionary[Vector2i, bool] = {}
+@onready var _viewport_rect: Rect2 = get_viewport_rect()
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	map = $Map
+	play_area = $".."
 	finalize_map()
 	
 func finalize_map() -> void:
@@ -129,6 +132,41 @@ func uncover_tiles_around(tile: MapTile) -> void:
 				continue
 			uncovered_tiles[adjacent_tile.tile_pos] = true
 			show_tile(adjacent_tile)
+	
+	apply_fit_transform(get_uncovered_bounds())
 
 func show_tile(tile) -> void:
 	tile.visible = true
+
+func get_uncovered_bounds() -> Rect2i:
+	var min_c := Vector2i.ZERO
+	var max_c := Vector2i.ZERO
+	var found := false
+
+	for tile in uncovered_tiles:
+		if not found:
+			min_c = tile
+			max_c = tile
+			found = true
+		else:
+			min_c = min_c.min(tile)
+			max_c = max_c.max(tile)
+
+	if not found:
+		push_error("No uncovered tiles")
+		return Rect2i()
+	return Rect2i(min_c, max_c - min_c + Vector2i.ONE)
+
+func apply_fit_transform(uncovered: Rect2i) -> void:
+	var uncovered_rect := Rect2(
+		Vector2(uncovered.position * tiles.tile_set.tile_size),
+		Vector2(uncovered.size * tiles.tile_set.tile_size) 
+	)
+
+	var scale_x := _viewport_rect.size.x / uncovered_rect.size.x
+	var scale_y := _viewport_rect.size.y / uncovered_rect.size.y
+	var scale_combined := minf(scale_x, scale_y)
+
+	var target_center := _viewport_rect.get_center()
+	play_area.scale = Vector2(scale_combined, scale_combined)
+	play_area.position = target_center - uncovered_rect.get_center() * scale_combined
