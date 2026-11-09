@@ -3,6 +3,7 @@ extends Control
 var max_energy := 30
 var remaining_energy := max_energy
 var play_area: PlayArea = null
+var schedule_view: ScheduleView = null
 var inventory: Inventory = null
 var energy_bar: ProgressBar = null
 var energy_background: StyleBoxFlat = null
@@ -16,6 +17,8 @@ var energy_per_tick = 1
 func _ready() -> void:
 	play_area = $VBoxContainer/PlayArea
 	inventory = $Inventory
+	schedule_view = $VBoxContainer/ScheduleView
+	schedule_view.set_schedule(play_area.pawn_singleton.schedule)
 	play_area.inventory = inventory
 	energy_bar = $VBoxContainer/PanelContainer/EnergyBar
 	update_energy_bar()

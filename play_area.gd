@@ -7,17 +7,14 @@ signal toggled_pause(paused: bool)
 
 var pawn_singleton: Pawn = null
 var map: Map = null
-var schedule_view: ScheduleView = null
 var is_active := true
 var inventory: Inventory = null
 
 func _ready() -> void:
 	map = $MapManager
-	schedule_view = $ScheduleView
 	pawn_singleton = pawn_scene.instantiate()
 	add_child(pawn_singleton)
 	pawn_singleton.restart(map)
-	schedule_view.set_schedule(pawn_singleton.schedule)
 	start_loop()
 
 func tick(energy_per_tick: int) -> void:

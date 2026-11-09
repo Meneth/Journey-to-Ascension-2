@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dc610gv6rrwjv" path="res://main.gd" id="1_0xm2m"]
 [ext_resource type="PackedScene" uid="uid://c3vyuv1iagjaa" path="res://play_area.tscn" id="1_ig7tw"]
+[ext_resource type="PackedScene" uid="uid://lc2kspu52ihq" path="res://schedule_view.tscn" id="3_1bvp3"]
 [ext_resource type="Script" uid="uid://c6dusljpgya8h" path="res://inventory.gd" id="3_h2yge"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h2yge"]
@@ -53,6 +54,10 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="PlayArea" parent="VBoxContainer" unique_id=1962010575 instance=ExtResource("1_ig7tw")]
+custom_minimum_size = Vector2(0, 250)
+layout_mode = 2
+
+[node name="ScheduleView" parent="VBoxContainer" unique_id=1176480003 instance=ExtResource("3_1bvp3")]
 layout_mode = 2
 
 [node name="Inventory" type="Control" parent="." unique_id=1430795793]
