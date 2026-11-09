@@ -11,6 +11,7 @@ var spawn_location: MapTile = null
 var map: Control = null
 var tiles: TileMapLayer = null
 var tile_interact_counts: Dictionary[Vector2i, int] = {}
+var uncovered_tiles: Dictionary[Vector2i, bool] = {}
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -24,6 +25,7 @@ func finalize_map() -> void:
 	tiles.update_internals() # Ensure the map is fully instantiated
 	spawn_location = get_tile(tiles.local_to_map(spawn.position))
 	assign_tile_data()
+	uncover_tiles_around(spawn_location)
 
 func get_tile(tile_pos: Vector2i) -> MapTile:
 	var source_id = tiles.get_cell_source_id(tile_pos)
@@ -46,11 +48,15 @@ func assign_tile_data() -> void:
 	for child in tiles.get_children():
 		var tile = child as MapTile
 		tile.tile_pos = tiles.local_to_map(tile.position)
+		tile.visible = false
 	
 	for tile_pos in tile_interact_counts:
 		var count := tile_interact_counts[tile_pos]
 		var tile := get_tile(tile_pos)
 		tile.interaction_count = count
+	
+	for tile in uncovered_tiles.keys():
+		get_tile(tile).visible = true
 
 func find_tile_data_for_scene(scene: PackedScene) -> Dictionary:
 	var tile_set = tiles.tile_set
@@ -107,9 +113,22 @@ func try_move_to(pawn: Pawn, tile: MapTile) -> void:
 		replace_tile(tile, tile.replacement_on_entering)
 		pawn.set_tile(get_tile(tile.tile_pos))
 	
+	uncover_tiles_around(tile)
 	entered_tile.emit(tile)
 
 func interact_with(_pawn: Pawn, tile: MapTile) -> void:
 	tile_interact_counts[tile.tile_pos] = tile_interact_counts.get(tile.tile_pos, 0) + 1
 	tile_interacted_with.emit(tile)
 	get_tile(tile.tile_pos).interaction_count += 1
+
+func uncover_tiles_around(tile: MapTile) -> void:
+	for x in range(-1, 2):
+		for y in range(-1, 2):
+			var adjacent_tile := get_tile(tile.tile_pos + Vector2i(x, y))
+			if !adjacent_tile:
+				continue
+			uncovered_tiles[adjacent_tile.tile_pos] = true
+			show_tile(adjacent_tile)
+
+func show_tile(tile) -> void:
+	tile.visible = true
