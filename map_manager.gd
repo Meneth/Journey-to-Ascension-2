@@ -2,29 +2,35 @@ class_name Map
 
 extends Control
 
+const ORIGINAL_MAP_FILE = preload("res://map_1.tscn")
 var spawn_location: MapTile = null
-var tile_map: TileMapLayer = null
+var map: Control = null
+var tiles: TileMapLayer = null
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	tile_map = $TileMapLayer
-	$SpawnLocation.visible = false
-	tile_map.update_internals() # Ensure the map is fully instantiated
+	map = $Map
+	finalize_map()
 	
-	spawn_location = get_tile(tile_map.local_to_map($SpawnLocation.position))
+func finalize_map() -> void:
+	tiles = map.get_node("TileMapLayer")
+	var spawn = map.get_node("SpawnLocation")
+	spawn.visible = false
+	tiles.update_internals() # Ensure the map is fully instantiated
+	spawn_location = get_tile(tiles.local_to_map(spawn.position))
 	assign_tile_data()
 
 func get_tile(tile_pos: Vector2i) -> MapTile:
-	var source_id = tile_map.get_cell_source_id(tile_pos)
+	var source_id = tiles.get_cell_source_id(tile_pos)
 	if source_id < 0:
 		return null
 	
-	var scene_source = tile_map.tile_set.get_source(source_id)
+	var scene_source = tiles.tile_set.get_source(source_id)
 	if scene_source is TileSetScenesCollectionSource:
-		var alt_id = tile_map.get_cell_alternative_tile(tile_pos)
+		var alt_id = tiles.get_cell_alternative_tile(tile_pos)
 		var scene = scene_source.get_scene_tile_scene(alt_id)
-		var tile_local_pos = tile_map.map_to_local(tile_pos)
-		for child in tile_map.get_children():
+		var tile_local_pos = tiles.map_to_local(tile_pos)
+		for child in tiles.get_children():
 			if child.scene_file_path == scene.resource_path:
 				if child.position == tile_local_pos:
 					return child
@@ -32,12 +38,12 @@ func get_tile(tile_pos: Vector2i) -> MapTile:
 	return null
 
 func assign_tile_data() -> void:
-	for child in tile_map.get_children():
+	for child in tiles.get_children():
 		var tile = child as MapTile
-		tile.tile_pos = tile_map.local_to_map(tile.position)
+		tile.tile_pos = tiles.local_to_map(tile.position)
 
 func find_tile_data_for_scene(scene: PackedScene) -> Dictionary:
-	var tile_set = tile_map.tile_set
+	var tile_set = tiles.tile_set
 	
 	for source_index in tile_set.get_source_count():
 		var source_id: int = tile_set.get_source_id(source_index)
@@ -62,17 +68,21 @@ func replace_tile(tile: MapTile, replacement: PackedScene) -> MapTile:
 		push_error("Couldn't find scene")
 		return null
 	
-	tile_map.set_cell(
+	tiles.set_cell(
 		tile.tile_pos,
 		tile_info["source_id"],
 		tile_info["atlas_coords"],
 		tile_info["alternative_tile"]
 	)
-	tile_map.update_internals()
+	tiles.update_internals()
 	var return_tile = get_tile(tile.tile_pos)
 	return_tile.tile_pos = tile.tile_pos
 	return return_tile
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
+func restart_loop() -> void:
+	var fresh_map = ORIGINAL_MAP_FILE.instantiate()
+	add_child(fresh_map)
+	move_child(fresh_map, tiles.get_index())
+	tiles.queue_free()
+	map = fresh_map
+	finalize_map()

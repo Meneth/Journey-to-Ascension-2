@@ -3,7 +3,6 @@ class_name PlayArea
 extends Control
 
 @export var pawn_scene: PackedScene
-const ORIGINAL_MAP_FILE = preload("res://map.tscn")
 signal tile_interacted_with()
 signal entered_tile(tile: MapTile)
 signal toggled_pause(paused: bool)
@@ -16,7 +15,7 @@ var tile_interact_counts: Dictionary[Vector2i, int] = {}
 var inventory: Inventory = null
 
 func _ready() -> void:
-	map = $Map
+	map = $MapManager
 	schedule_view = $ScheduleView
 	pawn_singleton = pawn_scene.instantiate()
 	add_child(pawn_singleton)
@@ -37,11 +36,7 @@ func start_loop() -> void:
 	pawn_singleton.restart(map)
 
 func restart_loop() -> void:
-	var fresh_map = ORIGINAL_MAP_FILE.instantiate()
-	add_child(fresh_map)
-	move_child(fresh_map, map.get_index())
-	map.queue_free()
-	map = fresh_map
+	map.restart_loop()
 	start_loop()
 
 func try_move_to(pawn: Pawn, tile: MapTile) -> void:
