@@ -19,8 +19,8 @@ func _ready() -> void:
 	play_area.inventory = inventory
 	energy_bar = $VBoxContainer/PanelContainer/EnergyBar
 	update_energy_bar()
-	play_area.tile_interacted_with.connect(_on_tile_interacted_with)
-	play_area.entered_tile.connect(inventory._on_entered_tile)
+	play_area.map.tile_interacted_with.connect(_on_tile_interacted_with)
+	play_area.map.entered_tile.connect(inventory._on_entered_tile)
 	play_area.toggled_pause.connect(_on_toggled_pause)
 
 	energy_background = energy_bar.get_theme_stylebox("background").duplicate()

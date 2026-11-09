@@ -3,15 +3,12 @@ class_name PlayArea
 extends Control
 
 @export var pawn_scene: PackedScene
-signal tile_interacted_with()
-signal entered_tile(tile: MapTile)
 signal toggled_pause(paused: bool)
 
 var pawn_singleton: Pawn = null
 var map: Map = null
 var schedule_view: ScheduleView = null
 var is_active := true
-var tile_interact_counts: Dictionary[Vector2i, int] = {}
 var inventory: Inventory = null
 
 func _ready() -> void:
@@ -28,34 +25,11 @@ func tick(energy_per_tick: int) -> void:
 		pawn_singleton.tick(energy_per_tick)
 
 func start_loop() -> void:
-	for tile_pos in tile_interact_counts:
-		var count := tile_interact_counts[tile_pos]
-		var tile := map.get_tile(tile_pos)
-		tile.interaction_count = count
-	
 	pawn_singleton.restart(map)
 
 func restart_loop() -> void:
 	map.restart_loop()
 	start_loop()
-
-func try_move_to(pawn: Pawn, tile: MapTile) -> void:
-	if !tile or !tile.is_traverisble():
-		return
-	
-	pawn.set_tile(tile)
-
-	if tile.replacement_on_entering:
-		map.replace_tile(tile, tile.replacement_on_entering)
-		pawn.set_tile(map.get_tile(tile.tile_pos))
-	
-	entered_tile.emit(tile)
-
-
-func interact_with(_pawn: Pawn, tile: MapTile) -> void:
-	tile_interact_counts[tile.tile_pos] = tile_interact_counts.get(tile.tile_pos, 0) + 1
-	tile_interacted_with.emit(tile)
-	map.get_tile(tile.tile_pos).interaction_count += 1
 
 func is_action_legal(target_tile: MapTile, action: ScheduleEntry.Action) -> bool:
 	if ScheduleEntry.is_move_action(action):

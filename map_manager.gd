@@ -3,9 +3,14 @@ class_name Map
 extends Control
 
 const ORIGINAL_MAP_FILE = preload("res://map_1.tscn")
+
+signal entered_tile(tile: MapTile)
+signal tile_interacted_with()
+
 var spawn_location: MapTile = null
 var map: Control = null
 var tiles: TileMapLayer = null
+var tile_interact_counts: Dictionary[Vector2i, int] = {}
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -41,6 +46,11 @@ func assign_tile_data() -> void:
 	for child in tiles.get_children():
 		var tile = child as MapTile
 		tile.tile_pos = tiles.local_to_map(tile.position)
+	
+	for tile_pos in tile_interact_counts:
+		var count := tile_interact_counts[tile_pos]
+		var tile := get_tile(tile_pos)
+		tile.interaction_count = count
 
 func find_tile_data_for_scene(scene: PackedScene) -> Dictionary:
 	var tile_set = tiles.tile_set
@@ -86,3 +96,20 @@ func restart_loop() -> void:
 	tiles.queue_free()
 	map = fresh_map
 	finalize_map()
+
+func try_move_to(pawn: Pawn, tile: MapTile) -> void:
+	if !tile or !tile.is_traverisble():
+		return
+	
+	pawn.set_tile(tile)
+
+	if tile.replacement_on_entering:
+		replace_tile(tile, tile.replacement_on_entering)
+		pawn.set_tile(get_tile(tile.tile_pos))
+	
+	entered_tile.emit(tile)
+
+func interact_with(_pawn: Pawn, tile: MapTile) -> void:
+	tile_interact_counts[tile.tile_pos] = tile_interact_counts.get(tile.tile_pos, 0) + 1
+	tile_interacted_with.emit(tile)
+	get_tile(tile.tile_pos).interaction_count += 1

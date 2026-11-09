@@ -10,7 +10,6 @@ var play_area: PlayArea = null
 var schedule: Schedule = null
 
 func _ready() -> void:
-	map = $"../Map"
 	play_area = $".."
 	schedule = SCHEDULE_SCENE.instantiate()
 	schedule.pawn = self
@@ -55,9 +54,9 @@ func _on_action_completed(action: ScheduleEntry.Action) -> void:
 		return
 	
 	if ScheduleEntry.is_move_action(action):
-		play_area.try_move_to(self, target_tile)
+		play_area.map.try_move_to(self, target_tile)
 	elif action == ScheduleEntry.Action.INTERACT:
-		play_area.interact_with(self, target_tile)
+		play_area.map.interact_with(self, target_tile)
 
 func calc_action_cost(action: ScheduleEntry.Action) -> int:
 	var target_tile: MapTile = get_target_tile(action)
