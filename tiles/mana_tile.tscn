@@ -9,6 +9,7 @@ display_name = "Mana"
 enter_cost = 1
 interaction_cost = 10
 max_energy_granted = 10
+repeat_interaction = true
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.23744014, 0.41491488, 1, 1)

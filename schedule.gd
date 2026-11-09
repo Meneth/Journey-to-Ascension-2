@@ -26,13 +26,22 @@ func tick(energy_per_tick: int) -> void:
 	if progress_towards_next_action >= cost:
 		progress_towards_next_action -= cost
 		action_completed.emit(action)
-		next_action += 1
+		if !should_repeat_action(action):
+			next_action += 1
 
 func has_remaining_actions() -> bool:
 	for i in range(next_action, actions.size()):
 		if pawn.is_action_legal(actions[i]):
 			return true
 
+	return false
+
+func should_repeat_action(action: ScheduleEntry.Action) -> bool:
+	match action:
+		ScheduleEntry.Action.INTERACT:
+			var target_tile = pawn.get_target_tile(action)
+			return target_tile.repeat_interaction
+	
 	return false
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -12,6 +12,7 @@ extends Control
 @export var interaction_cost: int = 0
 @export var max_energy_granted: int = 0
 @export var energy_granted: int = 0
+@export var repeat_interaction: bool = false
 
 var tile_pos: Vector2i
 var interaction_count: int = 0
