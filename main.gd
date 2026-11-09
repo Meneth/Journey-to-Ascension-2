@@ -4,6 +4,10 @@ var max_energy := 30
 var remaining_energy := max_energy
 var play_area: PlayArea = null
 var inventory: Inventory = null
+var energy_bar: ProgressBar = null
+var energy_background: StyleBoxFlat = null
+const BORDER_PLAY := Color.TRANSPARENT
+const BORDER_PAUSE := Color.ORANGE
 var progress_towards_next_tick := 0.0
 var time_per_tick = 0.1
 var energy_per_tick = 1
@@ -13,9 +17,14 @@ func _ready() -> void:
 	play_area = $VBoxContainer/PlayArea
 	inventory = $Inventory
 	play_area.inventory = inventory
+	energy_bar = $VBoxContainer/PanelContainer/EnergyBar
 	update_energy_bar()
 	play_area.tile_interacted_with.connect(_on_tile_interacted_with)
 	play_area.entered_tile.connect(inventory._on_entered_tile)
+	play_area.toggled_pause.connect(_on_toggled_pause)
+
+	energy_background = energy_bar.get_theme_stylebox("background").duplicate()
+	energy_bar.add_theme_stylebox_override("background", energy_background)
 
 func tick() -> void:
 	if play_area.pawn_singleton.is_acting():
@@ -35,12 +44,18 @@ func _process(delta: float) -> void:
 		tick()
 
 func update_energy_bar() -> void:
-	$VBoxContainer/PanelContainer/EnergyBar.value = remaining_energy
-	$VBoxContainer/PanelContainer/EnergyBar.max_value = max_energy
-	$VBoxContainer/PanelContainer/Label.text = "%d/%d" % [remaining_energy, max_energy]
+	energy_bar.value = remaining_energy
+	energy_bar.max_value = max_energy
+	var paused_text = "Paused - " if !play_area.is_active else ""
+	$VBoxContainer/PanelContainer/Label.text = "%s%d/%d" % [paused_text, remaining_energy, max_energy]
 
 func _on_tile_interacted_with(tile: MapTile) -> void:
 	max_energy += tile.max_energy_granted
 	remaining_energy += tile.max_energy_granted + tile.energy_granted
 	update_energy_bar()
 	inventory.use_item(tile.interaction_item)
+
+func _on_toggled_pause(paused: bool) -> void:
+	energy_background.border_color = BORDER_PAUSE if paused else BORDER_PLAY
+	energy_background.set_border_width_all(2 if paused else 0)
+	update_energy_bar()

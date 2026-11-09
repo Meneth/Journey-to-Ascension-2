@@ -6,6 +6,7 @@ extends Control
 const ORIGINAL_MAP_FILE = preload("res://map.tscn")
 signal tile_interacted_with()
 signal entered_tile(tile: MapTile)
+signal toggled_pause(paused: bool)
 
 var pawn_singleton: Pawn = null
 var map: Map = null
@@ -24,7 +25,8 @@ func _ready() -> void:
 	start_loop()
 
 func tick(energy_per_tick: int) -> void:
-	pawn_singleton.tick(energy_per_tick)
+	if is_active:
+		pawn_singleton.tick(energy_per_tick)
 
 func start_loop() -> void:
 	for tile_pos in tile_interact_counts:
@@ -69,3 +71,8 @@ func is_action_legal(target_tile: MapTile, action: ScheduleEntry.Action) -> bool
 		return inventory.has_item(target_tile.interaction_item)
 	
 	return true
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		is_active = !is_active
+		toggled_pause.emit(!is_active)

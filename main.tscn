@@ -4,6 +4,19 @@
 [ext_resource type="PackedScene" uid="uid://c3vyuv1iagjaa" path="res://play_area.tscn" id="1_ig7tw"]
 [ext_resource type="Script" uid="uid://c6dusljpgya8h" path="res://inventory.gd" id="3_h2yge"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h2yge"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.1, 0.1, 0.1, 0.3)
+border_color = Color(1, 1, 1, 0)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+corner_detail = 6
+
 [node name="Main" type="Control" unique_id=1511030784]
 layout_mode = 3
 anchors_preset = 15
@@ -27,6 +40,7 @@ layout_mode = 2
 [node name="EnergyBar" type="ProgressBar" parent="VBoxContainer/PanelContainer" unique_id=682215699]
 layout_mode = 2
 size_flags_vertical = 1
+theme_override_styles/background = SubResource("StyleBoxFlat_h2yge")
 value = 20.0
 rounded = true
 allow_greater = true
