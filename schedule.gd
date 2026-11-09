@@ -28,6 +28,8 @@ func tick(energy_per_tick: int) -> void:
 		action_completed.emit(action)
 		if !should_repeat_action(action):
 			next_action += 1
+		elif should_keep_progress(action):
+			progress_towards_next_action += cost
 
 func has_remaining_actions() -> bool:
 	for i in range(next_action, actions.size()):
@@ -41,6 +43,14 @@ func should_repeat_action(action: ScheduleEntry.Action) -> bool:
 		ScheduleEntry.Action.INTERACT:
 			var target_tile = pawn.get_target_tile(action)
 			return target_tile.repeat_interaction
+	
+	return false
+
+func should_keep_progress(action: ScheduleEntry.Action) -> bool:
+	match action:
+		ScheduleEntry.Action.INTERACT:
+			var target_tile = pawn.get_target_tile(action)
+			return target_tile.keep_progress_on_interaction_repeat
 	
 	return false
 
