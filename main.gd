@@ -31,11 +31,14 @@ func tick() -> void:
 		remaining_energy -= energy_per_tick
 		play_area.tick(energy_per_tick)
 	if remaining_energy <= 0:
-		remaining_energy = max_energy
-		play_area.restart_loop()
-		# play_area.is_active = false
+		restart()
 
 	update_energy_bar()
+
+func restart() -> void:
+	remaining_energy = max_energy
+	play_area.restart_loop()
+	# play_area.is_active = false
 
 func _process(delta: float) -> void:
 	progress_towards_next_tick += delta
@@ -59,3 +62,7 @@ func _on_toggled_pause(paused: bool) -> void:
 	energy_background.border_color = BORDER_PAUSE if paused else BORDER_PLAY
 	energy_background.set_border_width_all(2 if paused else 0)
 	update_energy_bar()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("restart"):
+		restart()
