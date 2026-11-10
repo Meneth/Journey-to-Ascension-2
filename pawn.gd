@@ -40,7 +40,7 @@ func get_target_tile(entry: ScheduleEntry) -> MapTile:
 		ScheduleEntry.Action.DOWN:
 			target_tile = map.get_tile(tile.tile_pos + Vector2i(0, 1))
 		ScheduleEntry.Action.PATHFIND:
-			var path := map.get_path_between(tile, entry.target_tile)
+			var path := map.get_path_between(tile, map.get_tile(entry.target_tile))
 			if path.size() > 1:
 				target_tile = map.get_tile_from_local_pos(path[1])
 		_:

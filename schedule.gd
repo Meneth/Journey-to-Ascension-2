@@ -87,7 +87,7 @@ func add_action(action: ScheduleEntry.Action) -> void:
 
 	if action == ScheduleEntry.Action.PATHFIND:
 		# TODO - Get selected tile
-		entry.target_tile = pawn.map.get_tile(Vector2i(1, 1))
+		entry.target_tile = Vector2i(1, 1)
 
 	actions.append(entry)
 	action_added.emit(entry)

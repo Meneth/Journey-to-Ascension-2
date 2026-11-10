@@ -5,7 +5,7 @@ extends Control
 enum Action { UP, DOWN, LEFT, RIGHT, INTERACT, PATHFIND, NONE }
 
 @export var action: Action = Action.UP : set = _set_action
-var target_tile: MapTile = null
+var target_tile: Vector2i = Vector2i.MIN
 
 const ICONS := {
 	Action.UP: preload("res://icons/up.png"),

@@ -76,7 +76,7 @@ func assign_tile_data() -> void:
 		tile.interaction_count = count
 	
 	for tile in uncovered_tiles.keys():
-		get_tile(tile).visible = true
+		uncover_tile(get_tile(tile))
 
 func find_tile_data_for_scene(scene: PackedScene) -> Dictionary:
 	var tile_set = tiles.tile_set
@@ -150,14 +150,14 @@ func uncover_tiles_around(tile: MapTile) -> void:
 			if uncovered_tiles.has(adjacent_tile.tile_pos):
 				continue
 			uncovered_tiles[adjacent_tile.tile_pos] = true
-			show_tile(adjacent_tile)
-			if adjacent_tile.is_traverisble():
-				astar_grid.set_point_solid(adjacent_tile.tile_pos, false)
+			uncover_tile(adjacent_tile)
 	
 	apply_fit_transform(get_uncovered_bounds())
 
-func show_tile(tile) -> void:
+func uncover_tile(tile) -> void:
 	tile.visible = true
+	if tile.is_traverisble():
+		astar_grid.set_point_solid(tile.tile_pos, false)
 
 func get_uncovered_bounds() -> Rect2i:
 	var min_c := Vector2i.ZERO
