@@ -3,32 +3,34 @@ class_name Schedule
 
 extends Node
 
-var actions: Array[ScheduleEntry.Action] = []
+const ENTRY_SCENE := preload("res://schedule_entry.tscn")
+
+var actions: Array[ScheduleEntry] = []
 var next_action: int = 0
 var progress_towards_next_action: int = 0
 var pawn: Pawn = null
 
-signal action_added(action: ScheduleEntry.Action)
+signal action_added(action: ScheduleEntry)
 signal action_removed(index: int)
-signal action_completed(action: ScheduleEntry.Action)
+signal action_completed(action: ScheduleEntry)
 
 func tick(energy_per_tick: int) -> void:
 	if not is_active():
 		return
 
-	var action = actions[next_action]
-	while not pawn.is_action_legal(action) and next_action < actions.size():
+	var action_entry = actions[next_action]
+	while not pawn.is_action_legal(action_entry) and next_action < actions.size():
 		next_action += 1
-		action = actions[next_action]
+		action_entry = actions[next_action]
 	
 	progress_towards_next_action += energy_per_tick
-	var cost: int = pawn.calc_action_cost(action)
+	var cost: int = pawn.calc_action_cost(action_entry)
 	if progress_towards_next_action >= cost:
 		progress_towards_next_action -= cost
-		action_completed.emit(action)
-		if !should_repeat_action(action):
+		action_completed.emit(action_entry)
+		if !should_repeat_action(action_entry):
 			next_action += 1
-		elif should_keep_progress(action):
+		elif should_keep_progress(action_entry):
 			progress_towards_next_action += cost
 
 func has_remaining_actions() -> bool:
@@ -38,18 +40,20 @@ func has_remaining_actions() -> bool:
 
 	return false
 
-func should_repeat_action(action: ScheduleEntry.Action) -> bool:
-	match action:
+func should_repeat_action(entry: ScheduleEntry) -> bool:
+	match entry.action:
 		ScheduleEntry.Action.INTERACT:
-			var target_tile = pawn.get_target_tile(action)
+			var target_tile = pawn.get_target_tile(entry)
 			return target_tile.repeat_interaction
+		ScheduleEntry.Action.PATHFIND:
+			return pawn.get_target_tile(entry) != null
 	
 	return false
 
-func should_keep_progress(action: ScheduleEntry.Action) -> bool:
-	match action:
+func should_keep_progress(entry: ScheduleEntry) -> bool:
+	match entry.action:
 		ScheduleEntry.Action.INTERACT:
-			var target_tile = pawn.get_target_tile(action)
+			var target_tile = pawn.get_target_tile(entry)
 			return target_tile.keep_progress_on_interaction_repeat
 	
 	return false
@@ -67,6 +71,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		new_action = ScheduleEntry.Action.DOWN
 	if event.is_action_pressed("interact"):
 		new_action = ScheduleEntry.Action.INTERACT
+	if event.is_action_pressed("pathfind"):
+		new_action = ScheduleEntry.Action.PATHFIND
 	if event.is_action_pressed("ui_text_backspace") and not actions.is_empty():
 		actions.pop_back()
 		action_removed.emit(actions.size())
@@ -76,8 +82,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		add_action(new_action)
 
 func add_action(action: ScheduleEntry.Action) -> void:
-	actions.append(action)
-	action_added.emit(action)
+	var entry := ENTRY_SCENE.instantiate() as ScheduleEntry
+	entry.action = action
+
+	if action == ScheduleEntry.Action.PATHFIND:
+		# TODO - Get selected tile
+		entry.target_tile = pawn.map.get_tile(Vector2i(1, 1))
+
+	actions.append(entry)
+	action_added.emit(entry)
 
 func is_active() -> bool:
 	return has_remaining_actions() and pawn.play_area.is_active

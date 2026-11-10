@@ -11,6 +11,8 @@ var play_area: PlayArea = null
 var spawn_location: MapTile = null
 var map: Control = null
 var tiles: TileMapLayer = null
+var astar_grid: AStarGrid2D = null
+
 var tile_interact_counts: Dictionary[Vector2i, int] = {}
 var uncovered_tiles: Dictionary[Vector2i, bool] = {}
 @onready var _viewport_rect: Rect2 = get_viewport_rect()
@@ -27,8 +29,20 @@ func finalize_map() -> void:
 	spawn.visible = false
 	tiles.update_internals() # Ensure the map is fully instantiated
 	spawn_location = get_tile(tiles.local_to_map(spawn.position))
+	setup_astar_grid()
 	assign_tile_data()
-	uncover_tiles_around(spawn_location)
+	uncover_tiles_around(spawn_location) # After assign_tile_data as we don't have tile_pos yet
+
+func setup_astar_grid() -> void:
+	astar_grid = AStarGrid2D.new()
+	astar_grid.region = tiles.get_used_rect()
+	astar_grid.cell_size = tiles.tile_set.tile_size
+	astar_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
+	astar_grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
+
+	astar_grid.update()
+
+	astar_grid.fill_solid_region(astar_grid.region)
 
 func get_tile(tile_pos: Vector2i) -> MapTile:
 	var source_id = tiles.get_cell_source_id(tile_pos)
@@ -46,6 +60,9 @@ func get_tile(tile_pos: Vector2i) -> MapTile:
 					return child
 	
 	return null
+
+func get_tile_from_local_pos(pos: Vector2) -> MapTile:
+	return get_tile(tiles.local_to_map(pos))
 
 func assign_tile_data() -> void:
 	for child in tiles.get_children():
@@ -130,8 +147,12 @@ func uncover_tiles_around(tile: MapTile) -> void:
 			var adjacent_tile := get_tile(tile.tile_pos + Vector2i(x, y))
 			if !adjacent_tile:
 				continue
+			if uncovered_tiles.has(adjacent_tile.tile_pos):
+				continue
 			uncovered_tiles[adjacent_tile.tile_pos] = true
 			show_tile(adjacent_tile)
+			if adjacent_tile.is_traverisble():
+				astar_grid.set_point_solid(adjacent_tile.tile_pos, false)
 	
 	apply_fit_transform(get_uncovered_bounds())
 
@@ -170,3 +191,6 @@ func apply_fit_transform(uncovered: Rect2i) -> void:
 	var target_center := _viewport_rect.get_center()
 	play_area.scale = Vector2(scale_combined, scale_combined)
 	play_area.position = target_center - uncovered_rect.get_center() * scale_combined
+
+func get_path_between(tile_a: MapTile, tile_b: MapTile) -> PackedVector2Array:
+	return astar_grid.get_point_path(tile_a.tile_pos, tile_b.tile_pos)

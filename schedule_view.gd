@@ -3,7 +3,6 @@ class_name ScheduleView
 
 extends HBoxContainer
 
-const ENTRY_SCENE := preload("res://schedule_entry.tscn")
 const SCHEDULE_SCENE := preload("res://schedule.tscn")
 var schedule: Schedule = null
 var entries: Array[ScheduleEntry] = []
@@ -21,9 +20,7 @@ func set_schedule(new_schedule: Schedule) -> void:
 	schedule.action_added.connect(_on_schedule_action_added)
 	schedule.action_removed.connect(_on_schedule_action_removed)
 
-func _on_schedule_action_added(action: ScheduleEntry.Action) -> void:
-	var entry := ENTRY_SCENE.instantiate()
-	entry.action = action
+func _on_schedule_action_added(entry: ScheduleEntry) -> void:
 	entries.push_back(entry)
 	add_child(entry)
 

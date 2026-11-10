@@ -2,9 +2,10 @@
 class_name ScheduleEntry
 extends Control
 
-enum Action { UP, DOWN, LEFT, RIGHT, INTERACT, NONE }
+enum Action { UP, DOWN, LEFT, RIGHT, INTERACT, PATHFIND, NONE }
 
 @export var action: Action = Action.UP : set = _set_action
+var target_tile: MapTile = null
 
 const ICONS := {
 	Action.UP: preload("res://icons/up.png"),
@@ -12,6 +13,7 @@ const ICONS := {
 	Action.LEFT: preload("res://icons/left.png"),
 	Action.RIGHT: preload("res://icons/right.png"),
 	Action.INTERACT: preload("res://icons/interact.png"),
+	Action.PATHFIND: preload("res://icons/pathfind.png"),
 }
 
 func _set_action(value: Action) -> void:
@@ -28,7 +30,7 @@ func _update_icon() -> void:
 
 static func is_move_action(action: Action) -> bool:
 	match action:
-		Action.LEFT, Action.RIGHT, Action.UP, Action.DOWN:
+		Action.LEFT, Action.RIGHT, Action.UP, Action.DOWN, Action.PATHFIND:
 			return true
 		_:
 			return false

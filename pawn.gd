@@ -28,9 +28,9 @@ func restart(new_map: Map) -> void:
 	set_tile(map.spawn_location)
 	schedule.restart()
 
-func get_target_tile(action: ScheduleEntry.Action) -> MapTile:
+func get_target_tile(entry: ScheduleEntry) -> MapTile:
 	var target_tile: MapTile = null
-	match action:
+	match entry.action:
 		ScheduleEntry.Action.LEFT:
 			target_tile = map.get_tile(tile.tile_pos + Vector2i(-1, 0))
 		ScheduleEntry.Action.RIGHT:
@@ -39,6 +39,10 @@ func get_target_tile(action: ScheduleEntry.Action) -> MapTile:
 			target_tile = map.get_tile(tile.tile_pos + Vector2i(0, -1))
 		ScheduleEntry.Action.DOWN:
 			target_tile = map.get_tile(tile.tile_pos + Vector2i(0, 1))
+		ScheduleEntry.Action.PATHFIND:
+			var path := map.get_path_between(tile, entry.target_tile)
+			if path.size() > 1:
+				target_tile = map.get_tile_from_local_pos(path[1])
 		_:
 			target_tile = tile
 	
@@ -47,35 +51,35 @@ func get_target_tile(action: ScheduleEntry.Action) -> MapTile:
 func is_acting() -> bool:
 	return schedule.is_active()
 
-func _on_action_completed(action: ScheduleEntry.Action) -> void:
-	var target_tile: MapTile = get_target_tile(action)
+func _on_action_completed(entry: ScheduleEntry) -> void:
+	var target_tile: MapTile = get_target_tile(entry)
 	if not target_tile:
 		push_error("No target tile")
 		return
 	
-	if ScheduleEntry.is_move_action(action):
+	if ScheduleEntry.is_move_action(entry.action):
 		play_area.map.try_move_to(self, target_tile)
-	elif action == ScheduleEntry.Action.INTERACT:
+	elif entry.action == ScheduleEntry.Action.INTERACT:
 		play_area.map.interact_with(self, target_tile)
 
-func calc_action_cost(action: ScheduleEntry.Action) -> int:
-	var target_tile: MapTile = get_target_tile(action)
+func calc_action_cost(entry: ScheduleEntry) -> int:
+	var target_tile: MapTile = get_target_tile(entry)
 	
 	if !target_tile:
 		push_error("No target tile")
 		return 0
 	
-	if ScheduleEntry.is_move_action(action):
+	if ScheduleEntry.is_move_action(entry.action):
 		return target_tile.calc_enter_cost()
-	elif action == ScheduleEntry.Action.INTERACT:
+	elif entry.action == ScheduleEntry.Action.INTERACT:
 		return target_tile.calc_interaction_cost()
 	return 0
 
-func is_action_legal(action: ScheduleEntry.Action) -> bool:
-	var target_tile: MapTile = get_target_tile(action)
+func is_action_legal(entry: ScheduleEntry) -> bool:
+	var target_tile: MapTile = get_target_tile(entry)
 	
 	if !target_tile:
 		push_error("No target tile")
 		return false
 
-	return play_area.is_action_legal(target_tile, action)
+	return play_area.is_action_legal(target_tile, entry)

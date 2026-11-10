@@ -28,10 +28,10 @@ func restart_loop() -> void:
 	map.restart_loop()
 	start_loop()
 
-func is_action_legal(target_tile: MapTile, action: ScheduleEntry.Action) -> bool:
-	if ScheduleEntry.is_move_action(action):
+func is_action_legal(target_tile: MapTile, entry: ScheduleEntry) -> bool:
+	if ScheduleEntry.is_move_action(entry.action):
 		return target_tile.is_traverisble()
-	elif action == ScheduleEntry.Action.INTERACT:
+	elif entry.action == ScheduleEntry.Action.INTERACT:
 		if not target_tile.can_interact():
 			return false
 		return inventory.has_item(target_tile.interaction_item)
