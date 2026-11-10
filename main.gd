@@ -33,13 +33,14 @@ func tick() -> void:
 		remaining_energy -= energy_per_tick
 		play_area.tick(energy_per_tick)
 	if remaining_energy <= 0:
-		restart()
+		restart_loop()
 
 	update_energy_bar()
 
-func restart() -> void:
+func restart_loop() -> void:
 	remaining_energy = max_energy
 	play_area.restart_loop()
+	inventory.restart_loop()
 	# play_area.is_active = false
 
 func _process(delta: float) -> void:
@@ -67,4 +68,4 @@ func _on_toggled_pause(paused: bool) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("restart"):
-		restart()
+		restart_loop()

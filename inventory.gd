@@ -47,3 +47,9 @@ func render_item_list() -> void:
 			var entry = ENTRY_SCENE.instantiate()
 			entry.setup(item, get_item_count(item))
 			add_child(entry)
+
+func restart_loop() -> void:
+	for item in items.keys():
+		items[item] = 0
+	
+	render_item_list()
