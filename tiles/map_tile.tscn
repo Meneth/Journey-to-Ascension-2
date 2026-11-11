@@ -6,6 +6,15 @@
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_dbt44")
+display_name = null
+enter_cost = null
+granted_item = null
+interaction_item = null
+interaction_cost = null
+max_energy_granted = null
+energy_granted = null
+repeat_interaction = null
+keep_progress_on_interaction_repeat = null
 
 [node name="ColorRect" type="ColorRect" parent="." unique_id=602336443]
 custom_minimum_size = Vector2(32, 32)

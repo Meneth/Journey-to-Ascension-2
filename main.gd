@@ -1,3 +1,5 @@
+class_name Main
+
 extends Control
 
 var max_energy := 30
@@ -9,9 +11,18 @@ var energy_bar: ProgressBar = null
 var energy_background: StyleBoxFlat = null
 const BORDER_PLAY := Color.TRANSPARENT
 const BORDER_PAUSE := Color.ORANGE
-var progress_towards_next_tick := 0.0
-var time_per_tick = 0.1
-var energy_per_tick = 1
+var ticking = Ticking.new()
+
+class Ticking:
+	var progress_towards_next_tick := 0.0
+	var time_per_tick = 0.1
+	var energy_per_tick = 1
+
+	func calc_ticks(energy: int) -> int:
+		return ceil(float(energy) / energy_per_tick)
+	
+	func calc_time(energy: int) -> float:
+		return calc_ticks(energy) * time_per_tick
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -19,6 +30,7 @@ func _ready() -> void:
 	schedule_view = $VBoxContainer/ScheduleView
 	schedule_view.set_schedule(play_area.pawn_singleton.schedule)
 	play_area.inventory = inventory
+	play_area.ticking = ticking
 	energy_bar = $VBoxContainer/PanelContainer/EnergyBar
 	update_energy_bar()
 	play_area.map.tile_interacted_with.connect(_on_tile_interacted_with)
@@ -30,8 +42,8 @@ func _ready() -> void:
 
 func tick() -> void:
 	if play_area.pawn_singleton.is_acting():
-		remaining_energy -= energy_per_tick
-		play_area.tick(energy_per_tick)
+		remaining_energy -= ticking.energy_per_tick
+		play_area.tick(ticking.energy_per_tick)
 	if remaining_energy <= 0:
 		restart_loop()
 
@@ -44,9 +56,9 @@ func restart_loop() -> void:
 	# play_area.is_active = false
 
 func _process(delta: float) -> void:
-	progress_towards_next_tick += delta
-	while progress_towards_next_tick > time_per_tick:
-		progress_towards_next_tick -= time_per_tick
+	ticking.progress_towards_next_tick += delta
+	while ticking.progress_towards_next_tick > ticking.time_per_tick:
+		ticking.progress_towards_next_tick -= ticking.time_per_tick
 		tick()
 
 func update_energy_bar() -> void:

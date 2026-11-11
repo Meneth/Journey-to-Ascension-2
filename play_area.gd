@@ -6,9 +6,10 @@ extends Control
 signal toggled_pause(paused: bool)
 
 var pawn_singleton: Pawn = null
-var map: Map = null
+var map: MapManager = null
 var is_active := true
 var inventory: Inventory = null
+var ticking: Main.Ticking = null
 
 func _ready() -> void:
 	map = $MapManager

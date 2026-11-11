@@ -15,6 +15,7 @@ extends Control
 @export var repeat_interaction: bool = false
 @export var keep_progress_on_interaction_repeat: bool = false
 
+var map_manager: MapManager = null
 var tile_pos: Vector2i
 var interaction_count: int = 0
 
@@ -32,11 +33,12 @@ func can_interact() -> bool:
 
 func get_tooltip_contents() -> String:
 	var ret := ""
-	var interaction_time = calc_interaction_cost()
+	var ticking = map_manager.play_area.ticking
 	if enter_cost > 0:
-		ret += "\nMove energy cost: %d" % enter_cost
-	if interaction_time > 0:
-		ret += "\nInteraction energy cost: %d" % interaction_time
+		ret += "\nMove energy cost: %d (%.1fs)" % [enter_cost, ticking.calc_time(enter_cost)]
+	var interaction_cost_ = calc_interaction_cost()
+	if interaction_cost_ > 0:
+		ret += "\nInteraction energy cost: %d (%.1fs)" % [interaction_cost_, ticking.calc_time(interaction_cost_)]
 		if interaction_item != Inventory.Item.NONE:
 			ret += "\nUses item: %s" % Inventory.ItemNames[interaction_item]
 	if max_energy_granted > 0:

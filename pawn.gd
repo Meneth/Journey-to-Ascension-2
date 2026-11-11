@@ -5,7 +5,7 @@ extends Node2D
 const SCHEDULE_SCENE := preload("res://schedule.tscn")
 
 var tile: MapTile = null
-var map: Map = null
+var map: MapManager = null
 var play_area: PlayArea = null
 var schedule: Schedule = null
 
@@ -23,7 +23,7 @@ func set_tile(new_tile: MapTile) -> void:
 	tile = new_tile
 	position = tile.position
 
-func restart(new_map: Map) -> void:
+func restart(new_map: MapManager) -> void:
 	map = new_map
 	set_tile(map.spawn_location)
 	schedule.restart()

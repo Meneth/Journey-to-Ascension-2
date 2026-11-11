@@ -1,4 +1,4 @@
-class_name Map
+class_name MapManager
 
 extends Control
 
@@ -69,6 +69,7 @@ func assign_tile_data() -> void:
 		var tile = child as MapTile
 		tile.tile_pos = tiles.local_to_map(tile.position)
 		tile.visible = false
+		tile.map_manager = self
 	
 	for tile_pos in tile_interact_counts:
 		var count := tile_interact_counts[tile_pos]
