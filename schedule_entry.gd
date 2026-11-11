@@ -23,6 +23,7 @@ func _set_action(value: Action) -> void:
 
 func _ready() -> void:
 	_update_icon()
+	mouse_entered.connect(_on_mouse_entered)
 
 func _update_icon() -> void:
 	var icon := get_node_or_null("Icon") as TextureRect
@@ -35,3 +36,6 @@ static func is_move_action(action: Action) -> bool:
 			return true
 		_:
 			return false
+
+func _on_mouse_entered() -> void:
+	schedule.map.set_destination(self)

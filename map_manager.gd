@@ -212,8 +212,11 @@ func select_tile(tile: MapTile) -> void:
 	else:
 		$SelectionIndicator.visible = false
 
-func _on_action_added(entry: ScheduleEntry) -> void:
+func set_destination(entry: ScheduleEntry) -> void:
 	var destination = entry.schedule.find_destination(entry)
 	if destination:
 		$DestinationIndicator.visible = true
 		$DestinationIndicator.position = destination.position - tiles.tile_set.tile_size / 2.0
+
+func _on_action_added(entry: ScheduleEntry) -> void:
+	set_destination(entry)
