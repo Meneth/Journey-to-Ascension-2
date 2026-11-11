@@ -4,6 +4,7 @@ extends Control
 
 @export var pawn_scene: PackedScene
 signal toggled_pause(paused: bool)
+signal action_added(entry: ScheduleEntry)
 
 var pawn_singleton: Pawn = null
 var map: MapManager = null
@@ -16,6 +17,7 @@ func _ready() -> void:
 	pawn_singleton = pawn_scene.instantiate()
 	add_child(pawn_singleton)
 	pawn_singleton.restart(map)
+	pawn_singleton.schedule.action_added.connect(_on_action_added)
 	start_loop()
 
 func tick(energy_per_tick: int) -> void:
@@ -43,3 +45,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		is_active = !is_active
 		toggled_pause.emit(!is_active)
+
+func _on_action_added(entry: ScheduleEntry) -> void:
+	action_added.emit(entry)

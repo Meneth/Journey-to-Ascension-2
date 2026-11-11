@@ -32,7 +32,7 @@ func is_acting() -> bool:
 	return schedule.is_active()
 
 func _on_action_completed(entry: ScheduleEntry) -> void:
-	var target_tile: MapTile = schedule.get_target_tile(tile, entry)
+	var target_tile: MapTile = schedule.get_next_target_tile(tile, entry)
 	if not target_tile:
 		push_error("No target tile")
 		return
@@ -43,7 +43,7 @@ func _on_action_completed(entry: ScheduleEntry) -> void:
 		play_area.map.interact_with(self, target_tile)
 
 func calc_action_cost(entry: ScheduleEntry) -> int:
-	var target_tile: MapTile = schedule.get_target_tile(tile, entry)
+	var target_tile: MapTile = schedule.get_next_target_tile(tile, entry)
 	
 	if !target_tile:
 		push_error("No target tile")
@@ -56,7 +56,7 @@ func calc_action_cost(entry: ScheduleEntry) -> int:
 	return 0
 
 func is_action_legal(entry: ScheduleEntry) -> bool:
-	var target_tile: MapTile = schedule.get_target_tile(tile, entry)
+	var target_tile: MapTile = schedule.get_next_target_tile(tile, entry)
 	
 	if !target_tile:
 		if entry.action != ScheduleEntry.Action.PATHFIND:

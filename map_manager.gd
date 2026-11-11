@@ -35,6 +35,8 @@ func finalize_map() -> void:
 	uncover_tiles_around(spawn_location) # After assign_tile_data as we don't have tile_pos yet
 	selected_tile = null
 	$SelectionIndicator.visible = false
+	$DestinationIndicator.visible = false
+	play_area.action_added.connect(_on_action_added)
 
 func setup_astar_grid() -> void:
 	astar_grid = AStarGrid2D.new()
@@ -209,3 +211,9 @@ func select_tile(tile: MapTile) -> void:
 		$SelectionIndicator.position = tile.position - tiles.tile_set.tile_size / 2.0
 	else:
 		$SelectionIndicator.visible = false
+
+func _on_action_added(entry: ScheduleEntry) -> void:
+	var destination = entry.schedule.find_destination(entry)
+	if destination:
+		$DestinationIndicator.visible = true
+		$DestinationIndicator.position = destination.position - tiles.tile_set.tile_size / 2.0

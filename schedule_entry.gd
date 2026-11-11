@@ -6,6 +6,7 @@ enum Action { UP, DOWN, LEFT, RIGHT, INTERACT, PATHFIND, NONE }
 
 @export var action: Action = Action.UP : set = _set_action
 var target_tile: Vector2i = Vector2i.MIN
+var schedule: Schedule = null
 
 const ICONS := {
 	Action.UP: preload("res://icons/up.png"),

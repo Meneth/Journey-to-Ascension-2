@@ -17,6 +17,20 @@ border_width_bottom = 2
 border_color = Color(0.0627451, 0.3019608, 1, 1)
 corner_detail = 5
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lhlev"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.0627451, 0.3019608, 1, 0)
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.7074343, 0.18091479, 0.35561883, 1)
+corner_detail = 5
+
 [node name="MapManager" type="Control" unique_id=1801155826]
 layout_mode = 3
 anchors_preset = 15
@@ -40,3 +54,15 @@ offset_bottom = 98.0
 offset_transform_enabled = true
 offset_transform_position = Vector2(-2, -2)
 theme_override_styles/panel = SubResource("StyleBoxFlat_b4adm")
+
+[node name="DestinationIndicator" type="Panel" parent="." unique_id=1288102079]
+custom_minimum_size = Vector2(36, 36)
+custom_maximum_size = Vector2(36, 36)
+layout_mode = 0
+offset_left = 64.0
+offset_top = 128.0
+offset_right = 100.0
+offset_bottom = 164.0
+offset_transform_enabled = true
+offset_transform_position = Vector2(-2, -2)
+theme_override_styles/panel = SubResource("StyleBoxFlat_lhlev")

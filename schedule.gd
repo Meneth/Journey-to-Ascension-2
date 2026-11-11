@@ -41,7 +41,7 @@ func has_remaining_actions() -> bool:
 
 	return false
 
-func get_target_tile(from_tile: MapTile, entry: ScheduleEntry) -> MapTile:
+func _get_target_tile_internal(from_tile: MapTile, entry: ScheduleEntry, final_destination: bool) -> MapTile:
 	var target_tile: MapTile = null
 	match entry.action:
 		ScheduleEntry.Action.LEFT:
@@ -54,27 +54,36 @@ func get_target_tile(from_tile: MapTile, entry: ScheduleEntry) -> MapTile:
 			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(0, 1))
 		ScheduleEntry.Action.PATHFIND:
 			var path := map.get_path_between(from_tile, map.get_tile(entry.target_tile))
-			if path.size() > 1:
+			if final_destination:
+				var target = path[path.size() - 1] if not path.is_empty() else from_tile.position
+				target_tile = map.get_tile_from_local_pos(target)
+			elif path.size() > 1:
 				target_tile = map.get_tile_from_local_pos(path[1])
 		_:
 			target_tile = from_tile
 	
 	return target_tile
 
+func get_next_target_tile(from_tile: MapTile, entry: ScheduleEntry) -> MapTile:
+	return _get_target_tile_internal(from_tile, entry, false)
+
+func get_final_target_tile(from_tile: MapTile, entry: ScheduleEntry) -> MapTile:
+	return _get_target_tile_internal(from_tile, entry, true)
+
 func should_repeat_action(entry: ScheduleEntry) -> bool:
 	match entry.action:
 		ScheduleEntry.Action.INTERACT:
-			var target_tile = get_target_tile(pawn.tile, entry)
+			var target_tile = get_next_target_tile(pawn.tile, entry)
 			return target_tile.repeat_interaction
 		ScheduleEntry.Action.PATHFIND:
-			return get_target_tile(pawn.tile, entry) != null
+			return get_next_target_tile(pawn.tile, entry) != null
 	
 	return false
 
 func should_keep_progress(entry: ScheduleEntry) -> bool:
 	match entry.action:
 		ScheduleEntry.Action.INTERACT:
-			var target_tile = get_target_tile(pawn.tile, entry)
+			var target_tile = get_next_target_tile(pawn.tile, entry)
 			return target_tile.keep_progress_on_interaction_repeat
 	
 	return false
@@ -105,6 +114,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func add_action(action: ScheduleEntry.Action) -> void:
 	var entry := ENTRY_SCENE.instantiate() as ScheduleEntry
 	entry.action = action
+	entry.schedule = self
 
 	if action == ScheduleEntry.Action.PATHFIND:
 		var tile = pawn.map.selected_tile
@@ -123,3 +133,14 @@ func restart(new_map: MapManager) -> void:
 	next_action = 0
 	progress_towards_next_action = 0
 	map = new_map
+
+func find_destination(destination_entry: ScheduleEntry) -> MapTile:
+	var tile := map.spawn_location
+
+	for entry in actions:
+		tile = get_final_target_tile(tile, entry)
+
+		if entry == destination_entry:
+			break
+
+	return tile
