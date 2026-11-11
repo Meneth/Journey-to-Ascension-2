@@ -79,7 +79,8 @@ func is_action_legal(entry: ScheduleEntry) -> bool:
 	var target_tile: MapTile = get_target_tile(entry)
 	
 	if !target_tile:
-		push_error("No target tile")
+		if entry.action != ScheduleEntry.Action.PATHFIND:
+			push_error("No target tile")
 		return false
 
 	return play_area.is_action_legal(target_tile, entry)

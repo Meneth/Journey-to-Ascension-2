@@ -3,6 +3,20 @@
 [ext_resource type="Script" uid="uid://bfrpmcn62dssv" path="res://map_manager.gd" id="1_b4adm"]
 [ext_resource type="PackedScene" uid="uid://dk2jr81xreseh" path="res://map_1.tscn" id="1_k8m7k"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b4adm"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.0627451, 0.3019608, 1, 0)
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.0627451, 0.3019608, 1, 1)
+corner_detail = 5
+
 [node name="MapManager" type="Control" unique_id=1801155826]
 layout_mode = 3
 anchors_preset = 15
@@ -14,3 +28,15 @@ script = ExtResource("1_b4adm")
 
 [node name="Map" parent="." unique_id=888292794 instance=ExtResource("1_k8m7k")]
 layout_mode = 1
+
+[node name="SelectionIndicator" type="Panel" parent="." unique_id=1115494725]
+custom_minimum_size = Vector2(36, 36)
+custom_maximum_size = Vector2(36, 36)
+layout_mode = 0
+offset_left = 32.0
+offset_top = 64.0
+offset_right = 66.0
+offset_bottom = 98.0
+offset_transform_enabled = true
+offset_transform_position = Vector2(-2, -2)
+theme_override_styles/panel = SubResource("StyleBoxFlat_b4adm")

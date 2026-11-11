@@ -31,9 +31,10 @@ func finalize_map() -> void:
 	tiles.update_internals() # Ensure the map is fully instantiated
 	spawn_location = get_tile(tiles.local_to_map(spawn.position))
 	setup_astar_grid()
-	assign_tile_data()
+	assign_tile_datas()
 	uncover_tiles_around(spawn_location) # After assign_tile_data as we don't have tile_pos yet
 	selected_tile = null
+	$SelectionIndicator.visible = false
 
 func setup_astar_grid() -> void:
 	astar_grid = AStarGrid2D.new()
@@ -66,21 +67,20 @@ func get_tile(tile_pos: Vector2i) -> MapTile:
 func get_tile_from_local_pos(pos: Vector2) -> MapTile:
 	return get_tile(tiles.local_to_map(pos))
 
-func assign_tile_data() -> void:
+func assign_tile_datas() -> void:
 	for child in tiles.get_children():
 		var tile = child as MapTile
-		tile.tile_pos = tiles.local_to_map(tile.position)
-		tile.visible = false
-		tile.map_manager = self
-	
-	for tile_pos in tile_interact_counts:
-		var count := tile_interact_counts[tile_pos]
-		var tile := get_tile(tile_pos)
-		tile.interaction_count = count
+		assign_tile_data(tile)
 	
 	for tile in uncovered_tiles.keys():
 		uncover_tile(get_tile(tile))
 
+func assign_tile_data(tile: MapTile) -> void:
+	tile.tile_pos = tiles.local_to_map(tile.position)
+	tile.visible = false
+	tile.map_manager = self
+	tile.interaction_count = tile_interact_counts.get(tile.tile_pos, 0)
+		
 func find_tile_data_for_scene(scene: PackedScene) -> Dictionary:
 	var tile_set = tiles.tile_set
 	
@@ -115,7 +115,10 @@ func replace_tile(tile: MapTile, replacement: PackedScene) -> MapTile:
 	)
 	tiles.update_internals()
 	var return_tile = get_tile(tile.tile_pos)
-	return_tile.tile_pos = tile.tile_pos
+	assign_tile_data(return_tile)
+	return_tile.visible = tile.visible
+	if selected_tile == tile:
+		selected_tile = return_tile
 	return return_tile
 
 func restart_loop() -> void:
@@ -187,6 +190,7 @@ func apply_fit_transform(uncovered: Rect2i) -> void:
 		Vector2(uncovered.size * tiles.tile_set.tile_size) 
 	)
 
+	uncovered_rect = uncovered_rect.grow(2.0) # Leave room for our tile selection border
 	var scale_x := _viewport_rect.size.x / uncovered_rect.size.x
 	var scale_y := _viewport_rect.size.y / uncovered_rect.size.y
 	var scale_combined := minf(scale_x, scale_y)
@@ -200,3 +204,8 @@ func get_path_between(tile_a: MapTile, tile_b: MapTile) -> PackedVector2Array:
 
 func select_tile(tile: MapTile) -> void:
 	selected_tile = tile
+	if selected_tile:
+		$SelectionIndicator.visible = true
+		$SelectionIndicator.position = tile.position - tiles.tile_set.tile_size / 2.0
+	else:
+		$SelectionIndicator.visible = false
