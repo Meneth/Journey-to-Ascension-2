@@ -56,3 +56,8 @@ func _get_tooltip(_at_position: Vector2) -> String:
 		return display_name
 	
 	return display_name + "\n" + contents
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			map_manager.select_tile(self)

@@ -16,6 +16,7 @@ var astar_grid: AStarGrid2D = null
 var tile_interact_counts: Dictionary[Vector2i, int] = {}
 var uncovered_tiles: Dictionary[Vector2i, bool] = {}
 @onready var _viewport_rect: Rect2 = get_viewport_rect()
+var selected_tile: MapTile = null
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -32,6 +33,7 @@ func finalize_map() -> void:
 	setup_astar_grid()
 	assign_tile_data()
 	uncover_tiles_around(spawn_location) # After assign_tile_data as we don't have tile_pos yet
+	selected_tile = null
 
 func setup_astar_grid() -> void:
 	astar_grid = AStarGrid2D.new()
@@ -195,3 +197,6 @@ func apply_fit_transform(uncovered: Rect2i) -> void:
 
 func get_path_between(tile_a: MapTile, tile_b: MapTile) -> PackedVector2Array:
 	return astar_grid.get_point_path(tile_a.tile_pos, tile_b.tile_pos)
+
+func select_tile(tile: MapTile) -> void:
+	selected_tile = tile
