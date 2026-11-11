@@ -9,6 +9,7 @@ var actions: Array[ScheduleEntry] = []
 var next_action: int = 0
 var progress_towards_next_action: int = 0
 var pawn: Pawn = null
+var map: MapManager = null
 
 signal action_added(action: ScheduleEntry)
 signal action_removed(index: int)
@@ -40,20 +41,40 @@ func has_remaining_actions() -> bool:
 
 	return false
 
+func get_target_tile(from_tile: MapTile, entry: ScheduleEntry) -> MapTile:
+	var target_tile: MapTile = null
+	match entry.action:
+		ScheduleEntry.Action.LEFT:
+			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(-1, 0))
+		ScheduleEntry.Action.RIGHT:
+			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(1, 0))
+		ScheduleEntry.Action.UP:
+			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(0, -1))
+		ScheduleEntry.Action.DOWN:
+			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(0, 1))
+		ScheduleEntry.Action.PATHFIND:
+			var path := map.get_path_between(from_tile, map.get_tile(entry.target_tile))
+			if path.size() > 1:
+				target_tile = map.get_tile_from_local_pos(path[1])
+		_:
+			target_tile = from_tile
+	
+	return target_tile
+
 func should_repeat_action(entry: ScheduleEntry) -> bool:
 	match entry.action:
 		ScheduleEntry.Action.INTERACT:
-			var target_tile = pawn.get_target_tile(entry)
+			var target_tile = get_target_tile(pawn.tile, entry)
 			return target_tile.repeat_interaction
 		ScheduleEntry.Action.PATHFIND:
-			return pawn.get_target_tile(entry) != null
+			return get_target_tile(pawn.tile, entry) != null
 	
 	return false
 
 func should_keep_progress(entry: ScheduleEntry) -> bool:
 	match entry.action:
 		ScheduleEntry.Action.INTERACT:
-			var target_tile = pawn.get_target_tile(entry)
+			var target_tile = get_target_tile(pawn.tile, entry)
 			return target_tile.keep_progress_on_interaction_repeat
 	
 	return false
@@ -98,6 +119,7 @@ func add_action(action: ScheduleEntry.Action) -> void:
 func is_active() -> bool:
 	return has_remaining_actions() and pawn.play_area.is_active
 
-func restart() -> void:
+func restart(new_map: MapManager) -> void:
 	next_action = 0
 	progress_towards_next_action = 0
+	map = new_map
