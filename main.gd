@@ -2,6 +2,12 @@ class_name Main
 
 extends Control
 
+const BORDER_PLAY := Color.TRANSPARENT
+const BORDER_PAUSE := Color.ORANGE
+const SPEED_1_TIME_PER_TICK: float = 0.1
+const SPEED_2_TIME_PER_TICK: float = 0.05
+const SPEED_3_TIME_PER_TICK: float = 0.03
+
 var max_energy := 30
 var remaining_energy := max_energy
 @export var play_area: PlayArea
@@ -9,13 +15,11 @@ var schedule_view: ScheduleView = null
 var inventory: Inventory = null
 var energy_bar: ProgressBar = null
 var energy_background: StyleBoxFlat = null
-const BORDER_PLAY := Color.TRANSPARENT
-const BORDER_PAUSE := Color.ORANGE
 var ticking = Ticking.new()
 
 class Ticking:
 	var progress_towards_next_tick := 0.0
-	var time_per_tick = 0.1
+	var time_per_tick = SPEED_1_TIME_PER_TICK
 	var energy_per_tick = 1
 
 	func calc_ticks(energy: int) -> int:
@@ -81,3 +85,9 @@ func _on_toggled_pause(paused: bool) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("restart"):
 		restart_loop()
+	elif event.is_action_pressed("speed_1"):
+		ticking.time_per_tick = SPEED_1_TIME_PER_TICK
+	elif event.is_action_pressed("speed_2"):
+		ticking.time_per_tick = SPEED_2_TIME_PER_TICK
+	elif event.is_action_pressed("speed_3"):
+		ticking.time_per_tick = SPEED_3_TIME_PER_TICK
