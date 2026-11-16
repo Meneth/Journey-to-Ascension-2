@@ -7,11 +7,12 @@ const BORDER_PAUSE := Color.ORANGE
 const SPEED_1_TIME_PER_TICK: float = 0.1
 const SPEED_2_TIME_PER_TICK: float = 0.05
 const SPEED_3_TIME_PER_TICK: float = 0.03
+@export var SCHEDULE_VIEW_SCENE: PackedScene
+@export var play_area: PlayArea
 
 var max_energy := 30
 var remaining_energy := max_energy
-@export var play_area: PlayArea
-var schedule_view: ScheduleView = null
+var schedules: VBoxContainer = null
 var inventory: Inventory = null
 var energy_bar: ProgressBar = null
 var energy_background: StyleBoxFlat = null
@@ -31,8 +32,11 @@ class Ticking:
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	inventory = $Inventory
-	schedule_view = $VBoxContainer/ScheduleView
-	schedule_view.set_schedule(play_area.pawns[0].schedule)
+	schedules = $VBoxContainer/Schedules
+	for pawn in play_area.pawns:
+		var schedule_view = SCHEDULE_VIEW_SCENE.instantiate()
+		schedules.add_child(schedule_view)
+		schedule_view.set_schedule(pawn.schedule)
 	play_area.inventory = inventory
 	play_area.ticking = ticking
 	energy_bar = $VBoxContainer/PanelContainer/EnergyBar

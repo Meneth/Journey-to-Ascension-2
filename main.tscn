@@ -26,6 +26,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_0xm2m")
+SCHEDULE_VIEW_SCENE = ExtResource("3_1bvp3")
 play_area = NodePath("VBoxContainer/SubViewportContainer/SubViewport/PlayArea")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1288970154]
@@ -72,8 +73,7 @@ offset_bottom = 277.0
 grow_horizontal = 1
 grow_vertical = 1
 
-[node name="ScheduleView" parent="VBoxContainer" unique_id=1176480003 instance=ExtResource("3_1bvp3")]
-custom_minimum_size = Vector2(0, 16)
+[node name="Schedules" type="VBoxContainer" parent="VBoxContainer" unique_id=51444310]
 layout_mode = 2
 
 [node name="Inventory" type="Control" parent="." unique_id=1430795793]

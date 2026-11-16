@@ -31,7 +31,7 @@ func restart_loop() -> void:
 	start_loop()
 
 func create_pawn() -> void:
-	var pawn = pawn_scene.instantiate()
+	var pawn = pawn_scene.instantiate() as Pawn
 	pawns.push_back(pawn)
 	add_child(pawn)
 	pawn.restart(map)
