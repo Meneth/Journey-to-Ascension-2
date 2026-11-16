@@ -55,8 +55,8 @@ func calc_action_cost(entry: ScheduleEntry) -> int:
 		return target_tile.calc_interaction_cost()
 	return 0
 
-func is_action_legal(entry: ScheduleEntry) -> bool:
-	var target_tile: MapTile = schedule.get_next_target_tile(tile, entry)
+func is_action_legal(from_tile: MapTile, entry: ScheduleEntry) -> bool:
+	var target_tile: MapTile = schedule.get_next_target_tile(from_tile, entry)
 	
 	if !target_tile:
 		if entry.action != ScheduleEntry.Action.PATHFIND:

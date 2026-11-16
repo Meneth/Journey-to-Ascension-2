@@ -20,7 +20,7 @@ func tick(energy_per_tick: int) -> void:
 		return
 
 	var action_entry = actions[next_action]
-	while not pawn.is_action_legal(action_entry) and next_action < actions.size():
+	while not pawn.is_action_legal(pawn.tile, action_entry) and next_action < actions.size():
 		next_action += 1
 		action_entry = actions[next_action]
 	
@@ -36,7 +36,7 @@ func tick(energy_per_tick: int) -> void:
 
 func has_remaining_actions() -> bool:
 	for i in range(next_action, actions.size()):
-		if pawn.is_action_legal(actions[i]):
+		if pawn.is_action_legal(pawn.tile, actions[i]):
 			return true
 
 	return false
@@ -138,6 +138,8 @@ func find_destination(destination_entry: ScheduleEntry) -> MapTile:
 	var tile := map.spawn_location
 
 	for entry in actions:
+		if not pawn.is_action_legal(tile, entry):
+			continue
 		tile = get_final_target_tile(tile, entry)
 
 		if entry == destination_entry:
