@@ -20,9 +20,10 @@ func set_schedule(new_schedule: Schedule) -> void:
 	schedule.action_added.connect(_on_schedule_action_added)
 	schedule.action_removed.connect(_on_schedule_action_removed)
 
-func _on_schedule_action_added(entry: ScheduleEntry) -> void:
-	entries.push_back(entry)
+func _on_schedule_action_added(entry: ScheduleEntry, index: int) -> void:
+	entries.insert(index, entry)
 	add_child(entry)
+	move_child(entry, index)
 
 func _on_schedule_action_removed(index: int) -> void:
 	var entry = entries.pop_at(index)
@@ -32,3 +33,16 @@ func _on_schedule_action_removed(index: int) -> void:
 func _clear() -> void:
 	for child in get_children():
 		child.queue_free()
+
+func _on_schedule_clicked(event: InputEventMouseButton) -> void:
+	var pos := event.position
+	for i in get_children().size():
+		var child := get_children()[i]
+		var rect: Rect2 = child.get_rect()
+		if rect.has_point(pos):
+			schedule.selected_index = i
+
+func _gui_input(event: InputEvent) -> void:
+	if event.is_action_pressed("click_schedule"):
+		_on_schedule_clicked(event as InputEventMouseButton)
+	

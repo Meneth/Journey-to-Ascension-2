@@ -46,5 +46,5 @@ func _unhandled_input(event: InputEvent) -> void:
 		is_active = !is_active
 		toggled_pause.emit(!is_active)
 
-func _on_action_added(entry: ScheduleEntry) -> void:
+func _on_action_added(entry: ScheduleEntry, _index: int) -> void:
 	action_added.emit(entry)

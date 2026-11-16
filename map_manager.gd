@@ -23,6 +23,7 @@ func _ready() -> void:
 	map = $Map
 	play_area = $".."
 	finalize_map()
+	play_area.action_added.connect(_on_action_added)
 	
 func finalize_map() -> void:
 	tiles = map.get_node("TileMapLayer")
@@ -36,7 +37,6 @@ func finalize_map() -> void:
 	selected_tile = null
 	$SelectionIndicator.visible = false
 	$DestinationIndicator.visible = false
-	play_area.action_added.connect(_on_action_added)
 
 func setup_astar_grid() -> void:
 	astar_grid = AStarGrid2D.new()

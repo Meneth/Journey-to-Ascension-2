@@ -10,8 +10,9 @@ var next_action: int = 0
 var progress_towards_next_action: int = 0
 var pawn: Pawn = null
 var map: MapManager = null
+var selected_index: int = 0
 
-signal action_added(action: ScheduleEntry)
+signal action_added(action: ScheduleEntry, index: int)
 signal action_removed(index: int)
 signal action_completed(action: ScheduleEntry)
 
@@ -104,9 +105,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pathfind"):
 		new_action = ScheduleEntry.Action.PATHFIND
 	if event.is_action_pressed("erase", true) and not actions.is_empty():
-		actions.pop_back()
-		action_removed.emit(actions.size())
-		next_action = min(next_action, actions.size())
+		if selected_index > 0:
+			actions.remove_at(selected_index)
+			action_removed.emit(actions.size())
+			next_action = min(next_action, actions.size())
 
 	if new_action >= 0:
 		add_action(new_action)
@@ -123,8 +125,12 @@ func add_action(action: ScheduleEntry.Action) -> void:
 			return
 		entry.target_tile = tile.tile_pos
 
-	actions.append(entry)
-	action_added.emit(entry)
+	actions.insert(selected_index, entry)
+	action_added.emit(entry, selected_index)
+	if selected_index < next_action:
+		next_action += 1
+	selected_index += 1
+
 
 func is_active() -> bool:
 	return has_remaining_actions() and pawn.play_area.is_active
