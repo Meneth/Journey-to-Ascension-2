@@ -49,6 +49,8 @@ func _on_schedule_clicked(event: InputEventMouseButton) -> void:
 		var child := entries[i]
 		var rect: Rect2 = child.get_rect()
 		if rect.has_point(pos):
+			if rect.get_center().x < pos.x:
+				i += 1
 			schedule.selected_index = i
 			_update_input_indicator()
 			return
