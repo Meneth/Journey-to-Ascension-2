@@ -2,13 +2,34 @@
 
 [ext_resource type="Script" uid="uid://cxistlpo516g2" path="res://schedule_view.gd" id="1_gfifx"]
 
-[node name="ScheduleView" type="HBoxContainer" unique_id=1176480003]
+[node name="ScheduleView" type="Control" unique_id=853480898]
 custom_maximum_size = Vector2(-1, 16)
-anchors_preset = -1
+layout_mode = 3
 anchor_right = 0.521
 anchor_bottom = 0.015000001
 offset_right = -0.1920166
-offset_bottom = 46.28
+offset_bottom = 6.2799997
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_gfifx")
+metadata/_custom_type_script = "uid://cxistlpo516g2"
+
+[node name="Schedule" type="HBoxContainer" parent="." unique_id=2034959720]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_right = 4.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="InputIndicator" type="ColorRect" parent="." unique_id=107208669]
+custom_maximum_size = Vector2(2, -1)
+layout_mode = 0
+offset_left = 20.0
+offset_right = 22.0
+offset_bottom = 26.0
+offset_transform_enabled = true
+offset_transform_position = Vector2(-3, -5)
+color = Color(0, 0, 0, 1)

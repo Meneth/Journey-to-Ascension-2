@@ -58,7 +58,9 @@ vertical_alignment = 1
 layout_mode = 2
 
 [node name="SubViewport" type="SubViewport" parent="VBoxContainer/SubViewportContainer" unique_id=457957902]
+handle_input_locally = false
 size = Vector2i(512, 256)
+render_target_update_mode = 4
 
 [node name="PlayArea" parent="VBoxContainer/SubViewportContainer/SubViewport" unique_id=1962010575 instance=ExtResource("1_ig7tw")]
 anchors_preset = 0
@@ -67,8 +69,11 @@ anchor_bottom = 0.0
 offset_top = 27.0
 offset_right = 1152.0
 offset_bottom = 277.0
+grow_horizontal = 1
+grow_vertical = 1
 
 [node name="ScheduleView" parent="VBoxContainer" unique_id=1176480003 instance=ExtResource("3_1bvp3")]
+custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 
 [node name="Inventory" type="Control" parent="." unique_id=1430795793]

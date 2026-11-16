@@ -106,9 +106,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		new_action = ScheduleEntry.Action.PATHFIND
 	if event.is_action_pressed("erase", true) and not actions.is_empty():
 		if selected_index > 0:
-			actions.remove_at(selected_index)
-			action_removed.emit(actions.size())
+			actions.remove_at(selected_index - 1)
 			next_action = min(next_action, actions.size())
+			selected_index -= 1
+			action_removed.emit(selected_index)
 
 	if new_action >= 0:
 		add_action(new_action)
@@ -126,10 +127,11 @@ func add_action(action: ScheduleEntry.Action) -> void:
 		entry.target_tile = tile.tile_pos
 
 	actions.insert(selected_index, entry)
-	action_added.emit(entry, selected_index)
+	var old_selection = selected_index
 	if selected_index < next_action:
 		next_action += 1
 	selected_index += 1
+	action_added.emit(entry, old_selection)
 
 
 func is_active() -> bool:
