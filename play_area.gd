@@ -6,7 +6,7 @@ extends Control
 signal toggled_pause(paused: bool)
 signal action_added(entry: ScheduleEntry)
 
-var pawn_singleton: Pawn = null
+var pawns: Array[Pawn] = []
 var map: MapManager = null
 var is_active := true
 var inventory: Inventory = null
@@ -14,22 +14,35 @@ var ticking: Main.Ticking = null
 
 func _ready() -> void:
 	map = $MapManager
-	pawn_singleton = pawn_scene.instantiate()
-	add_child(pawn_singleton)
-	pawn_singleton.restart(map)
-	pawn_singleton.schedule.action_added.connect(_on_action_added)
+	create_pawn()
 	start_loop()
 
 func tick(energy_per_tick: int) -> void:
 	if is_active:
-		pawn_singleton.tick(energy_per_tick)
+		for pawn in pawns:
+			pawn.tick(energy_per_tick)
 
 func start_loop() -> void:
-	pawn_singleton.restart(map)
+	for pawn in pawns:
+		pawn.restart(map)
 
 func restart_loop() -> void:
 	map.restart_loop()
 	start_loop()
+
+func create_pawn() -> void:
+	var pawn = pawn_scene.instantiate()
+	pawns.push_back(pawn)
+	add_child(pawn)
+	pawn.restart(map)
+	pawn.schedule.action_added.connect(_on_action_added)
+
+func is_any_pawn_acting() -> bool:
+	for pawn in pawns:
+		if pawn.is_acting():
+			return true
+	
+	return false
 
 func is_action_legal(target_tile: MapTile, entry: ScheduleEntry) -> bool:
 	if ScheduleEntry.is_move_action(entry.action):

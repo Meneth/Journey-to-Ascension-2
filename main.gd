@@ -32,7 +32,7 @@ class Ticking:
 func _ready() -> void:
 	inventory = $Inventory
 	schedule_view = $VBoxContainer/ScheduleView
-	schedule_view.set_schedule(play_area.pawn_singleton.schedule)
+	schedule_view.set_schedule(play_area.pawns[0].schedule)
 	play_area.inventory = inventory
 	play_area.ticking = ticking
 	energy_bar = $VBoxContainer/PanelContainer/EnergyBar
@@ -45,7 +45,7 @@ func _ready() -> void:
 	energy_bar.add_theme_stylebox_override("background", energy_background)
 
 func tick() -> void:
-	if play_area.pawn_singleton.is_acting():
+	if play_area.is_any_pawn_acting():
 		remaining_energy -= ticking.energy_per_tick
 		play_area.tick(ticking.energy_per_tick)
 	if remaining_energy <= 0:
