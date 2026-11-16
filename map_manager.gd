@@ -220,3 +220,6 @@ func set_destination(entry: ScheduleEntry) -> void:
 
 func _on_action_added(entry: ScheduleEntry) -> void:
 	set_destination(entry)
+
+func is_tile_in_fow(tile: MapTile) -> bool:
+	return !uncovered_tiles.get(tile.tile_pos, false)

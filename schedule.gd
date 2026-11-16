@@ -145,4 +145,7 @@ func find_destination(destination_entry: ScheduleEntry) -> MapTile:
 		if entry == destination_entry:
 			break
 
+		if map.is_tile_in_fow(tile):
+			break
+
 	return tile
