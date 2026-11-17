@@ -9,6 +9,7 @@ extends Control
 
 @export_group("Interaction")
 @export var interaction_item: Inventory.Item
+@export var interaction_item_exponent: float = 1.0
 @export var interaction_cost: int = 0
 @export var interaction_cost_exponent: float = 1.0
 @export var max_energy_granted: int = 0
@@ -28,7 +29,10 @@ func calc_enter_cost() -> int:
 	return enter_cost
 	
 func calc_interaction_cost() -> int:
-	return floor(interaction_cost * pow(1.5, interaction_count))
+	return floor(interaction_cost * pow(interaction_cost_exponent, interaction_count))
+
+func calc_interaction_item_count() -> int:
+	return floor(pow(interaction_item_exponent, interaction_count))
 
 func can_interact() -> bool:
 	return interaction_cost > 0
@@ -42,7 +46,7 @@ func get_tooltip_contents() -> String:
 	if interaction_cost_ > 0:
 		ret += "\nInteraction energy cost: %d (%.1fs)" % [interaction_cost_, ticking.calc_time(interaction_cost_)]
 		if interaction_item != Inventory.Item.NONE:
-			ret += "\nUses item: %s" % Inventory.ItemNames[interaction_item]
+			ret += "\nUses item: %d %s" % [calc_interaction_item_count(), Inventory.ItemNames[interaction_item]]
 	if max_energy_granted > 0:
 		ret += "\nPermanently increases Max Energy by %d" % max_energy_granted
 	if energy_granted > 0:
