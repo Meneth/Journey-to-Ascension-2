@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://cs7fvtgk3l1it" path="res://tiles/rock_tile.tscn" id="3_f8qyb"]
 [ext_resource type="PackedScene" uid="uid://wsbnu1idc3dm" path="res://tiles/ambient_energy_tile.tscn" id="5_ry0b0"]
 [ext_resource type="PackedScene" uid="uid://bes1nu6r5hw55" path="res://tiles/meditation_tile.tscn" id="6_70bnf"]
+[ext_resource type="PackedScene" uid="uid://dpqobgolobu21" path="res://tiles/pawn_spawner.tscn" id="7_70bnf"]
 
 [sub_resource type="TileSetScenesCollectionSource" id="TileSetScenesCollectionSource_e6lj2"]
 scenes/1/scene = ExtResource("1_ujgj0")
@@ -14,6 +15,7 @@ scenes/3/scene = ExtResource("2_02c43")
 scenes/4/scene = ExtResource("3_f8qyb")
 scenes/5/scene = ExtResource("5_ry0b0")
 scenes/6/scene = ExtResource("6_70bnf")
+scenes/7/scene = ExtResource("7_70bnf")
 
 [resource]
 tile_size = Vector2i(32, 32)

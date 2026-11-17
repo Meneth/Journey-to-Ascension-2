@@ -6,22 +6,20 @@ extends Control
 
 signal toggled_pause(paused: bool)
 signal action_added(entry: ScheduleEntry)
+signal pawn_created(pawn: Pawn, index: int)
 
 var pawns: Array[Pawn] = []
 var map: MapManager = null
 var is_active := true
 var inventory: Inventory = null
 var ticking: Main.Ticking = null
+var pawn_count: int = 1
 
 func _ready() -> void:
 	map = $MapManager
-	create_pawn()
-	create_pawn()
-	create_pawn()
-	create_pawn()
-	create_pawn()
-	create_pawn()
-	create_pawn()
+	map.tile_interacted_with.connect(_on_tile_interacted_with)
+	for _i in pawn_count:
+		create_pawn()
 	start_loop()
 
 func tick(energy_per_tick: int) -> void:
@@ -44,6 +42,7 @@ func create_pawn() -> void:
 	pawn.restart(map)
 	pawn.set_color_index(pawns.size() - 1)
 	pawn.schedule.action_added.connect(_on_action_added)
+	pawn_created.emit(pawn, pawns.size() - 1)
 
 func is_any_pawn_acting() -> bool:
 	for pawn in pawns:
@@ -69,3 +68,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_action_added(entry: ScheduleEntry, _index: int) -> void:
 	action_added.emit(entry)
+
+func _on_tile_interacted_with(tile: MapTile) -> void:
+	if tile.spawn_pawn:
+		pawn_count += 1
+		create_pawn()

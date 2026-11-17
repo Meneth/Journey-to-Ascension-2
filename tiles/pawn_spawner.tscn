@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://dpqobgolobu21"]
+
+[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://tiles/map_tile.tscn" id="1_nnq64"]
+
+[node name="PawnSpawner" unique_id=2005301643 instance=ExtResource("1_nnq64")]
+display_name = "Pawn Spawner"
+enter_cost = 1.0
+interaction_item = 1
+interaction_cost = 1
+energy_granted = 0
+spawn_pawn = true
+
+[node name="ColorRect" parent="." index="0" unique_id=602336443]
+color = Color(0.5825878, 0.4696625, 0.09388099, 1)

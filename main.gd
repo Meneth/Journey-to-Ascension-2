@@ -35,14 +35,9 @@ func _ready() -> void:
 	inventory = $Inventory
 	schedules_container = $VBoxContainer/Schedules
 	play_area.pawns[0].schedule.selected_index = 0
+	play_area.pawn_created.connect(_on_pawn_created)
 	for i in play_area.pawns.size():
-		var pawn = play_area.pawns[i]
-		var schedule_view := SCHEDULE_VIEW_SCENE.instantiate() as ScheduleView
-		schedule_view.pawn_index = i
-		schedules_container.add_child(schedule_view)
-		schedules.append(schedule_view)
-		schedule_view.set_schedule(pawn.schedule)
-		schedule_view.schedule_clicked.connect(_on_schedule_clicked)
+		_on_pawn_created(play_area.pawns[i], i)
 
 	play_area.inventory = inventory
 	play_area.ticking = ticking
@@ -110,3 +105,11 @@ func _on_schedule_clicked(clicked_schedule: ScheduleView) -> void:
 	for schedule in schedules:
 		if schedule != clicked_schedule:
 			schedule.deselect_schedule()
+
+func _on_pawn_created(pawn: Pawn, index: int) -> void:
+	var schedule_view := SCHEDULE_VIEW_SCENE.instantiate() as ScheduleView
+	schedule_view.pawn_index = index
+	schedules_container.add_child(schedule_view)
+	schedules.append(schedule_view)
+	schedule_view.set_schedule(pawn.schedule)
+	schedule_view.schedule_clicked.connect(_on_schedule_clicked)

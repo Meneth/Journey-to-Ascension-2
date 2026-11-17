@@ -15,6 +15,7 @@ extends Control
 @export var energy_granted: int = 0
 @export var repeat_interaction: bool = false
 @export var keep_progress_on_interaction_repeat: bool = false
+@export var spawn_pawn: bool = false
 
 var map_manager: MapManager = null
 var tile_pos: Vector2i
@@ -48,6 +49,8 @@ func get_tooltip_contents() -> String:
 		ret += "\nIncreases Energy by %d" % energy_granted
 	if granted_item != Inventory.Item.NONE:
 		ret += "\nGives item: %s" % Inventory.ItemNames[granted_item]
+	if spawn_pawn:
+		ret += "\nCreates another Pawn"
 
 	return ret.trim_prefix("\n")
 
