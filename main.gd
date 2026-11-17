@@ -102,6 +102,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		ticking.time_per_tick = SPEED_3_TIME_PER_TICK
 
 func _on_schedule_clicked(clicked_schedule: ScheduleView) -> void:
+	if Input.is_action_pressed("multi_select_schedules"):
+		return
+
 	for schedule in schedules:
 		if schedule != clicked_schedule:
 			schedule.deselect_schedule()
