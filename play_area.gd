@@ -17,6 +17,11 @@ func _ready() -> void:
 	map = $MapManager
 	create_pawn()
 	create_pawn()
+	create_pawn()
+	create_pawn()
+	create_pawn()
+	create_pawn()
+	create_pawn()
 	start_loop()
 
 func tick(energy_per_tick: int) -> void:
@@ -37,6 +42,7 @@ func create_pawn() -> void:
 	pawns.push_back(pawn)
 	add_child(pawn)
 	pawn.restart(map)
+	pawn.set_color_index(pawns.size() - 1)
 	pawn.schedule.action_added.connect(_on_action_added)
 
 func is_any_pawn_acting() -> bool:
