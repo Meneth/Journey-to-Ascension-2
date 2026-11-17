@@ -15,6 +15,7 @@ var ticking: Main.Ticking = null
 func _ready() -> void:
 	map = $MapManager
 	create_pawn()
+	create_pawn()
 	start_loop()
 
 func tick(energy_per_tick: int) -> void:
