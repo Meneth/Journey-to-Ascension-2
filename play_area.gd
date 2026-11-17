@@ -2,7 +2,8 @@ class_name PlayArea
 
 extends Control
 
-@export var pawn_scene: PackedScene
+@export var PAWN_SCENE: PackedScene
+
 signal toggled_pause(paused: bool)
 signal action_added(entry: ScheduleEntry)
 
@@ -32,7 +33,7 @@ func restart_loop() -> void:
 	start_loop()
 
 func create_pawn() -> void:
-	var pawn = pawn_scene.instantiate() as Pawn
+	var pawn = PAWN_SCENE.instantiate() as Pawn
 	pawns.push_back(pawn)
 	add_child(pawn)
 	pawn.restart(map)

@@ -12,7 +12,8 @@ const SPEED_3_TIME_PER_TICK: float = 0.03
 
 var max_energy := 30
 var remaining_energy := max_energy
-var schedules: VBoxContainer = null
+var schedules_container: VBoxContainer = null
+var schedules: Array[ScheduleView] = []
 var inventory: Inventory = null
 var energy_bar: ProgressBar = null
 var energy_background: StyleBoxFlat = null
@@ -32,11 +33,15 @@ class Ticking:
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	inventory = $Inventory
-	schedules = $VBoxContainer/Schedules
+	schedules_container = $VBoxContainer/Schedules
+	play_area.pawns[0].schedule.selected_index = 0
 	for pawn in play_area.pawns:
-		var schedule_view = SCHEDULE_VIEW_SCENE.instantiate()
-		schedules.add_child(schedule_view)
+		var schedule_view := SCHEDULE_VIEW_SCENE.instantiate() as ScheduleView
+		schedules_container.add_child(schedule_view)
+		schedules.append(schedule_view)
 		schedule_view.set_schedule(pawn.schedule)
+		schedule_view.schedule_clicked.connect(_on_schedule_clicked)
+
 	play_area.inventory = inventory
 	play_area.ticking = ticking
 	energy_bar = $VBoxContainer/PanelContainer/EnergyBar
@@ -95,3 +100,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		ticking.time_per_tick = SPEED_2_TIME_PER_TICK
 	elif event.is_action_pressed("speed_3"):
 		ticking.time_per_tick = SPEED_3_TIME_PER_TICK
+
+func _on_schedule_clicked(clicked_schedule: ScheduleView) -> void:
+	for schedule in schedules:
+		if schedule != clicked_schedule:
+			schedule.deselect_schedule()

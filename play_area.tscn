@@ -12,7 +12,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_vkdyd")
-pawn_scene = ExtResource("2_vkdyd")
+PAWN_SCENE = ExtResource("2_vkdyd")
 
 [node name="MapManager" parent="." unique_id=1801155826 instance=ExtResource("3_frxyd")]
 layout_mode = 1

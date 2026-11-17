@@ -10,7 +10,7 @@ var next_action: int = 0
 var progress_towards_next_action: int = 0
 var pawn: Pawn = null
 var map: MapManager = null
-var selected_index: int = 0
+var selected_index: int = -1
 
 signal action_added(action: ScheduleEntry, index: int)
 signal action_removed(index: int)
@@ -90,6 +90,9 @@ func should_keep_progress(entry: ScheduleEntry) -> bool:
 	return false
 
 func _unhandled_input(event: InputEvent) -> void:
+	if selected_index < 0:
+		return
+
 	var new_action = -1
 
 	if event.is_action_pressed("ui_left"):

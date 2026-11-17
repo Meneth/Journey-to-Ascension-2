@@ -4,6 +4,9 @@ class_name ScheduleView
 extends Control
 
 const SCHEDULE_SCENE := preload("res://schedule.tscn")
+
+signal schedule_clicked(schedule: Schedule)
+
 var schedule: Schedule = null
 var entries: Array[ScheduleEntry] = []
 var schedule_hbox: HBoxContainer = null
@@ -44,6 +47,9 @@ func _clear() -> void:
 		child.queue_free()
 
 func _on_schedule_clicked(event: InputEventMouseButton) -> void:
+	if event.position.x > schedule_hbox.position.x:
+		schedule.selected_index = entries.size()
+
 	var pos := event.position - schedule_hbox.position
 	for i in entries.size():
 		var child := entries[i]
@@ -52,23 +58,34 @@ func _on_schedule_clicked(event: InputEventMouseButton) -> void:
 			if rect.get_center().x < pos.x:
 				i += 1
 			schedule.selected_index = i
-			_update_input_indicator()
-			return
+			break
 	
-	if event.position.x > schedule_hbox.position.x:
-		schedule.selected_index = entries.size()
-		_update_input_indicator()
+	
+	_update_input_indicator()
+	schedule_clicked.emit(self)
 
 func _update_input_indicator() -> void:
-	if schedule.selected_index == entries.size():
+	if schedule.selected_index < 0:
 		input_indicator.visible = false
 		return
 	
 	input_indicator.visible = true
-	input_indicator.position = entries[schedule.selected_index].position + schedule_hbox.position
+
+	if schedule.selected_index == entries.size():
+		input_indicator.position = schedule_hbox.position
+		if not entries.is_empty():
+			input_indicator.position += entries[-1].position
+			input_indicator.position.x += entries[-1].get_rect().size.x
+			input_indicator.position.x += schedule_hbox.get("theme_override_constants/separation")
+	else:
+		input_indicator.position = entries[schedule.selected_index].position + schedule_hbox.position
 
 
 func _gui_input(event: InputEvent) -> void:
 	if event.is_action_pressed("click_schedule"):
 		_on_schedule_clicked(event as InputEventMouseButton)
 	
+
+func deselect_schedule() -> void:
+	schedule.selected_index = -1
+	_update_input_indicator()
