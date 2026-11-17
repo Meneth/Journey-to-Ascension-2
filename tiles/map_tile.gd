@@ -10,6 +10,7 @@ extends Control
 @export_group("Interaction")
 @export var interaction_item: Inventory.Item
 @export var interaction_cost: int = 0
+@export var interaction_cost_exponent: float = 1.0
 @export var max_energy_granted: int = 0
 @export var energy_granted: int = 0
 @export var repeat_interaction: bool = false
@@ -26,7 +27,7 @@ func calc_enter_cost() -> int:
 	return enter_cost
 	
 func calc_interaction_cost() -> int:
-	return interaction_cost
+	return floor(interaction_cost * pow(1.5, interaction_count))
 
 func can_interact() -> bool:
 	return interaction_cost > 0

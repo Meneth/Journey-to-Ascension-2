@@ -1,13 +1,14 @@
 [gd_scene format=3 uid="uid://df2ojue2r3kr7"]
 
 [ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://tiles/map_tile.tscn" id="1_2nk0k"]
-[ext_resource type="Script" uid="uid://0je4qhn6e7e0" path="res://tiles/mana_tile.gd" id="2_2nk0k"]
 
 [node name="ManaTile" unique_id=2005301643 instance=ExtResource("1_2nk0k")]
-script = ExtResource("2_2nk0k")
 display_name = "Mana"
 enter_cost = 1
+granted_item = 0
+interaction_item = 0
 interaction_cost = 10
+interaction_cost_exponent = 1.5
 max_energy_granted = 10
 repeat_interaction = true
 keep_progress_on_interaction_repeat = true
