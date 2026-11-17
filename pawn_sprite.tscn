@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://dp01xke2s43vs"]
+
+[ext_resource type="Texture2D" uid="uid://dwxnk1gq0ygwc" path="res://icon.svg" id="1_kl4kr"]
+[ext_resource type="Script" uid="uid://b07xin2njw65y" path="res://pawn_sprite.gd" id="2_rtd3v"]
+
+[node name="PawnSprite" type="Sprite2D" unique_id=1123741226]
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("1_kl4kr")
+script = ExtResource("2_rtd3v")
+metadata/_custom_type_script = "uid://b07xin2njw65y"

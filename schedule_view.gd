@@ -11,11 +11,15 @@ var schedule: Schedule = null
 var entries: Array[ScheduleEntry] = []
 var schedule_hbox: HBoxContainer = null
 var input_indicator: Control = null
+var pawn_index: int = 0
+var pawn_sprite: PawnSprite = null
 
 func _ready() -> void:
 	schedule_hbox = $Schedule
 	input_indicator = $InputIndicator
-	_clear()
+
+	$Pawn.set_color_index(pawn_index)
+
 	if Engine.is_editor_hint():
 		# We want to show all the actions in the editor, for easy layout and such
 		set_schedule(SCHEDULE_SCENE.instantiate())
@@ -26,7 +30,7 @@ func set_schedule(new_schedule: Schedule) -> void:
 	schedule = new_schedule
 	schedule.action_added.connect(_on_schedule_action_added)
 	schedule.action_removed.connect(_on_schedule_action_removed)
-	_update_input_indicator()
+	call_deferred("_update_input_indicator")
 
 func _on_schedule_action_added(entry: ScheduleEntry, index: int) -> void:
 	entries.insert(index, entry)
@@ -41,10 +45,6 @@ func _on_schedule_action_removed(index: int) -> void:
 	entry.queue_free()
 	# Deferred as the hbox doesn't instantly update its positioning of children
 	call_deferred("_update_input_indicator")
-
-func _clear() -> void:
-	for child in schedule_hbox.get_children():
-		child.queue_free()
 
 func _on_schedule_clicked(event: InputEventMouseButton) -> void:
 	if event.position.x > schedule_hbox.position.x:

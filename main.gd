@@ -35,8 +35,10 @@ func _ready() -> void:
 	inventory = $Inventory
 	schedules_container = $VBoxContainer/Schedules
 	play_area.pawns[0].schedule.selected_index = 0
-	for pawn in play_area.pawns:
+	for i in play_area.pawns.size():
+		var pawn = play_area.pawns[i]
 		var schedule_view := SCHEDULE_VIEW_SCENE.instantiate() as ScheduleView
+		schedule_view.pawn_index = i
 		schedules_container.add_child(schedule_view)
 		schedules.append(schedule_view)
 		schedule_view.set_schedule(pawn.schedule)

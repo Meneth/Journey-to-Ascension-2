@@ -66,9 +66,4 @@ func is_action_legal(from_tile: MapTile, entry: ScheduleEntry) -> bool:
 	return play_area.is_action_legal(target_tile, entry)
 
 func set_color_index(index: int) -> void:
-	index = index % 7 + 1 # Avoid index 0 being black
-	$Sprite2D.modulate.r = index % 2
-	index /= 2
-	$Sprite2D.modulate.g = index % 2
-	index /= 2
-	$Sprite2D.modulate.b = index % 2
+	$Sprite.set_color_index(index)
