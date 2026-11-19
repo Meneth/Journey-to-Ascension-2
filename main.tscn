@@ -18,7 +18,7 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 corner_detail = 6
 
-[node name="Main" type="Control" unique_id=1511030784 node_paths=PackedStringArray("play_area")]
+[node name="Main" type="Control" unique_id=1511030784 node_paths=PackedStringArray("play_area", "inventory", "schedules_container", "energy_bar")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -27,7 +27,10 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_0xm2m")
 SCHEDULE_VIEW_SCENE = ExtResource("3_1bvp3")
-play_area = NodePath("VBoxContainer/SubViewportContainer/SubViewport/PlayArea")
+play_area = NodePath("VBoxContainer/HBoxContainer/SubViewportContainer/SubViewport/PlayArea")
+inventory = NodePath("VBoxContainer/HBoxContainer/Inventory")
+schedules_container = NodePath("VBoxContainer/Schedules")
+energy_bar = NodePath("VBoxContainer/PanelContainer/EnergyBar")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1288970154]
 layout_mode = 1
@@ -55,15 +58,18 @@ text = "100/100"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="SubViewportContainer" type="SubViewportContainer" parent="VBoxContainer" unique_id=1517988866]
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=530127556]
 layout_mode = 2
 
-[node name="SubViewport" type="SubViewport" parent="VBoxContainer/SubViewportContainer" unique_id=457957902]
+[node name="SubViewportContainer" type="SubViewportContainer" parent="VBoxContainer/HBoxContainer" unique_id=1517988866]
+layout_mode = 2
+
+[node name="SubViewport" type="SubViewport" parent="VBoxContainer/HBoxContainer/SubViewportContainer" unique_id=457957902]
 handle_input_locally = false
 size = Vector2i(512, 256)
 render_target_update_mode = 4
 
-[node name="PlayArea" parent="VBoxContainer/SubViewportContainer/SubViewport" unique_id=1962010575 instance=ExtResource("1_ig7tw")]
+[node name="PlayArea" parent="VBoxContainer/HBoxContainer/SubViewportContainer/SubViewport" unique_id=1962010575 instance=ExtResource("1_ig7tw")]
 anchors_preset = 0
 anchor_right = 0.0
 anchor_bottom = 0.0
@@ -73,14 +79,10 @@ offset_bottom = 277.0
 grow_horizontal = 1
 grow_vertical = 1
 
-[node name="Schedules" type="VBoxContainer" parent="VBoxContainer" unique_id=51444310]
+[node name="Inventory" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=1430795793]
 layout_mode = 2
-
-[node name="Inventory" type="Control" parent="." unique_id=1430795793]
-anchors_preset = 0
-offset_left = 416.0
-offset_top = 43.0
-offset_right = 903.0
-offset_bottom = 187.0
 script = ExtResource("3_h2yge")
 metadata/_custom_type_script = "uid://c6dusljpgya8h"
+
+[node name="Schedules" type="VBoxContainer" parent="VBoxContainer" unique_id=51444310]
+layout_mode = 2
