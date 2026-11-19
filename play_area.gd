@@ -7,6 +7,7 @@ extends Control
 signal toggled_pause(paused: bool)
 signal action_added(entry: ScheduleEntry)
 signal pawn_created(pawn: Pawn, index: int)
+signal shared_action_completed(action: ScheduleEntry, tile: MapTile, pawn: Pawn)
 
 var pawns: Array[Pawn] = []
 var map: MapManager = null
@@ -42,6 +43,7 @@ func create_pawn() -> void:
 	pawn.restart(map)
 	pawn.set_color_index(pawns.size() - 1)
 	pawn.schedule.action_added.connect(_on_action_added)
+	pawn.schedule.shared_action_completed.connect(_on_shared_action_completed)
 	pawn_created.emit(pawn, pawns.size() - 1)
 
 func is_any_pawn_acting() -> bool:
@@ -73,3 +75,6 @@ func _on_tile_interacted_with(tile: MapTile) -> void:
 	if tile.spawn_pawn:
 		pawn_count += 1
 		create_pawn()
+
+func _on_shared_action_completed(action: ScheduleEntry, tile: MapTile, pawn: Pawn) -> void:
+	shared_action_completed.emit(action, tile, pawn)

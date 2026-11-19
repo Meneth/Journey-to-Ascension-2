@@ -37,5 +37,11 @@ static func is_move_action(action: Action) -> bool:
 		_:
 			return false
 
+static func is_same_kind_of_action(action: Action, other_action: Action) -> bool:
+	if action == other_action:
+		return true
+	
+	return is_move_action(action) and is_move_action(other_action)
+
 func _on_mouse_entered() -> void:
 	schedule.map.set_destination(self)

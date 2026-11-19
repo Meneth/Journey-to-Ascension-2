@@ -146,8 +146,12 @@ func try_move_to(pawn: Pawn, tile: MapTile) -> void:
 
 func interact_with(_pawn: Pawn, tile: MapTile) -> void:
 	tile_interact_counts[tile.tile_pos] = tile_interact_counts.get(tile.tile_pos, 0) + 1
+	tile.interaction_count += 1
+
+	if not tile.keep_progress_on_interaction_repeat:
+		tile.action_progress = 0
+	
 	tile_interacted_with.emit(tile)
-	get_tile(tile.tile_pos).interaction_count += 1
 
 func uncover_tiles_around(tile: MapTile) -> void:
 	for x in range(-1, 2):

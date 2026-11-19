@@ -15,6 +15,10 @@ var selected_index: int = -1
 signal action_added(action: ScheduleEntry, index: int)
 signal action_removed(index: int)
 signal action_completed(action: ScheduleEntry)
+signal shared_action_completed(action: ScheduleEntry, tile: MapTile, pawn: Pawn)
+
+func _ready() -> void:
+	pawn.play_area.shared_action_completed.connect(_on_shared_action_completed)
 
 func tick(energy_per_tick: int) -> void:
 	if not is_active():
@@ -30,15 +34,23 @@ func tick(energy_per_tick: int) -> void:
 	
 	var cost: int = pawn.calc_action_cost(action_entry)
 	var finished := progress >= cost
-
-	if finished and not should_keep_progress(action_entry):
-		progress -= cost
-
-	set_progress( progress)
+	set_progress(progress)
+	
 	if finished:
-		if !should_repeat_action(action_entry):
-			next_action += 1
+		_complete_action_affect_only_schedule(action_entry)
+		var tile := get_next_target_tile(pawn.tile, action_entry)
 		action_completed.emit(action_entry)
+		if is_shared_task(action_entry, tile):
+			shared_action_completed.emit(action_entry, tile, pawn)
+
+func _complete_action_affect_only_schedule(entry: ScheduleEntry) -> void:
+	if !should_repeat_action(entry):
+		next_action += 1
+	
+	var tile := get_next_target_tile(pawn.tile, entry)
+	if not is_shared_task(entry, tile):
+		progress_towards_next_solo_action -= pawn.calc_action_cost(entry)
+
 
 func has_remaining_actions() -> bool:
 	for i in range(next_action, actions.size()):
@@ -86,14 +98,6 @@ func should_repeat_action(entry: ScheduleEntry) -> bool:
 	
 	return false
 
-func should_keep_progress(entry: ScheduleEntry) -> bool:
-	match entry.action:
-		ScheduleEntry.Action.INTERACT:
-			var target_tile = get_next_target_tile(pawn.tile, entry)
-			return target_tile.keep_progress_on_interaction_repeat
-	
-	return false
-
 func _unhandled_input(event: InputEvent) -> void:
 	if selected_index < 0:
 		return
@@ -123,7 +127,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		add_action(new_action)
 
 func add_action(action: ScheduleEntry.Action) -> void:
-	var entry := ENTRY_SCENE.instantiate() as ScheduleEntry
+	var entry: ScheduleEntry = ENTRY_SCENE.instantiate() as ScheduleEntry
 	entry.action = action
 	entry.schedule = self
 
@@ -166,7 +170,7 @@ func find_destination(destination_entry: ScheduleEntry) -> MapTile:
 
 	return tile
 
-func is_action_progress_stored_in_tile(entry: ScheduleEntry, tile: MapTile) -> bool:
+func is_shared_task(entry: ScheduleEntry, tile: MapTile) -> bool:
 	if ScheduleEntry.is_move_action(entry.action):
 		return tile.is_move_progress_shared()
 	return true
@@ -174,7 +178,7 @@ func is_action_progress_stored_in_tile(entry: ScheduleEntry, tile: MapTile) -> b
 func set_progress(progress: int) -> void:
 	var entry := actions[next_action]
 	var tile := get_next_target_tile(pawn.tile, entry)
-	var shared_task := is_action_progress_stored_in_tile(entry, tile)
+	var shared_task := is_shared_task(entry, tile)
 	if shared_task:
 		tile.action_progress = progress
 	else:
@@ -183,6 +187,28 @@ func set_progress(progress: int) -> void:
 func get_progress() -> int:
 	var entry := actions[next_action]
 	var tile := get_next_target_tile(pawn.tile, entry)
-	var shared_task := is_action_progress_stored_in_tile(entry, tile)
+	var shared_task := is_shared_task(entry, tile)
 	var progress: int = tile.action_progress if shared_task else progress_towards_next_solo_action
 	return progress
+
+func _on_shared_action_completed(action: ScheduleEntry, tile: MapTile, other_pawn: Pawn) -> void:
+	if pawn == other_pawn:
+		return
+	
+	if not is_active():
+		return
+
+	var our_action := actions[next_action]
+	var our_target_tile := get_next_target_tile(pawn.tile, our_action)
+
+	if tile != our_target_tile:
+		return
+
+	if not ScheduleEntry.is_same_kind_of_action(action.action, our_action.action):
+		return
+	
+	_complete_action_affect_only_schedule(our_action)
+
+	# All other actions will have had their effects applied from the first pawn
+	if ScheduleEntry.is_move_action(action.action):
+		action_completed.emit(our_action)
