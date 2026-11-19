@@ -38,24 +38,37 @@ func calc_interaction_item_count() -> int:
 func can_interact() -> bool:
 	return interaction_cost > 0
 
+func get_interaction_rewards_tooltip_contents() -> String:
+	var ret := ""
+	if max_energy_granted > 0:
+		ret += "\nPermanently increases Max Energy by %d" % max_energy_granted
+	if energy_granted > 0:
+		ret += "\nIncreases Energy by %d" % energy_granted
+	if spawn_pawn:
+		ret += "\nCreates another Pawn"
+
+	if not ret.is_empty():
+		ret = "\n\nInteraction rewards:" + ret
+	
+	return ret
+
 func get_tooltip_contents() -> String:
 	var ret := ""
 	var ticking = map_manager.play_area.ticking
 	if enter_cost > 0:
-		ret += "\nMove energy cost: %d (%.1fs)" % [enter_cost, ticking.calc_time(enter_cost)]
+		if replacement_on_entering == null:
+			ret += "\nMove energy cost: %d (%.1fs)" % [enter_cost, ticking.calc_time(enter_cost)]
+		else:
+			ret += "\nExcavate energy cost: %d (%.1fs)" % [enter_cost, ticking.calc_time(enter_cost)]
+	if granted_item != Inventory.Item.NONE:
+		ret += "\nGives item: %s" % Inventory.ItemNames[granted_item]
+	
 	var interaction_cost_ = calc_interaction_cost()
 	if interaction_cost_ > 0:
 		ret += "\nInteraction energy cost: %d (%.1fs)" % [interaction_cost_, ticking.calc_time(interaction_cost_)]
 		if interaction_item != Inventory.Item.NONE:
 			ret += "\nUses item: %d %s" % [calc_interaction_item_count(), Inventory.ItemNames[interaction_item]]
-	if max_energy_granted > 0:
-		ret += "\nPermanently increases Max Energy by %d" % max_energy_granted
-	if energy_granted > 0:
-		ret += "\nIncreases Energy by %d" % energy_granted
-	if granted_item != Inventory.Item.NONE:
-		ret += "\nGives item: %s" % Inventory.ItemNames[granted_item]
-	if spawn_pawn:
-		ret += "\nCreates another Pawn"
+	ret += get_interaction_rewards_tooltip_contents()
 
 	return ret.trim_prefix("\n")
 
