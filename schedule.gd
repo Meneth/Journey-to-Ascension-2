@@ -7,7 +7,7 @@ const ENTRY_SCENE := preload("res://schedule_entry.tscn")
 
 var actions: Array[ScheduleEntry] = []
 var next_action: int = 0
-var progress_towards_next_action: int = 0
+var progress_towards_next_solo_action: int = 0
 var pawn: Pawn = null
 var map: MapManager = null
 var selected_index: int = -1
@@ -20,20 +20,25 @@ func tick(energy_per_tick: int) -> void:
 	if not is_active():
 		return
 
-	var action_entry = actions[next_action]
+	var action_entry := actions[next_action]
 	while not pawn.is_action_legal(pawn.tile, action_entry) and next_action < actions.size():
 		next_action += 1
 		action_entry = actions[next_action]
 	
-	progress_towards_next_action += energy_per_tick
+	var progress := get_progress()
+	progress += energy_per_tick
+	
 	var cost: int = pawn.calc_action_cost(action_entry)
-	if progress_towards_next_action >= cost:
-		progress_towards_next_action -= cost
-		action_completed.emit(action_entry)
+	var finished := progress >= cost
+
+	if finished and not should_keep_progress(action_entry):
+		progress -= cost
+
+	set_progress( progress)
+	if finished:
 		if !should_repeat_action(action_entry):
 			next_action += 1
-		elif should_keep_progress(action_entry):
-			progress_towards_next_action += cost
+		action_completed.emit(action_entry)
 
 func has_remaining_actions() -> bool:
 	for i in range(next_action, actions.size()):
@@ -142,7 +147,7 @@ func is_active() -> bool:
 
 func restart(new_map: MapManager) -> void:
 	next_action = 0
-	progress_towards_next_action = 0
+	progress_towards_next_solo_action = 0
 	map = new_map
 
 func find_destination(destination_entry: ScheduleEntry) -> MapTile:
@@ -160,3 +165,24 @@ func find_destination(destination_entry: ScheduleEntry) -> MapTile:
 			break
 
 	return tile
+
+func is_action_progress_stored_in_tile(entry: ScheduleEntry, tile: MapTile) -> bool:
+	if ScheduleEntry.is_move_action(entry.action):
+		return tile.is_move_progress_shared()
+	return true
+
+func set_progress(progress: int) -> void:
+	var entry := actions[next_action]
+	var tile := get_next_target_tile(pawn.tile, entry)
+	var shared_task := is_action_progress_stored_in_tile(entry, tile)
+	if shared_task:
+		tile.action_progress = progress
+	else:
+		progress_towards_next_solo_action = progress
+
+func get_progress() -> int:
+	var entry := actions[next_action]
+	var tile := get_next_target_tile(pawn.tile, entry)
+	var shared_task := is_action_progress_stored_in_tile(entry, tile)
+	var progress: int = tile.action_progress if shared_task else progress_towards_next_solo_action
+	return progress

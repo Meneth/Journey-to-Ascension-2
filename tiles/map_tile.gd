@@ -4,8 +4,8 @@ extends Control
 
 @export var display_name: String
 @export var replacement_on_entering: PackedScene
-@export var enter_cost: int
-@export var granted_item: Inventory.Item
+@export var enter_cost: int = 0
+@export var granted_item: Inventory.Item = Inventory.Item.NONE
 
 @export_group("Interaction")
 @export var interaction_item: Inventory.Item
@@ -21,6 +21,7 @@ extends Control
 var map_manager: MapManager = null
 var tile_pos: Vector2i
 var interaction_count: int = 0
+var action_progress: int = 0
 
 func is_traverisble() -> bool:
 	return enter_cost > 0
@@ -69,3 +70,6 @@ func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			map_manager.select_tile(self)
+
+func is_move_progress_shared() -> bool:
+	return replacement_on_entering != null
