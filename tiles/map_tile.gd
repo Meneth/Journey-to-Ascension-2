@@ -61,19 +61,28 @@ func _get_cost_tooltip_contents() -> String:
 		else:
 			ret += "\nExcavate energy cost: %d (%.1fs)" % [enter_cost, ticking.calc_time(enter_cost)]
 	
-	
 	var interaction_cost_ = calc_interaction_cost()
 	if interaction_cost_ > 0:
 		ret += "\nInteraction energy cost: %d (%.1fs)" % [interaction_cost_, ticking.calc_time(interaction_cost_)]
 		if interaction_item != Inventory.Item.NONE:
 			ret += "\nUses item: %d %s" % [calc_interaction_item_count(), Inventory.ItemNames[interaction_item]]
+	
+	if action_progress > 0:
+		var remaining_cost: int = interaction_cost_ if interaction_cost_ > 0 else enter_cost
+		remaining_cost -= action_progress
+
+		if replacement_on_entering == null:
+			ret += "\nRemaining interaction cost: %d (%.1fs)" % [remaining_cost, ticking.calc_time(remaining_cost)]
+		else:
+			ret += "\nRemaining excavation cost: %d (%.1fs)" % [remaining_cost, ticking.calc_time(remaining_cost)]
+	
 	return ret
 
 func get_tooltip_contents() -> String:
 	var ret := ""
 	
 	ret += _get_cost_tooltip_contents()
-	
+
 	if granted_item != Inventory.Item.NONE:
 		ret += "\nGives item: %s" % Inventory.ItemNames[granted_item]
 	
