@@ -10,7 +10,6 @@ var play_area: PlayArea = null
 var schedule: Schedule = null
 
 func _ready() -> void:
-	play_area = $".."
 	schedule = SCHEDULE_SCENE.instantiate()
 	schedule.pawn = self
 	schedule.action_completed.connect(_on_action_completed)

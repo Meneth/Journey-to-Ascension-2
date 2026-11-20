@@ -4,8 +4,11 @@ extends Control
 
 const ORIGINAL_MAP_FILE = preload("res://map_1.tscn")
 
+@export var selection_indicator: Control
+
 signal entered_tile(tile: MapTile)
 signal tile_interacted_with()
+signal replaced_tile(old_tile: MapTile, new_tile: MapTile)
 
 var play_area: PlayArea = null
 var spawn_location: MapTile = null
@@ -16,14 +19,12 @@ var astar_grid: AStarGrid2D = null
 var tile_interact_counts: Dictionary[Vector2i, int] = {}
 var uncovered_tiles: Dictionary[Vector2i, bool] = {}
 @onready var _viewport_rect: Rect2 = get_viewport_rect()
-var selected_tile: MapTile = null
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	map = $Map
 	play_area = $".."
 	finalize_map()
-	play_area.action_added.connect(_on_action_added)
 	
 func finalize_map() -> void:
 	tiles = map.get_node("TileMapLayer")
@@ -34,10 +35,7 @@ func finalize_map() -> void:
 	setup_astar_grid()
 	assign_tile_datas()
 	uncover_tiles_around(spawn_location) # After assign_tile_data as we don't have tile_pos yet
-	selected_tile = null
-	$SelectionIndicator.visible = false
-	$DestinationIndicator.visible = false
-
+	
 func setup_astar_grid() -> void:
 	astar_grid = AStarGrid2D.new()
 	astar_grid.region = tiles.get_used_rect()
@@ -119,8 +117,7 @@ func replace_tile(tile: MapTile, replacement: PackedScene) -> MapTile:
 	var return_tile = get_tile(tile.tile_pos)
 	assign_tile_data(return_tile)
 	return_tile.visible = tile.visible
-	if selected_tile == tile:
-		selected_tile = return_tile
+	replaced_tile.emit(tile, return_tile)
 	return return_tile
 
 func restart_loop() -> void:
@@ -208,22 +205,8 @@ func apply_fit_transform(uncovered: Rect2i) -> void:
 func get_path_between(tile_a: MapTile, tile_b: MapTile) -> PackedVector2Array:
 	return astar_grid.get_point_path(tile_a.tile_pos, tile_b.tile_pos)
 
-func select_tile(tile: MapTile) -> void:
-	selected_tile = tile
-	if selected_tile:
-		$SelectionIndicator.visible = true
-		$SelectionIndicator.position = tile.position - tiles.tile_set.tile_size / 2.0
-	else:
-		$SelectionIndicator.visible = false
-
-func set_destination(entry: ScheduleEntry) -> void:
-	var destination = entry.schedule.find_destination(entry)
-	if destination:
-		$DestinationIndicator.visible = true
-		$DestinationIndicator.position = destination.position - tiles.tile_set.tile_size / 2.0
-
-func _on_action_added(entry: ScheduleEntry) -> void:
-	set_destination(entry)
-
 func is_tile_in_fow(tile: MapTile) -> bool:
 	return !uncovered_tiles.get(tile.tile_pos, false)
+
+func get_tile_size() -> Vector2i:
+	return tiles.tile_set.tile_size

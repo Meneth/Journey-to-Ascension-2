@@ -100,7 +100,7 @@ func _get_tooltip(_at_position: Vector2) -> String:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-			map_manager.select_tile(self)
+			map_manager.play_area.select_tile(self)
 
 func is_move_progress_shared() -> bool:
 	return replacement_on_entering != null

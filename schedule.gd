@@ -35,7 +35,7 @@ func tick(energy_per_tick: int) -> void:
 	var cost: int = pawn.calc_action_cost(action_entry)
 	var finished := progress >= cost
 	set_progress(progress)
-	
+
 	if finished:
 		_complete_action_affect_only_schedule(action_entry)
 		var tile := get_next_target_tile(pawn.tile, action_entry)
@@ -132,7 +132,7 @@ func add_action(action: ScheduleEntry.Action) -> void:
 	entry.schedule = self
 
 	if action == ScheduleEntry.Action.PATHFIND:
-		var tile = pawn.map.selected_tile
+		var tile = pawn.map.play_area.selected_tile
 		if not tile:
 			entry.queue_free()
 			return

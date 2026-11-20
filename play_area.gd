@@ -15,10 +15,12 @@ var is_active := true
 var inventory: Inventory = null
 var ticking: Main.Ticking = null
 var pawn_count: int = 1
+var selected_tile: MapTile = null
 
 func _ready() -> void:
 	map = $MapManager
 	map.tile_interacted_with.connect(_on_tile_interacted_with)
+	map.replaced_tile.connect(_on_replaced_tile)
 	for _i in pawn_count:
 		create_pawn()
 	start_loop()
@@ -29,6 +31,9 @@ func tick(energy_per_tick: int) -> void:
 			pawn.tick(energy_per_tick)
 
 func start_loop() -> void:
+	selected_tile = null
+	$SelectionIndicator.visible = false
+	$DestinationIndicator.visible = false
 	for pawn in pawns:
 		pawn.restart(map)
 
@@ -38,8 +43,9 @@ func restart_loop() -> void:
 
 func create_pawn() -> void:
 	var pawn = PAWN_SCENE.instantiate() as Pawn
+	pawn.play_area = self
 	pawns.push_back(pawn)
-	add_child(pawn)
+	$Pawns.add_child(pawn)
 	pawn.restart(map)
 	pawn.set_color_index(pawns.size() - 1)
 	pawn.schedule.action_added.connect(_on_action_added)
@@ -69,6 +75,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggled_pause.emit(!is_active)
 
 func _on_action_added(entry: ScheduleEntry, _index: int) -> void:
+	set_destination(entry)
 	action_added.emit(entry)
 
 func _on_tile_interacted_with(tile: MapTile) -> void:
@@ -78,3 +85,21 @@ func _on_tile_interacted_with(tile: MapTile) -> void:
 
 func _on_shared_action_completed(action: ScheduleEntry, tile: MapTile, pawn: Pawn) -> void:
 	shared_action_completed.emit(action, tile, pawn)
+
+func select_tile(tile: MapTile) -> void:
+	selected_tile = tile
+	if selected_tile:
+		$SelectionIndicator.visible = true
+		$SelectionIndicator.position = tile.position - map.get_tile_size() / 2.0
+	else:
+		$SelectionIndicator.visible = false
+
+func set_destination(entry: ScheduleEntry) -> void:
+	var destination = entry.schedule.find_destination(entry)
+	if destination:
+		$DestinationIndicator.visible = true
+		$DestinationIndicator.position = destination.position - map.get_tile_size() / 2.0
+
+func _on_replaced_tile(old_tile: MapTile, new_tile: MapTile) -> void:
+	if old_tile == selected_tile:
+		selected_tile = new_tile
