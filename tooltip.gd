@@ -3,11 +3,14 @@ extends PanelContainer
 class_name Tooltip
 
 var tile: MapTile = null
+var ticking: Main.Ticking = null
 
 func _ready() -> void:
 	if not tile:
 		push_error("No tile set for tooltip")
+		return
 	
+	ticking = tile.map_manager.play_area.ticking
 	$Label.text = _generate_tooltip()
 
 func _get_interaction_rewards_tooltip_contents() -> String:
@@ -24,18 +27,20 @@ func _get_interaction_rewards_tooltip_contents() -> String:
 	
 	return ret
 
+func _to_cost_and_time(cost: int) -> Array:
+	return [cost, ticking.calc_time(cost)]
+
 func _get_cost_tooltip_contents() -> String:
 	var ret := ""
-	var ticking = tile.map_manager.play_area.ticking
 	if tile.enter_cost > 0:
 		if tile.replacement_on_entering == null:
-			ret += "\nMove energy cost: %d (%.1fs)" % [tile.enter_cost, ticking.calc_time(tile.enter_cost)]
+			ret += "\nMove energy cost: %d (%.1fs)" % _to_cost_and_time(tile.enter_cost)
 		else:
-			ret += "\nExcavate energy cost: %d (%.1fs)" % [tile.enter_cost, ticking.calc_time(tile.enter_cost)]
+			ret += "\nExcavate energy cost: %d (%.1fs)" % _to_cost_and_time(tile.enter_cost)
 	
 	var interaction_cost = tile.calc_interaction_cost()
 	if interaction_cost > 0:
-		ret += "\nInteraction energy cost: %d (%.1fs)" % [interaction_cost, ticking.calc_time(interaction_cost)]
+		ret += "\nInteraction energy cost: %d (%.1fs)" % _to_cost_and_time(interaction_cost)
 		if tile.interaction_item != Inventory.Item.NONE:
 			ret += "\nUses item: %d %s" % [tile.calc_interaction_item_count(), Inventory.ItemNames[tile.interaction_item]]
 	
@@ -44,9 +49,9 @@ func _get_cost_tooltip_contents() -> String:
 		remaining_cost -= tile.action_progress
 
 		if tile.replacement_on_entering == null:
-			ret += "\nRemaining interaction cost: %d (%.1fs)" % [remaining_cost, ticking.calc_time(remaining_cost)]
+			ret += "\nRemaining interaction cost: %d (%.1fs)" % _to_cost_and_time(remaining_cost)
 		else:
-			ret += "\nRemaining excavation cost: %d (%.1fs)" % [remaining_cost, ticking.calc_time(remaining_cost)]
+			ret += "\nRemaining excavation cost: %d (%.1fs)" % _to_cost_and_time(remaining_cost)
 	
 	return ret
 
