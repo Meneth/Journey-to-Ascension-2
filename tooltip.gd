@@ -1,0 +1,73 @@
+extends PanelContainer
+
+class_name Tooltip
+
+var tile: MapTile = null
+
+func _ready() -> void:
+	if not tile:
+		push_error("No tile set for tooltip")
+	
+	$Label.text = _generate_tooltip()
+
+func _get_interaction_rewards_tooltip_contents() -> String:
+	var ret := ""
+	if tile.max_energy_granted > 0:
+		ret += "\nPermanently increases Max Energy by %d" % tile.max_energy_granted
+	if tile.energy_granted > 0:
+		ret += "\nIncreases Energy by %d" % tile.energy_granted
+	if tile.spawn_pawn:
+		ret += "\nCreates another Pawn"
+
+	if not ret.is_empty():
+		ret = "\n\nInteraction rewards:" + ret
+	
+	return ret
+
+func _get_cost_tooltip_contents() -> String:
+	var ret := ""
+	var ticking = tile.map_manager.play_area.ticking
+	if tile.enter_cost > 0:
+		if tile.replacement_on_entering == null:
+			ret += "\nMove energy cost: %d (%.1fs)" % [tile.enter_cost, ticking.calc_time(tile.enter_cost)]
+		else:
+			ret += "\nExcavate energy cost: %d (%.1fs)" % [tile.enter_cost, ticking.calc_time(tile.enter_cost)]
+	
+	var interaction_cost = tile.calc_interaction_cost()
+	if interaction_cost > 0:
+		ret += "\nInteraction energy cost: %d (%.1fs)" % [interaction_cost, ticking.calc_time(interaction_cost)]
+		if tile.interaction_item != Inventory.Item.NONE:
+			ret += "\nUses item: %d %s" % [tile.calc_interaction_item_count(), Inventory.ItemNames[tile.interaction_item]]
+	
+	if tile.action_progress > 0:
+		var remaining_cost: int = interaction_cost if interaction_cost > 0 else tile.enter_cost
+		remaining_cost -= tile.action_progress
+
+		if tile.replacement_on_entering == null:
+			ret += "\nRemaining interaction cost: %d (%.1fs)" % [remaining_cost, ticking.calc_time(remaining_cost)]
+		else:
+			ret += "\nRemaining excavation cost: %d (%.1fs)" % [remaining_cost, ticking.calc_time(remaining_cost)]
+	
+	return ret
+
+func _get_tooltip_contents() -> String:
+	var ret := ""
+	
+	ret += _get_cost_tooltip_contents()
+
+	if tile.granted_item != Inventory.Item.NONE:
+		ret += "\nGives item: %s" % Inventory.ItemNames[tile.granted_item]
+	
+	ret += _get_interaction_rewards_tooltip_contents()
+
+	return ret.trim_prefix("\n")
+
+func _generate_tooltip() -> String:
+	var contents := _get_tooltip_contents()
+	if !contents:
+		return tile.display_name
+	
+	return tile.display_name + "\n" + contents
+
+func _process(_delta: float) -> void:
+	$Label.text = _generate_tooltip()

@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://blcdy3b0pv0hx"]
+
+[ext_resource type="Script" uid="uid://draemg5qaev7a" path="res://tooltip.gd" id="1_gwequ"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gwequ"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.101960786, 0.101960786, 0.101960786, 0)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[node name="Tooltip" type="PanelContainer" unique_id=220538264]
+offset_right = 103.0
+offset_bottom = 23.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_gwequ")
+script = ExtResource("1_gwequ")
+
+[node name="Label" type="Label" parent="." unique_id=1908017502]
+layout_mode = 2
+text = "Lorem Ipsum
+Test"
