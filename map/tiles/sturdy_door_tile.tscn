@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://dm0fv85ol7qmb"]
+
+[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_jijre"]
+[ext_resource type="PackedScene" uid="uid://w86odp7p1ekf" path="res://map/tiles/path_tile.tscn" id="2_bhyly"]
+
+[node name="Tile" unique_id=2005301643 instance=ExtResource("1_jijre")]
+display_name = "Sturdy Door"
+replacement_on_entering = ExtResource("2_bhyly")
+enter_cost = 15
+
+[node name="ColorRect" parent="." index="0" unique_id=602336443]
+color = Color(0.43822157, 0.19368604, 0.02153312, 1)

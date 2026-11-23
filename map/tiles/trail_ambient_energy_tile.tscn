@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://bmgitbdu4vtcx"]
+
+[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_j1ude"]
+[ext_resource type="PackedScene" uid="uid://q2hxec31tq0d" path="res://map/tiles/trail_tile.tscn" id="2_j1ude"]
+
+[node name="AmbientEnergyTile" unique_id=2005301643 instance=ExtResource("1_j1ude")]
+display_name = "Ambient Energy"
+replacement_on_entering = ExtResource("2_j1ude")
+enter_cost = 2
+granted_item = 1
+
+[node name="ColorRect" parent="." index="0" unique_id=602336443]
+color = Color(0.6775351, 0.23827478, 0.83693516, 1)

@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://bli7dn2jlmbtq"]
+
+[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_l6e0l"]
+[ext_resource type="PackedScene" uid="uid://q2hxec31tq0d" path="res://map/tiles/trail_tile.tscn" id="2_muqv3"]
+
+[node name="Tile" unique_id=2005301643 instance=ExtResource("1_l6e0l")]
+display_name = "Thick Bush"
+replacement_on_entering = ExtResource("2_muqv3")
+enter_cost = 40
+
+[node name="ColorRect" parent="." index="0" unique_id=602336443]
+color = Color(0, 0.30998835, 0.17074367, 1)

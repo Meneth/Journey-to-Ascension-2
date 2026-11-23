@@ -3,19 +3,29 @@
 [ext_resource type="PackedScene" uid="uid://w86odp7p1ekf" path="res://map/tiles/path_tile.tscn" id="1_ujgj0"]
 [ext_resource type="PackedScene" uid="uid://ckybydddqr2bp" path="res://map/tiles/impassable_tile.tscn" id="2_02c43"]
 [ext_resource type="PackedScene" uid="uid://df2ojue2r3kr7" path="res://map/tiles/mana_tile.tscn" id="2_2qcjp"]
-[ext_resource type="PackedScene" uid="uid://cs7fvtgk3l1it" path="res://map/tiles/rock_tile.tscn" id="3_f8qyb"]
+[ext_resource type="PackedScene" uid="uid://cu40ddkxstclu" path="res://map/tiles/bush_tile.tscn" id="2_3axyy"]
+[ext_resource type="PackedScene" uid="uid://bli7dn2jlmbtq" path="res://map/tiles/thick_bush_tile.tscn" id="2_eolrh"]
+[ext_resource type="PackedScene" uid="uid://cs7fvtgk3l1it" path="res://map/tiles/door_tile.tscn" id="4_jk3ap"]
+[ext_resource type="PackedScene" uid="uid://q2hxec31tq0d" path="res://map/tiles/trail_tile.tscn" id="4_locbw"]
+[ext_resource type="PackedScene" uid="uid://bmgitbdu4vtcx" path="res://map/tiles/trail_ambient_energy_tile.tscn" id="5_locbw"]
 [ext_resource type="PackedScene" uid="uid://wsbnu1idc3dm" path="res://map/tiles/ambient_energy_tile.tscn" id="5_ry0b0"]
 [ext_resource type="PackedScene" uid="uid://bes1nu6r5hw55" path="res://map/tiles/meditation_tile.tscn" id="6_70bnf"]
 [ext_resource type="PackedScene" uid="uid://dpqobgolobu21" path="res://map/tiles/pawn_spawner.tscn" id="7_70bnf"]
+[ext_resource type="PackedScene" uid="uid://dm0fv85ol7qmb" path="res://map/tiles/sturdy_door_tile.tscn" id="8_3axyy"]
 
 [sub_resource type="TileSetScenesCollectionSource" id="TileSetScenesCollectionSource_e6lj2"]
 scenes/1/scene = ExtResource("1_ujgj0")
 scenes/2/scene = ExtResource("2_2qcjp")
 scenes/3/scene = ExtResource("2_02c43")
-scenes/4/scene = ExtResource("3_f8qyb")
+scenes/4/scene = ExtResource("4_jk3ap")
 scenes/5/scene = ExtResource("5_ry0b0")
 scenes/6/scene = ExtResource("6_70bnf")
 scenes/7/scene = ExtResource("7_70bnf")
+scenes/9/scene = ExtResource("8_3axyy")
+scenes/10/scene = ExtResource("2_eolrh")
+scenes/11/scene = ExtResource("2_3axyy")
+scenes/12/scene = ExtResource("4_locbw")
+scenes/13/scene = ExtResource("5_locbw")
 
 [resource]
 tile_size = Vector2i(32, 32)
