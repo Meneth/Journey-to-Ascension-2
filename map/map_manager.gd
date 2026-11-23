@@ -34,7 +34,7 @@ func finalize_map() -> void:
 	spawn_location = get_tile(tiles.local_to_map(spawn.position))
 	setup_astar_grid()
 	assign_tile_datas()
-	uncover_tiles_around(spawn_location) # After assign_tile_data as we don't have tile_pos yet
+	uncover_tiles_around(spawn_location, false) # After assign_tile_data as we don't have tile_pos yet
 	
 func setup_astar_grid() -> void:
 	astar_grid = AStarGrid2D.new()
@@ -138,7 +138,7 @@ func try_move_to(pawn: Pawn, tile: MapTile) -> void:
 		replace_tile(tile, tile.replacement_on_entering)
 		pawn.set_tile(get_tile(tile.tile_pos))
 	
-	uncover_tiles_around(tile)
+	uncover_tiles_around(tile, false)
 	entered_tile.emit(tile)
 
 func interact_with(_pawn: Pawn, tile: MapTile) -> void:
@@ -150,20 +150,23 @@ func interact_with(_pawn: Pawn, tile: MapTile) -> void:
 	
 	tile_interacted_with.emit(tile)
 
-func uncover_tiles_around(tile: MapTile) -> void:
+func uncover_tiles_around(tile: MapTile, is_repeat: bool) -> void:
 	for x in range(-1, 2):
 		for y in range(-1, 2):
+			if is_repeat and abs(x) + abs(y) >= 2:
+				continue # Get a +sign pattern
+
 			var adjacent_tile := get_tile(tile.tile_pos + Vector2i(x, y))
 			if !adjacent_tile:
 				continue
-			if uncovered_tiles.has(adjacent_tile.tile_pos):
-				continue
-			uncovered_tiles[adjacent_tile.tile_pos] = true
 			uncover_tile(adjacent_tile)
+			if !is_repeat and tile != self and not adjacent_tile.opaque:
+				uncover_tiles_around(adjacent_tile, true)
 	
 	apply_fit_transform(get_uncovered_bounds())
 
-func uncover_tile(tile) -> void:
+func uncover_tile(tile: MapTile) -> void:
+	uncovered_tiles[tile.tile_pos] = true
 	tile.visible = true
 	if tile.is_traverisble():
 		astar_grid.set_point_solid(tile.tile_pos, false)

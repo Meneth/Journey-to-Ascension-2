@@ -6,6 +6,7 @@ extends Control
 @export var replacement_on_entering: PackedScene
 @export var enter_cost: int = 0
 @export var granted_item: Inventory.Item = Inventory.Item.NONE
+@export var opaque = true
 
 @export_group("Interaction")
 @export var interaction_item: Inventory.Item

@@ -8,6 +8,7 @@ enter_cost = 1
 interaction_item = 1
 interaction_cost = 2.0
 energy_granted = 40
+opaque = false
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.2636523, 0.5491641, 0.4202403, 1)

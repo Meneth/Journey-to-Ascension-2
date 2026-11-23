@@ -9,6 +9,7 @@ interaction_item = 1
 interaction_item_exponent = 2.0
 interaction_cost = 1
 spawn_pawn = true
+opaque = false
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.5825878, 0.4696625, 0.09388099, 1)
