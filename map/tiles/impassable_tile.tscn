@@ -6,4 +6,4 @@
 display_name = "Impassable"
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
-color = Color(0.3515629, 0.3515629, 0.35156286, 1)
+color = Color(0.17641908, 0.17641911, 0.17641902, 1)

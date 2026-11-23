@@ -5,13 +5,9 @@
 [node name="PawnSpawner" unique_id=2005301643 instance=ExtResource("1_fnd8h")]
 display_name = "Meditation Spot"
 enter_cost = 1
-granted_item = 0
 interaction_item = 1
 interaction_cost = 2.0
-max_energy_granted = 0
-energy_granted = 20
-repeat_interaction = false
-keep_progress_on_interaction_repeat = false
+energy_granted = 40
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.2636523, 0.5491641, 0.4202403, 1)
