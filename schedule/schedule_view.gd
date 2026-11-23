@@ -3,7 +3,7 @@ class_name ScheduleView
 
 extends Control
 
-const SCHEDULE_SCENE := preload("res://schedule.tscn")
+const SCHEDULE_SCENE := preload("res://schedule/schedule.tscn")
 
 signal schedule_clicked(schedule: Schedule)
 

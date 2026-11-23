@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cyvoxloxtuo1g"]
 
-[ext_resource type="Script" uid="uid://bfrpmcn62dssv" path="res://map_manager.gd" id="1_b4adm"]
-[ext_resource type="PackedScene" uid="uid://dk2jr81xreseh" path="res://map_1.tscn" id="1_k8m7k"]
+[ext_resource type="Script" uid="uid://bfrpmcn62dssv" path="res://map/map_manager.gd" id="1_b4adm"]
+[ext_resource type="PackedScene" uid="uid://dk2jr81xreseh" path="res://map/map_1.tscn" id="1_k8m7k"]
 
 [node name="MapManager" type="Control" unique_id=1801155826]
 layout_mode = 3

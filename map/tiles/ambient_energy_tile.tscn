@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://wsbnu1idc3dm"]
 
-[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://tiles/map_tile.tscn" id="1_u00kj"]
-[ext_resource type="PackedScene" uid="uid://w86odp7p1ekf" path="res://tiles/path_tile.tscn" id="2_u00kj"]
+[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_u00kj"]
+[ext_resource type="PackedScene" uid="uid://w86odp7p1ekf" path="res://map/tiles/path_tile.tscn" id="2_u00kj"]
 
 [node name="AmbientEnergyTile" unique_id=2005301643 instance=ExtResource("1_u00kj")]
 display_name = "Ambient Energy"

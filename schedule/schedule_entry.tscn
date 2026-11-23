@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cb3cgjs07xbq"]
 
-[ext_resource type="Script" uid="uid://csj4li4gw1ot" path="res://schedule_entry.gd" id="1_cfwsy"]
+[ext_resource type="Script" uid="uid://csj4li4gw1ot" path="res://schedule/schedule_entry.gd" id="1_cfwsy"]
 [ext_resource type="Texture2D" uid="uid://c40eb81xv12ar" path="res://icons/up.png" id="2_keojj"]
 
 [node name="ScheduleEntry" type="Control" unique_id=590055282]

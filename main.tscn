@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dc610gv6rrwjv" path="res://main.gd" id="1_0xm2m"]
 [ext_resource type="PackedScene" uid="uid://c3vyuv1iagjaa" path="res://play_area.tscn" id="1_ig7tw"]
-[ext_resource type="PackedScene" uid="uid://lc2kspu52ihq" path="res://schedule_view.tscn" id="3_1bvp3"]
-[ext_resource type="Script" uid="uid://c6dusljpgya8h" path="res://inventory.gd" id="3_h2yge"]
+[ext_resource type="PackedScene" uid="uid://lc2kspu52ihq" path="res://schedule/schedule_view.tscn" id="3_1bvp3"]
+[ext_resource type="Script" uid="uid://c6dusljpgya8h" path="res://inventory/inventory.gd" id="3_h2yge"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h2yge"]
 content_margin_left = 2.0

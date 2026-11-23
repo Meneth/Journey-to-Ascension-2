@@ -7,7 +7,7 @@ static var ItemNames: Dictionary[Item, String] = {
 	Item.AMBIENT_ENERGY: "Ambient Energy"
 }
 
-const ENTRY_SCENE := preload("res://inventory_entry.tscn")
+const ENTRY_SCENE := preload("res://inventory/inventory_entry.tscn")
 
 var items: Dictionary[Item, int] = {}
 

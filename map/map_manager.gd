@@ -2,7 +2,7 @@ class_name MapManager
 
 extends Control
 
-const ORIGINAL_MAP_FILE = preload("res://map_1.tscn")
+const ORIGINAL_MAP_FILE = preload("res://map/map_1.tscn")
 
 @export var selection_indicator: Control
 

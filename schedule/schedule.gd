@@ -3,7 +3,7 @@ class_name Schedule
 
 extends Node
 
-const ENTRY_SCENE := preload("res://schedule_entry.tscn")
+const ENTRY_SCENE := preload("res://schedule/schedule_entry.tscn")
 
 var actions: Array[ScheduleEntry] = []
 var next_action: int = 0

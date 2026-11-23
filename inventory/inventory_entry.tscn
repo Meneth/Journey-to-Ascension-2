@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://3m6na826egbl"]
 
-[ext_resource type="Script" uid="uid://cp0oh2ajo168n" path="res://inventory_entry.gd" id="1_lmwav"]
+[ext_resource type="Script" uid="uid://cp0oh2ajo168n" path="res://inventory/inventory_entry.gd" id="1_lmwav"]
 
 [node name="InventoryEntry" type="Label" unique_id=398508130]
 anchors_preset = 15

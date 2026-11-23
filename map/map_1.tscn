@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://dk2jr81xreseh"]
 
-[ext_resource type="TileSet" uid="uid://nj874g6ix4hk" path="res://map_1.tres" id="2_1q0j8"]
+[ext_resource type="TileSet" uid="uid://nj874g6ix4hk" path="res://map/map_1.tres" id="2_1q0j8"]
 
 [node name="Map" type="Control" unique_id=888292794]
 layout_mode = 3

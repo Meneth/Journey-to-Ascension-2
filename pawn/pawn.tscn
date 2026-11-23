@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://d0xu4q01aby4a"]
 
-[ext_resource type="Script" uid="uid://b3gj5sge3g4th" path="res://pawn.gd" id="1_o6oh4"]
-[ext_resource type="PackedScene" uid="uid://dp01xke2s43vs" path="res://pawn_sprite.tscn" id="2_o6oh4"]
+[ext_resource type="Script" uid="uid://b3gj5sge3g4th" path="res://pawn/pawn.gd" id="1_o6oh4"]
+[ext_resource type="PackedScene" uid="uid://dp01xke2s43vs" path="res://pawn/pawn_sprite.tscn" id="2_o6oh4"]
 
 [node name="Pawn" type="Node2D" unique_id=1524229558]
 script = ExtResource("1_o6oh4")

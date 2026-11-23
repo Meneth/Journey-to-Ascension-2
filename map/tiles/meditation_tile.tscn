@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bes1nu6r5hw55"]
 
-[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://tiles/map_tile.tscn" id="1_fnd8h"]
+[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_fnd8h"]
 
 [node name="PawnSpawner" unique_id=2005301643 instance=ExtResource("1_fnd8h")]
 display_name = "Meditation Spot"

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://du1dteri0imhc"]
 
-[ext_resource type="Script" uid="uid://ckw38s2bbna4c" path="res://schedule.gd" id="1_7rf78"]
+[ext_resource type="Script" uid="uid://ckw38s2bbna4c" path="res://schedule/schedule.gd" id="1_7rf78"]
 
 [node name="Schedule" type="Node" unique_id=722711563]
 script = ExtResource("1_7rf78")

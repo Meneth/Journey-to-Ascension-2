@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://ckybydddqr2bp"]
 
-[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://tiles/map_tile.tscn" id="1_3abgg"]
+[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_3abgg"]
 
 [node name="ImpassableTile" unique_id=2005301643 instance=ExtResource("1_3abgg")]
 display_name = "Impassable"

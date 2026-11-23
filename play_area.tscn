@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://c3vyuv1iagjaa"]
 
 [ext_resource type="Script" uid="uid://cr4q7iin2ny65" path="res://play_area.gd" id="1_vkdyd"]
-[ext_resource type="PackedScene" uid="uid://d0xu4q01aby4a" path="res://pawn.tscn" id="2_vkdyd"]
-[ext_resource type="PackedScene" uid="uid://cyvoxloxtuo1g" path="res://map_manager.tscn" id="3_frxyd"]
+[ext_resource type="PackedScene" uid="uid://d0xu4q01aby4a" path="res://pawn/pawn.tscn" id="2_vkdyd"]
+[ext_resource type="PackedScene" uid="uid://cyvoxloxtuo1g" path="res://map/map_manager.tscn" id="3_frxyd"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vkdyd"]
 content_margin_left = 0.0

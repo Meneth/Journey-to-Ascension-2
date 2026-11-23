@@ -13,7 +13,7 @@ config_version=5
 config/name="Incremental Scheduler"
 run/main_scene="uid://djcopmdumsrbc"
 config/features=PackedStringArray("4.7", "Forward Plus")
-config/icon="res://icon.svg"
+config/icon="res://icons/pawn.svg"
 
 [display]
 

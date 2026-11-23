@@ -2,7 +2,7 @@ class_name Pawn
 
 extends Node2D
 
-const SCHEDULE_SCENE := preload("res://schedule.tscn")
+const SCHEDULE_SCENE := preload("res://schedule/schedule.tscn")
 
 var tile: MapTile = null
 var map: MapManager = null

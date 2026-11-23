@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cs7fvtgk3l1it"]
 
-[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://tiles/map_tile.tscn" id="1_q5unw"]
-[ext_resource type="PackedScene" uid="uid://w86odp7p1ekf" path="res://tiles/path_tile.tscn" id="2_3356l"]
+[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_q5unw"]
+[ext_resource type="PackedScene" uid="uid://w86odp7p1ekf" path="res://map/tiles/path_tile.tscn" id="2_3356l"]
 
 [node name="RockTile" unique_id=2005301643 instance=ExtResource("1_q5unw")]
 display_name = "Rock"
