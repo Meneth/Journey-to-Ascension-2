@@ -65,9 +65,17 @@ func is_action_legal(target_tile: MapTile, entry: ScheduleEntry) -> bool:
 	elif entry.action == ScheduleEntry.Action.INTERACT:
 		if not target_tile.is_interactible():
 			return false
+	
+	return true
+
+func is_action_executable(target_tile: MapTile, entry: ScheduleEntry) -> bool:
+	if not is_action_legal(target_tile, entry):
+		return false
+	
+	if entry.action == ScheduleEntry.Action.INTERACT:
 		var item_count = target_tile.calc_interaction_item_count()
 		return inventory.get_item_count(target_tile.interaction_item) >= item_count
-	
+
 	return true
 
 func _unhandled_input(event: InputEvent) -> void:

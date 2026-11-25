@@ -64,5 +64,15 @@ func is_action_legal(from_tile: MapTile, entry: ScheduleEntry) -> bool:
 
 	return play_area.is_action_legal(target_tile, entry)
 
+func is_action_executable(from_tile: MapTile, entry: ScheduleEntry) -> bool:
+	var target_tile: MapTile = schedule.get_next_target_tile(from_tile, entry)
+	
+	if !target_tile:
+		if entry.action != ScheduleEntry.Action.PATHFIND:
+			push_error("No target tile")
+		return false
+
+	return play_area.is_action_executable(target_tile, entry)
+
 func set_color_index(index: int) -> void:
 	$Sprite.set_color_index(index)

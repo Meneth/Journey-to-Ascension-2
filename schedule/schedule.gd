@@ -28,7 +28,7 @@ func tick(energy_per_tick: int) -> void:
 	while not pawn.is_action_legal(pawn.tile, action_entry) and next_action < actions.size():
 		next_action += 1
 		action_entry = actions[next_action]
-	
+
 	var progress := get_progress()
 	progress += energy_per_tick
 	
@@ -52,10 +52,10 @@ func _complete_action_affect_only_schedule(entry: ScheduleEntry) -> void:
 		progress_towards_next_solo_action -= pawn.calc_action_cost(entry)
 
 
-func has_remaining_actions() -> bool:
+func has_pending_action() -> bool:
 	for i in range(next_action, actions.size()):
 		if pawn.is_action_legal(pawn.tile, actions[i]):
-			return true
+			return pawn.is_action_executable(pawn.tile, actions[i])
 
 	return false
 
@@ -147,7 +147,7 @@ func add_action(action: ScheduleEntry.Action) -> void:
 
 
 func is_active() -> bool:
-	return has_remaining_actions() and pawn.play_area.is_active
+	return has_pending_action() and pawn.play_area.is_active
 
 func restart(new_map: MapManager) -> void:
 	next_action = 0
