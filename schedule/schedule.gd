@@ -126,25 +126,30 @@ func _unhandled_input(event: InputEvent) -> void:
 	if new_action >= 0:
 		add_action(new_action)
 
-func add_action(action: ScheduleEntry.Action) -> void:
+func _add_action(action: ScheduleEntry.Action, tile_pos: Vector2i) -> void:
 	var entry: ScheduleEntry = ENTRY_SCENE.instantiate() as ScheduleEntry
 	entry.action = action
 	entry.schedule = self
-
-	if action == ScheduleEntry.Action.PATHFIND:
-		var tile = pawn.map.play_area.selected_tile
-		if not tile:
-			entry.queue_free()
-			return
-		entry.target_tile = tile.tile_pos
+	entry.target_tile = tile_pos
 
 	actions.insert(selected_index, entry)
+
 	var old_selection = selected_index
 	if selected_index < next_action:
 		next_action += 1
 	selected_index += 1
 	action_added.emit(entry, old_selection)
 
+func add_action(action: ScheduleEntry.Action) -> void:
+	var target_tile = Vector2i.MIN
+
+	if action == ScheduleEntry.Action.PATHFIND:
+		var tile = pawn.map.play_area.selected_tile
+		if not tile:
+			return
+		target_tile = tile.tile_pos
+
+	_add_action(action, target_tile)
 
 func is_active() -> bool:
 	return has_pending_action() and pawn.play_area.is_active
@@ -212,3 +217,21 @@ func _on_shared_action_completed(action: ScheduleEntry, tile: MapTile, other_paw
 	# All other actions will have had their effects applied from the first pawn
 	if ScheduleEntry.is_move_action(action.action):
 		action_completed.emit(our_action)
+
+func to_json_data() -> Dictionary:
+	var serialized_entries: Array[Dictionary] = []
+	for entry in actions:
+		serialized_entries.push_back({"action": entry.action, "target_tile": entry.target_tile})
+
+	var dict = {
+		"actions": serialized_entries
+	}
+
+	return dict
+
+func from_json_data(data: Dictionary) -> void:
+	selected_index = 0 # Ensure adding actions doesn't error
+	for entry in data["actions"]:
+		_add_action(entry["action"], str_to_var("Vector2i" + entry["target_tile"]))
+	
+	selected_index = -1

@@ -213,3 +213,23 @@ func is_tile_in_fow(tile: MapTile) -> bool:
 
 func get_tile_size() -> Vector2i:
 	return tiles.tile_set.tile_size
+
+func to_json_data() -> Dictionary:
+	var dict = {
+		"tile_interact_counts": tile_interact_counts,
+		"uncovered_tiles": uncovered_tiles,
+	}
+
+	return dict
+
+static func _read_tile_dict(data: Dictionary, out: Dictionary) -> void:
+	out.clear()
+	for key in data:
+		var tile_key: Vector2i = str_to_var("Vector2i" + key)
+		out[tile_key] = data[key]
+
+func from_json_data(data: Dictionary) -> void:
+	_read_tile_dict(data["tile_interact_counts"], tile_interact_counts)
+	_read_tile_dict(data["uncovered_tiles"], uncovered_tiles)
+
+	restart_loop()

@@ -76,3 +76,13 @@ func is_action_executable(from_tile: MapTile, entry: ScheduleEntry) -> bool:
 
 func set_color_index(index: int) -> void:
 	$Sprite.set_color_index(index)
+
+func to_json_data() -> Dictionary:
+	var dict = {
+		"schedule": schedule.to_json_data()
+	}
+
+	return dict
+
+func from_json_data(data: Dictionary) -> void:
+	schedule.from_json_data(data["schedule"])

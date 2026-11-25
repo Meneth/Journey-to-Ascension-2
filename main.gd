@@ -19,6 +19,10 @@ var schedules: Array[ScheduleView] = []
 var energy_background: StyleBoxFlat = null
 var ticking = Ticking.new()
 
+func default_from_json_data(object: Object, data: Dictionary) -> void:
+	for key in data:
+		object.set(key, data[key])
+
 class Ticking:
 	var progress_towards_next_tick := 0.0
 	var time_per_tick = SPEED_1_TIME_PER_TICK
@@ -29,6 +33,10 @@ class Ticking:
 	
 	func calc_time(energy: int) -> float:
 		return calc_ticks(energy) * time_per_tick
+
+	func to_json_data() -> Dictionary:
+		return {"time_per_tick": time_per_tick}
+		
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -94,6 +102,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		ticking.time_per_tick = SPEED_2_TIME_PER_TICK
 	elif event.is_action_pressed("speed_3"):
 		ticking.time_per_tick = SPEED_3_TIME_PER_TICK
+	elif event.is_action_pressed("save"):
+		save_game()
+	elif event.is_action_pressed("load"):
+		load_game()
+
 
 func _on_schedule_clicked(clicked_schedule: ScheduleView) -> void:
 	if Input.is_action_pressed("multi_select_schedules"):
@@ -110,3 +123,47 @@ func _on_pawn_created(pawn: Pawn, index: int) -> void:
 	schedules.append(schedule_view)
 	schedule_view.set_schedule(pawn.schedule)
 	schedule_view.schedule_clicked.connect(_on_schedule_clicked)
+
+func to_json_data() -> Dictionary:
+	var dict = {
+		"ticking": ticking.to_json_data(),
+		"max_energy": max_energy,
+		"remaining_energy": remaining_energy,
+		"inventory": inventory.to_json_data(),
+		"play_area": play_area.to_json_data(),
+	}
+
+	return dict
+
+func from_json_data(data: Dictionary) -> void:
+	for child in schedules_container.get_children():
+		child.queue_free()
+	schedules.clear()
+
+	default_from_json_data(ticking, data["ticking"])
+	inventory.from_json_data(data["inventory"])
+	play_area.from_json_data(data["play_area"])
+	max_energy = data["max_energy"]
+	remaining_energy = data["remaining_energy"]
+
+func save_game() -> void:
+	var save_file = FileAccess.open("user://savegame.save", FileAccess.WRITE)
+	var json_string = JSON.stringify(to_json_data())
+	save_file.store_line(json_string)
+
+func load_game() -> void:
+	var save_file = FileAccess.open("user://savegame.save", FileAccess.READ)
+	if not save_file:
+		return
+	
+	var json_string = save_file.get_line()
+	var json = JSON.new()
+	var parse_result := json.parse(json_string)
+	if parse_result == OK:
+		from_json_data(json.data)
+	
+	# For now we don't support mid-loop progress
+	restart_loop()
+	var first_schedule := play_area.pawns[0].schedule
+	first_schedule.selected_index = first_schedule.actions.size()
+

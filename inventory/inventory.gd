@@ -53,3 +53,13 @@ func restart_loop() -> void:
 		items[item] = 0
 	
 	render_item_list()
+
+func to_json_data() -> Dictionary:
+	return {"items": items, "test": 3}
+
+func from_json_data(data: Dictionary) -> void:
+	items.clear()
+	# Necessary cuz of differing types. Annoying
+	var raw_items: Dictionary = data.get("items", {})
+	for key in raw_items:
+		items[int(key)] = int(raw_items[key])

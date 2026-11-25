@@ -112,3 +112,29 @@ func set_destination(entry: ScheduleEntry) -> void:
 func _on_replaced_tile(old_tile: MapTile, new_tile: MapTile) -> void:
 	if old_tile == selected_tile:
 		selected_tile = new_tile
+
+func to_json_data() -> Dictionary:
+	var serialized_pawns: Array[Dictionary] = []
+	for pawn in pawns:
+		serialized_pawns.push_back(pawn.to_json_data())
+
+	var dict = {
+		"pawns": serialized_pawns,
+		"map": map.to_json_data(),
+		"is_active": is_active,
+		"pawn_count": pawn_count
+	}
+
+	return dict
+
+func from_json_data(data: Dictionary) -> void:
+	map.from_json_data(data["map"])
+
+	pawns.clear()
+	for pawn in $Pawns.get_children():
+		pawn.queue_free()
+	for pawn_data in data["pawns"]:
+		create_pawn()
+		pawns[pawns.size() - 1].from_json_data(pawn_data)
+	is_active = data["is_active"]
+	pawn_count = data["pawn_count"]
