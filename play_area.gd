@@ -63,9 +63,10 @@ func is_action_legal(target_tile: MapTile, entry: ScheduleEntry) -> bool:
 	if ScheduleEntry.is_move_action(entry.action):
 		return target_tile.is_traverisble()
 	elif entry.action == ScheduleEntry.Action.INTERACT:
-		if not target_tile.can_interact():
+		if not target_tile.is_interactible():
 			return false
-		return inventory.has_item(target_tile.interaction_item)
+		var item_count = target_tile.calc_interaction_item_count()
+		return inventory.get_item_count(target_tile.interaction_item) >= item_count
 	
 	return true
 

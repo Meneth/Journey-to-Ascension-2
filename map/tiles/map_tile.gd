@@ -33,10 +33,19 @@ func calc_enter_cost() -> int:
 func calc_interaction_cost() -> int:
 	return floor(interaction_cost * pow(interaction_cost_exponent, interaction_count))
 
-func calc_interaction_item_count() -> int:
-	return floor(pow(interaction_item_exponent, interaction_count))
+func _calc_interaction_item_count(num_interactions: int) -> int:
+	assert(num_interactions >= 0, "Negative interaction count")
+	if interaction_item == Inventory.Item.NONE:
+		return 0
+	return floor(pow(interaction_item_exponent, num_interactions))
 
-func can_interact() -> bool:
+func calc_interaction_item_count() -> int:
+	return _calc_interaction_item_count(interaction_count)
+
+func calc_last_interaction_item_count() -> int:
+	return _calc_interaction_item_count(interaction_count - 1)
+
+func is_interactible() -> bool:
 	return interaction_cost > 0
 
 func _make_custom_tooltip(_for_text: String) -> Object:

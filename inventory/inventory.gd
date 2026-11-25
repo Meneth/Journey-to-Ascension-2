@@ -14,16 +14,16 @@ var items: Dictionary[Item, int] = {}
 func get_item_count(item: Item) -> int:
 	return items.get(item, 0)
 
-func use_item(item: Item) -> void:
+func use_item(item: Item, amount: int) -> void:
 	if item == Item.NONE:
 		return
 
 	var item_count := get_item_count(item)
-	if item_count <= 0:
+	if item_count < amount:
 		push_error("Trying to use item you don't have")
 		return
 	
-	items[item] -= 1
+	items[item] -= amount
 	render_item_list()
 
 func add_item(item: Item) -> void:
