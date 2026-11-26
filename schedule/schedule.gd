@@ -104,13 +104,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	var new_action = -1
 
-	if event.is_action_pressed("ui_left"):
+	if event.is_action_pressed("left"):
 		new_action = ScheduleEntry.Action.LEFT
-	if event.is_action_pressed("ui_right"):
+	if event.is_action_pressed("right"):
 		new_action = ScheduleEntry.Action.RIGHT
-	if event.is_action_pressed("ui_up"):
+	if event.is_action_pressed("up"):
 		new_action = ScheduleEntry.Action.UP
-	if event.is_action_pressed("ui_down"):
+	if event.is_action_pressed("down"):
 		new_action = ScheduleEntry.Action.DOWN
 	if event.is_action_pressed("interact"):
 		new_action = ScheduleEntry.Action.INTERACT
