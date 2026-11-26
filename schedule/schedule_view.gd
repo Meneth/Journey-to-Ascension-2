@@ -7,18 +7,16 @@ const SCHEDULE_SCENE := preload("res://schedule/schedule.tscn")
 
 signal schedule_clicked(schedule: Schedule)
 
+@export var pawn_sprite: PawnSprite
+@export var schedule_hbox: HBoxContainer
+@export var input_indicator: Control
+
 var schedule: Schedule = null
 var entries: Array[ScheduleEntry] = []
-var schedule_hbox: HBoxContainer = null
-var input_indicator: Control = null
 var pawn_index: int = 0
-var pawn_sprite: PawnSprite = null
 
 func _ready() -> void:
-	schedule_hbox = $Schedule
-	input_indicator = $InputIndicator
-
-	$Pawn.set_color_index(pawn_index)
+	pawn_sprite.set_color_index(pawn_index)
 
 	if Engine.is_editor_hint():
 		# We want to show all the actions in the editor, for easy layout and such
@@ -80,6 +78,11 @@ func _update_input_indicator() -> void:
 	else:
 		input_indicator.position = entries[schedule.selected_index].position + schedule_hbox.position
 
+func restart() -> void:
+	pawn_sprite.set_alive(true)
+
+func _on_pawn_died(_pawn: Pawn) -> void:
+	pawn_sprite.set_alive(false)
 
 func _gui_input(event: InputEvent) -> void:
 	if event.is_action_pressed("click_schedule"):

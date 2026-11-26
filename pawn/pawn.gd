@@ -4,11 +4,13 @@ extends Node2D
 
 const SCHEDULE_SCENE := preload("res://schedule/schedule.tscn")
 
+signal pawn_died(pawn: Pawn)
+
 var tile: MapTile = null
 var map: MapManager = null
 var pawn_manager: PawnManager = null
 var schedule: Schedule = null
-var health: int = 100
+var health: int = 0
 
 func _ready() -> void:
 	schedule = SCHEDULE_SCENE.instantiate()
@@ -23,9 +25,11 @@ func set_tile(new_tile: MapTile) -> void:
 	tile = new_tile
 	position = tile.position
 
-func restart(new_map: MapManager) -> void:
+func restart(new_map: MapManager, max_health: int) -> void:
 	map = new_map
+	health = max_health
 	set_tile(map.spawn_location)
+	$Sprite.set_alive(true)
 	schedule.restart(new_map)
 
 func is_acting() -> bool:
@@ -80,6 +84,14 @@ func is_action_executable(from_tile: MapTile, entry: ScheduleEntry) -> bool:
 
 func set_color_index(index: int) -> void:
 	$Sprite.set_color_index(index)
+
+func take_damage(damage: int) -> void:
+	health -= damage
+	if health <= 0:
+		health = 0
+		$Sprite.set_alive(false)
+		pawn_died.emit(self)
+
 
 func to_json_data() -> Dictionary:
 	var dict = {

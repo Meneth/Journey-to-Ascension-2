@@ -30,6 +30,18 @@ func _get_interaction_rewards_tooltip_contents() -> String:
 func _to_cost_and_time(cost: int) -> Array:
 	return [cost, ticking.calc_time(cost)]
 
+func _get_combat_tooltip_contents() -> String:
+	var ret := ""
+
+	var damage := tile.action_progress
+	var total_health := tile.enter_cost
+	var remaining_health := total_health - damage
+
+	ret += "\nHealth: %d/%d" % [remaining_health, total_health]
+	ret += "\nStrength: %d" % tile.strength
+
+	return ret
+
 func _get_cost_tooltip_contents() -> String:
 	var ret := ""
 	if tile.enter_cost > 0:
@@ -58,7 +70,10 @@ func _get_cost_tooltip_contents() -> String:
 func _get_tooltip_contents() -> String:
 	var ret := ""
 	
-	ret += _get_cost_tooltip_contents()
+	if tile.is_combat():
+		ret += _get_combat_tooltip_contents()
+	else:
+		ret += _get_cost_tooltip_contents()
 
 	if tile.granted_consumable != Inventory.Consumable.NONE:
 		ret += "\nGives consumable: %s" % Inventory.ConsumableNames[tile.granted_consumable]

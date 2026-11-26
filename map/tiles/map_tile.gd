@@ -19,6 +19,9 @@ extends Control
 @export var keep_progress_on_interaction_repeat: bool = false
 @export var spawn_pawn: bool = false
 
+@export_group("Combat")
+@export var strength: int = 0
+
 var map_manager: MapManager = null
 var tile_pos: Vector2i
 var interaction_count: int = 0
@@ -26,6 +29,9 @@ var action_progress: int = 0
 
 func is_traverisble() -> bool:
 	return enter_cost > 0
+
+func is_combat() -> bool:
+	return strength > 0
 
 func calc_enter_cost() -> int:
 	return enter_cost

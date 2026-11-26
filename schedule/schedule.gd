@@ -16,6 +16,7 @@ signal action_added(action: ScheduleEntry, index: int)
 signal action_removed(index: int)
 signal action_completed(action: ScheduleEntry)
 signal shared_action_completed(action: ScheduleEntry, tile: MapTile, pawn: Pawn)
+signal combat_tick(tile: MapTile, pawn: Pawn)
 
 func _ready() -> void:
 	pawn.pawn_manager.shared_action_completed.connect(_on_shared_action_completed)
@@ -29,6 +30,12 @@ func tick(energy_per_tick: int) -> void:
 		next_action += 1
 		action_entry = actions[next_action]
 
+	var tile := get_next_target_tile(pawn.tile, action_entry)
+
+	if tile.is_combat():
+		combat_tick.emit(tile, pawn)
+		return
+
 	var progress := get_progress()
 	progress += energy_per_tick
 	
@@ -37,11 +44,15 @@ func tick(energy_per_tick: int) -> void:
 	set_progress(progress)
 
 	if finished:
-		_complete_action_affect_only_schedule(action_entry)
-		var tile := get_next_target_tile(pawn.tile, action_entry)
-		action_completed.emit(action_entry)
-		if is_shared_task(action_entry, tile):
-			shared_action_completed.emit(action_entry, tile, pawn)
+		complete_action()
+
+func complete_action():
+	var action_entry := actions[next_action]
+	var tile := get_next_target_tile(pawn.tile, action_entry)
+	_complete_action_affect_only_schedule(action_entry)
+	action_completed.emit(action_entry)
+	if is_shared_task(action_entry, tile):
+		shared_action_completed.emit(action_entry, tile, pawn)
 
 func _complete_action_affect_only_schedule(entry: ScheduleEntry) -> void:
 	if !should_repeat_action(entry):

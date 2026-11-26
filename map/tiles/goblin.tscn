@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://2ur4k0qkysnc"]
+
+[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_usvk2"]
+[ext_resource type="PackedScene" uid="uid://w86odp7p1ekf" path="res://map/tiles/path_tile.tscn" id="2_208qs"]
+[ext_resource type="PackedScene" uid="uid://dp01xke2s43vs" path="res://pawn/pawn_sprite.tscn" id="2_fsgy7"]
+
+[node name="Tile" unique_id=253835656 instance=ExtResource("1_usvk2")]
+display_name = "Goblin"
+replacement_on_entering = ExtResource("2_208qs")
+enter_cost = 100
+strength = 3
+
+[node name="ColorRect" parent="." index="0" unique_id=602336443]
+color = Color(0.8992584, 0.8992584, 0.8992584, 1)
+
+[node name="Sprite" parent="." index="1" unique_id=1123741226 instance=ExtResource("2_fsgy7")]
+rotation = 3.1415927
+scale = Vector2(0.2, 0.2)

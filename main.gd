@@ -13,7 +13,7 @@ const SPEED_3_TIME_PER_TICK: float = 0.03
 @export var schedules_container: VBoxContainer
 @export var energy_bar: ProgressBar
 
-var max_energy := 30
+var max_energy := 50
 var remaining_energy := max_energy
 var schedules: Array[ScheduleView] = []
 var energy_background: StyleBoxFlat = null
@@ -67,7 +67,8 @@ func restart_loop() -> void:
 	remaining_energy = max_energy
 	play_area.restart_loop()
 	inventory.restart_loop()
-	# play_area.is_active = false
+	for schedule in schedules:
+		schedule.restart()
 
 func _process(delta: float) -> void:
 	ticking.progress_towards_next_tick += delta
@@ -122,6 +123,7 @@ func _on_pawn_created(pawn: Pawn, index: int) -> void:
 	schedules.append(schedule_view)
 	schedule_view.set_schedule(pawn.schedule)
 	schedule_view.schedule_clicked.connect(_on_schedule_clicked)
+	pawn.pawn_died.connect(schedule_view._on_pawn_died)
 
 func to_json_data() -> Dictionary:
 	var dict = {

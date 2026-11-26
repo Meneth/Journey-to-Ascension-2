@@ -13,6 +13,10 @@ signal shared_action_completed(action: ScheduleEntry, tile: MapTile, pawn: Pawn)
 var pawns: Array[Pawn] = []
 var pawn_count: int = 1
 var is_active := true
+var _combat_ticks: Dictionary[Vector2i, PawnArray] = {}
+
+class PawnArray:
+	var pawns: Array[Pawn] = []
 
 func _ready() -> void:
 	map.tile_interacted_with.connect(_on_tile_interacted_with)
@@ -22,21 +26,38 @@ func _ready() -> void:
 
 func start_loop() -> void:
 	for pawn in pawns:
-		pawn.restart(map)
+		pawn.restart(map, play_area.inventory.calc_max_health())
 
 func tick(energy_per_tick: int) -> void:
 	if is_active:
 		for pawn in pawns:
 			pawn.tick(energy_per_tick)
+	handle_combat()
+
+func handle_combat():
+	for tile_pos in _combat_ticks.keys():
+		var fighters := _combat_ticks[tile_pos]
+		var tile = map.get_tile(tile_pos)
+		var total_strength := play_area.inventory.calc_strength() * fighters.pawns.size()
+		tile.action_progress += total_strength
+		if tile.action_progress >= tile.enter_cost:
+			# Only telling the first one as the rest will know through _on_shared_action_completed
+			fighters.pawns[0].schedule.complete_action()
+		else:
+			for pawn in fighters.pawns:
+				pawn.take_damage(tile.strength)
+
+	_combat_ticks.clear()
 
 func create_pawn() -> void:
 	var pawn = PAWN_SCENE.instantiate() as Pawn
 	pawn.pawn_manager = self
 	pawns.push_back(pawn)
 	add_child(pawn)
-	pawn.restart(map)
+	pawn.restart(map, play_area.inventory.calc_max_health())
 	pawn.set_color_index(pawns.size() - 1)
 	pawn.schedule.shared_action_completed.connect(_on_shared_action_completed)
+	pawn.schedule.combat_tick.connect(_on_combat_tick)
 	pawn_created.emit(pawn, pawns.size() - 1)
 
 func is_any_pawn_acting() -> bool:
@@ -58,6 +79,11 @@ func _on_tile_interacted_with(tile: MapTile) -> void:
 
 func _on_shared_action_completed(action: ScheduleEntry, tile: MapTile, pawn: Pawn) -> void:
 	shared_action_completed.emit(action, tile, pawn)
+
+func _on_combat_tick(tile: MapTile, pawn: Pawn) -> void:
+	var fighters: PawnArray = _combat_ticks.get(tile.tile_pos, PawnArray.new())
+	fighters.pawns.append(pawn)
+	_combat_ticks[tile.tile_pos] = fighters
 
 func to_json_data() -> Dictionary:
 	var serialized_pawns: Array[Dictionary] = []

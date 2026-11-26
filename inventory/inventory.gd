@@ -71,6 +71,12 @@ func restart_loop() -> void:
 	
 	render_item_list()
 
+func calc_strength() -> int:
+	# MAGNE TODO - +2 is temp until you can actually get a sword
+	return get_equipment_count(Equipment.SWORD) + 2
+
+func calc_max_health() -> int:
+	return 100
 
 func to_json_data() -> Dictionary:
 	return {

@@ -10,3 +10,6 @@ func set_color_index(index: int) -> void:
 	modulate.g = index % 2
 	index /= 2
 	modulate.b = index % 2
+
+func set_alive(value: bool) -> void:
+	$Dead.visible = !value
