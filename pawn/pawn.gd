@@ -8,6 +8,7 @@ var tile: MapTile = null
 var map: MapManager = null
 var play_area: PlayArea = null
 var schedule: Schedule = null
+var health: int = 100
 
 func _ready() -> void:
 	schedule = SCHEDULE_SCENE.instantiate()
@@ -28,7 +29,10 @@ func restart(new_map: MapManager) -> void:
 	schedule.restart(new_map)
 
 func is_acting() -> bool:
-	return schedule.is_active()
+	return schedule.is_active() and is_alive()
+
+func is_alive() -> bool:
+	return health > 0
 
 func _on_action_completed(entry: ScheduleEntry) -> void:
 	var target_tile: MapTile = schedule.get_next_target_tile(tile, entry)
@@ -79,10 +83,12 @@ func set_color_index(index: int) -> void:
 
 func to_json_data() -> Dictionary:
 	var dict = {
-		"schedule": schedule.to_json_data()
+		"schedule": schedule.to_json_data(),
+		"health": health,
 	}
 
 	return dict
 
 func from_json_data(data: Dictionary) -> void:
 	schedule.from_json_data(data["schedule"])
+	health = data["schedule"]
