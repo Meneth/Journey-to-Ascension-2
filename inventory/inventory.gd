@@ -2,64 +2,90 @@ class_name Inventory
 
 extends Control
 
-enum Item { NONE, AMBIENT_ENERGY }
-static var ItemNames: Dictionary[Item, String] = {
-	Item.AMBIENT_ENERGY: "Ambient Energy"
+enum Consumable { NONE, AMBIENT_ENERGY }
+static var ConsumableNames: Dictionary[Consumable, String] = {
+	Consumable.AMBIENT_ENERGY: "Ambient Energy"
+}
+
+enum Equipment { NONE, SWORD }
+static var EquipmentNames: Dictionary[Equipment, String] = {
+	Equipment.SWORD: "Sword"
 }
 
 const ENTRY_SCENE := preload("res://inventory/inventory_entry.tscn")
 
-var items: Dictionary[Item, int] = {}
+var consumables: Dictionary[Consumable, int] = {}
+var equipment: Dictionary[Equipment, int] = {}
 
-func get_item_count(item: Item) -> int:
-	return items.get(item, 0)
+func get_consumable_count(item: Consumable) -> int:
+	return consumables.get(item, 0)
 
-func use_item(item: Item, amount: int) -> void:
-	if item == Item.NONE:
+func get_equipment_count(item: Equipment) -> int:
+	return equipment.get(item, 0)
+
+func use_consumable(consumable: Consumable, amount: int) -> void:
+	if consumable == Consumable.NONE:
 		return
 
-	var item_count := get_item_count(item)
-	if item_count < amount:
-		push_error("Trying to use item you don't have")
+	var count := get_consumable_count(consumable)
+	if count < amount:
+		push_error("Trying to use consumable you don't have")
 		return
 	
-	items[item] -= amount
+	consumables[consumable] -= amount
 	render_item_list()
 
-func add_item(item: Item) -> void:
-	items[item] = get_item_count(item) + 1
+func add_consumable(consumable: Consumable) -> void:
+	consumables[consumable] = get_consumable_count(consumable) + 1
 	render_item_list()
 
-func has_item(item: Item) -> bool:
-	return get_item_count(item) > 0 or item == Item.NONE
+func has_consumable(consumable: Consumable) -> bool:
+	return get_consumable_count(consumable) > 0 or consumable == Consumable.NONE
 
 func _on_entered_tile(tile: MapTile) -> void:
-	if tile.granted_item != Item.NONE:
-		add_item(tile.granted_item)
+	if tile.granted_consumable != Consumable.NONE:
+		add_consumable(tile.granted_consumable)
 
 func render_item_list() -> void:
 	for node in get_children():
 		remove_child(node)
 		node.queue_free()
 	
-	for item in Item.values():
-		if items.has(item):
+	for item in Consumable.values():
+		if consumables.has(item):
 			var entry = ENTRY_SCENE.instantiate()
-			entry.setup(item, get_item_count(item))
+			entry.setup_consumable(item, get_consumable_count(item))
+			add_child(entry)
+	
+	for item in Equipment.values():
+		if equipment.has(item):
+			var entry = ENTRY_SCENE.instantiate()
+			entry.setup_equipment(item, get_equipment_count(item))
 			add_child(entry)
 
 func restart_loop() -> void:
-	for item in items.keys():
-		items[item] = 0
+	for item in consumables.keys():
+		consumables[item] = 0
+	for item in equipment.keys():
+		equipment[item] = 0
 	
 	render_item_list()
 
+
 func to_json_data() -> Dictionary:
-	return {"items": items, "test": 3}
+	return {
+		"consumables": consumables,
+		"equipment": equipment,
+	}
 
 func from_json_data(data: Dictionary) -> void:
-	items.clear()
+	consumables.clear()
+	equipment.clear()
 	# Necessary cuz of differing types. Annoying
-	var raw_items: Dictionary = data.get("items", {})
-	for key in raw_items:
-		items[int(key)] = int(raw_items[key])
+	var raw_consumables: Dictionary = data.get("consumables", {})
+	for key in raw_consumables:
+		consumables[int(key)] = int(raw_consumables[key])
+	
+	var raw_equipment: Dictionary = data.get("equipment", {})
+	for key in raw_equipment:
+		equipment[int(key)] = int(raw_equipment[key])

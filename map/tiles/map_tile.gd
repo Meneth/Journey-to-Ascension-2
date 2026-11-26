@@ -5,12 +5,12 @@ extends Control
 @export var display_name: String
 @export var replacement_on_entering: PackedScene
 @export var enter_cost: int = 0
-@export var granted_item: Inventory.Item = Inventory.Item.NONE
+@export var granted_consumable: Inventory.Consumable = Inventory.Consumable.NONE
 @export var opaque = true
 
 @export_group("Interaction")
-@export var interaction_item: Inventory.Item
-@export var interaction_item_exponent: float = 1.0
+@export var interaction_consumable: Inventory.Consumable
+@export var interaction_consumable_exponent: float = 1.0
 @export var interaction_cost: int = 0
 @export var interaction_cost_exponent: float = 1.0
 @export var max_energy_granted: int = 0
@@ -33,17 +33,17 @@ func calc_enter_cost() -> int:
 func calc_interaction_cost() -> int:
 	return floor(interaction_cost * pow(interaction_cost_exponent, interaction_count))
 
-func _calc_interaction_item_count(num_interactions: int) -> int:
+func _calc_interaction_consumable_count(num_interactions: int) -> int:
 	assert(num_interactions >= 0, "Negative interaction count")
-	if interaction_item == Inventory.Item.NONE:
+	if interaction_consumable == Inventory.Consumable.NONE:
 		return 0
-	return floor(pow(interaction_item_exponent, num_interactions))
+	return floor(pow(interaction_consumable_exponent, num_interactions))
 
-func calc_interaction_item_count() -> int:
-	return _calc_interaction_item_count(interaction_count)
+func calc_interaction_consumable_count() -> int:
+	return _calc_interaction_consumable_count(interaction_count)
 
-func calc_last_interaction_item_count() -> int:
-	return _calc_interaction_item_count(interaction_count - 1)
+func calc_last_interaction_consumable_count() -> int:
+	return _calc_interaction_consumable_count(interaction_count - 1)
 
 func is_interactible() -> bool:
 	return interaction_cost > 0

@@ -41,8 +41,8 @@ func _get_cost_tooltip_contents() -> String:
 	var interaction_cost = tile.calc_interaction_cost()
 	if interaction_cost > 0:
 		ret += "\nInteraction energy cost: %d (%.1fs)" % _to_cost_and_time(interaction_cost)
-		if tile.interaction_item != Inventory.Item.NONE:
-			ret += "\nUses item: %d %s" % [tile.calc_interaction_item_count(), Inventory.ItemNames[tile.interaction_item]]
+		if tile.interaction_consumable != Inventory.Consumable.NONE:
+			ret += "\nUses consumable: %d %s" % [tile.calc_interaction_consumable_count(), Inventory.ConsumableNames[tile.interaction_consumable]]
 	
 	if tile.action_progress > 0:
 		var remaining_cost: int = interaction_cost if interaction_cost > 0 else tile.enter_cost
@@ -60,8 +60,8 @@ func _get_tooltip_contents() -> String:
 	
 	ret += _get_cost_tooltip_contents()
 
-	if tile.granted_item != Inventory.Item.NONE:
-		ret += "\nGives item: %s" % Inventory.ItemNames[tile.granted_item]
+	if tile.granted_consumable != Inventory.Consumable.NONE:
+		ret += "\nGives consumable: %s" % Inventory.ConsumableNames[tile.granted_consumable]
 	
 	ret += _get_interaction_rewards_tooltip_contents()
 

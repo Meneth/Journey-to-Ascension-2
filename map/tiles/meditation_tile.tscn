@@ -5,7 +5,7 @@
 [node name="PawnSpawner" unique_id=2005301643 instance=ExtResource("1_fnd8h")]
 display_name = "Meditation Spot"
 enter_cost = 1
-interaction_item = 1
+interaction_consumable = 1
 interaction_cost = 2.0
 energy_granted = 40
 opaque = false
