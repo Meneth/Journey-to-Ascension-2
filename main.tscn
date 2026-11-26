@@ -79,10 +79,9 @@ grow_horizontal = 1
 grow_vertical = 1
 inventory = NodePath("../../../Inventory")
 
-[node name="Inventory" type="Control" parent="VBoxContainer/HBoxContainer" unique_id=1430795793]
+[node name="Inventory" type="VBoxContainer" parent="VBoxContainer/HBoxContainer" unique_id=838555163]
 layout_mode = 2
 script = ExtResource("3_h2yge")
-metadata/_custom_type_script = "uid://c6dusljpgya8h"
 
 [node name="Schedules" type="VBoxContainer" parent="VBoxContainer" unique_id=51444310]
 layout_mode = 2
