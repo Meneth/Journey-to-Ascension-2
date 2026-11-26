@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://bh0xdtdcjjdr8" path="res://map/tiles/iron_bar_tile.tscn" id="7_xtesj"]
 [ext_resource type="PackedScene" uid="uid://dm0fv85ol7qmb" path="res://map/tiles/sturdy_door_tile.tscn" id="8_3axyy"]
 [ext_resource type="PackedScene" uid="uid://bws5r1fwg1skn" path="res://map/tiles/sword_forge.tscn" id="8_33jtv"]
+[ext_resource type="PackedScene" uid="uid://bu5q3nyh4o3ib" path="res://map/tiles/metal_door_tile.tscn" id="9_406rg"]
 
 [sub_resource type="TileSetScenesCollectionSource" id="TileSetScenesCollectionSource_e6lj2"]
 scenes/1/scene = ExtResource("1_ujgj0")
@@ -32,6 +33,7 @@ scenes/13/scene = ExtResource("5_locbw")
 scenes/14/scene = ExtResource("6_buuo5")
 scenes/15/scene = ExtResource("7_xtesj")
 scenes/16/scene = ExtResource("8_33jtv")
+scenes/17/scene = ExtResource("9_406rg")
 
 [resource]
 tile_size = Vector2i(128, 128)
