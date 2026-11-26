@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cr4q7iin2ny65" path="res://play_area.gd" id="1_vkdyd"]
 [ext_resource type="PackedScene" uid="uid://d0xu4q01aby4a" path="res://pawn/pawn.tscn" id="2_vkdyd"]
 [ext_resource type="PackedScene" uid="uid://cyvoxloxtuo1g" path="res://map/map_manager.tscn" id="3_frxyd"]
+[ext_resource type="Script" uid="uid://7i2rrlbv6ehl" path="res://pawn/pawn_manager.gd" id="4_frxyd"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vkdyd"]
 content_margin_left = 0.0
@@ -32,7 +33,7 @@ border_width_bottom = 2
 border_color = Color(0.7074343, 0.18091479, 0.35561883, 1)
 corner_detail = 5
 
-[node name="PlayArea" type="Control" unique_id=2027076367]
+[node name="PlayArea" type="Control" unique_id=2027076367 node_paths=PackedStringArray("pawn_manager", "map")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -40,12 +41,17 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_vkdyd")
-PAWN_SCENE = ExtResource("2_vkdyd")
+pawn_manager = NodePath("Pawns")
+map = NodePath("MapManager")
 
 [node name="MapManager" parent="." unique_id=1801155826 instance=ExtResource("3_frxyd")]
 layout_mode = 1
 
-[node name="Pawns" type="Node2D" parent="." unique_id=377394321]
+[node name="Pawns" type="Node2D" parent="." unique_id=377394321 node_paths=PackedStringArray("map", "play_area")]
+script = ExtResource("4_frxyd")
+map = NodePath("../MapManager")
+play_area = NodePath("..")
+PAWN_SCENE = ExtResource("2_vkdyd")
 
 [node name="SelectionIndicator" type="Panel" parent="." unique_id=2107158069]
 custom_minimum_size = Vector2(36, 36)

@@ -40,23 +40,22 @@ class Ticking:
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	play_area.pawns[0].schedule.selected_index = 0
-	play_area.pawn_created.connect(_on_pawn_created)
-	for i in play_area.pawns.size():
-		_on_pawn_created(play_area.pawns[i], i)
+	play_area.pawn_manager.pawn_created.connect(_on_pawn_created)
+	for i in play_area.pawn_manager.pawns.size():
+		_on_pawn_created(play_area.pawn_manager.pawns[i], i)
 
 	play_area.inventory = inventory
 	play_area.ticking = ticking
 	update_energy_bar()
 	play_area.map.tile_interacted_with.connect(_on_tile_interacted_with)
 	play_area.map.entered_tile.connect(inventory._on_entered_tile)
-	play_area.toggled_pause.connect(_on_toggled_pause)
+	play_area.pawn_manager.toggled_pause.connect(_on_toggled_pause)
 
 	energy_background = energy_bar.get_theme_stylebox("background").duplicate()
 	energy_bar.add_theme_stylebox_override("background", energy_background)
 
 func tick() -> void:
-	if play_area.is_any_pawn_acting():
+	if play_area.pawn_manager.is_any_pawn_acting():
 		remaining_energy -= ticking.energy_per_tick
 		play_area.tick(ticking.energy_per_tick)
 	if remaining_energy <= 0:
@@ -79,7 +78,7 @@ func _process(delta: float) -> void:
 func update_energy_bar() -> void:
 	energy_bar.value = remaining_energy
 	energy_bar.max_value = max_energy
-	var paused_text = "Paused - " if !play_area.is_active else ""
+	var paused_text = "Paused - " if !play_area.pawn_manager.is_active else ""
 	$VBoxContainer/PanelContainer/Label.text = "%s%d/%d" % [paused_text, remaining_energy, max_energy]
 
 func _on_tile_interacted_with(tile: MapTile) -> void:
@@ -164,6 +163,3 @@ func load_game() -> void:
 	
 	# For now we don't support mid-loop progress
 	restart_loop()
-	var first_schedule := play_area.pawns[0].schedule
-	first_schedule.selected_index = first_schedule.actions.size()
-

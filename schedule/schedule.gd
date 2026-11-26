@@ -18,7 +18,7 @@ signal action_completed(action: ScheduleEntry)
 signal shared_action_completed(action: ScheduleEntry, tile: MapTile, pawn: Pawn)
 
 func _ready() -> void:
-	pawn.play_area.shared_action_completed.connect(_on_shared_action_completed)
+	pawn.pawn_manager.shared_action_completed.connect(_on_shared_action_completed)
 
 func tick(energy_per_tick: int) -> void:
 	if not is_active():
@@ -152,7 +152,7 @@ func add_action(action: ScheduleEntry.Action) -> void:
 	_add_action(action, target_tile)
 
 func is_active() -> bool:
-	return has_pending_action() and pawn.play_area.is_active
+	return has_pending_action() and pawn.pawn_manager.is_active
 
 func restart(new_map: MapManager) -> void:
 	next_action = 0

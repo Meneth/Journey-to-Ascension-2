@@ -1,0 +1,105 @@
+extends Node2D
+
+class_name PawnManager
+
+@export var map: MapManager
+@export var play_area: PlayArea
+@export var PAWN_SCENE: PackedScene
+
+signal toggled_pause(paused: bool)
+signal pawn_created(pawn: Pawn, index: int)
+signal shared_action_completed(action: ScheduleEntry, tile: MapTile, pawn: Pawn)
+
+var pawns: Array[Pawn] = []
+var pawn_count: int = 1
+var is_active := true
+
+func _ready() -> void:
+	map.tile_interacted_with.connect(_on_tile_interacted_with)
+	for _i in pawn_count:
+		create_pawn()
+	pawns[0].schedule.selected_index = 0
+
+func start_loop() -> void:
+	for pawn in pawns:
+		pawn.restart(map)
+
+func tick(energy_per_tick: int) -> void:
+	if is_active:
+		for pawn in pawns:
+			pawn.tick(energy_per_tick)
+
+func create_pawn() -> void:
+	var pawn = PAWN_SCENE.instantiate() as Pawn
+	pawn.pawn_manager = self
+	pawns.push_back(pawn)
+	add_child(pawn)
+	pawn.restart(map)
+	pawn.set_color_index(pawns.size() - 1)
+	pawn.schedule.shared_action_completed.connect(_on_shared_action_completed)
+	pawn_created.emit(pawn, pawns.size() - 1)
+
+func is_any_pawn_acting() -> bool:
+	for pawn in pawns:
+		if pawn.is_acting():
+			return true
+	
+	return false
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		is_active = !is_active
+		toggled_pause.emit(!is_active)
+
+func _on_tile_interacted_with(tile: MapTile) -> void:
+	if tile.spawn_pawn:
+		pawn_count += 1
+		create_pawn()
+
+func _on_shared_action_completed(action: ScheduleEntry, tile: MapTile, pawn: Pawn) -> void:
+	shared_action_completed.emit(action, tile, pawn)
+
+func to_json_data() -> Dictionary:
+	var serialized_pawns: Array[Dictionary] = []
+	for pawn in pawns:
+		serialized_pawns.push_back(pawn.to_json_data())
+
+	var dict = {
+		"pawns": serialized_pawns,
+		"is_active": is_active,
+		"pawn_count": pawn_count,
+	}
+
+	return dict
+
+func from_json_data(data: Dictionary) -> void:
+	pawns.clear()
+	for pawn in get_children():
+		pawn.queue_free()
+	for pawn_data in data["pawns"]:
+		create_pawn()
+		pawns[pawns.size() - 1].from_json_data(pawn_data)
+	is_active = data["is_active"]
+	pawn_count = data["pawn_count"]
+
+	var first_schedule := pawns[0].schedule
+	first_schedule.selected_index = first_schedule.actions.size()
+
+func is_action_legal(target_tile: MapTile, entry: ScheduleEntry) -> bool:
+	if ScheduleEntry.is_move_action(entry.action):
+		return target_tile.is_traverisble()
+	elif entry.action == ScheduleEntry.Action.INTERACT:
+		if not target_tile.is_interactible():
+			return false
+	
+	return true
+
+func is_action_executable(target_tile: MapTile, entry: ScheduleEntry) -> bool:
+	if not is_action_legal(target_tile, entry):
+		return false
+	
+	if entry.action == ScheduleEntry.Action.INTERACT:
+		var item_count = target_tile.calc_interaction_item_count()
+		return play_area.inventory.get_item_count(target_tile.interaction_item) >= item_count
+
+	return true

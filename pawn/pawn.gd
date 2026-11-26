@@ -6,7 +6,7 @@ const SCHEDULE_SCENE := preload("res://schedule/schedule.tscn")
 
 var tile: MapTile = null
 var map: MapManager = null
-var play_area: PlayArea = null
+var pawn_manager: PawnManager = null
 var schedule: Schedule = null
 var health: int = 100
 
@@ -41,9 +41,9 @@ func _on_action_completed(entry: ScheduleEntry) -> void:
 		return
 	
 	if ScheduleEntry.is_move_action(entry.action):
-		play_area.map.try_move_to(self, target_tile)
+		pawn_manager.map.try_move_to(self, target_tile)
 	elif entry.action == ScheduleEntry.Action.INTERACT:
-		play_area.map.interact_with(self, target_tile)
+		pawn_manager.map.interact_with(self, target_tile)
 
 func calc_action_cost(entry: ScheduleEntry) -> int:
 	var target_tile: MapTile = schedule.get_next_target_tile(tile, entry)
@@ -66,7 +66,7 @@ func is_action_legal(from_tile: MapTile, entry: ScheduleEntry) -> bool:
 			push_error("No target tile")
 		return false
 
-	return play_area.is_action_legal(target_tile, entry)
+	return pawn_manager.is_action_legal(target_tile, entry)
 
 func is_action_executable(from_tile: MapTile, entry: ScheduleEntry) -> bool:
 	var target_tile: MapTile = schedule.get_next_target_tile(from_tile, entry)
@@ -76,7 +76,7 @@ func is_action_executable(from_tile: MapTile, entry: ScheduleEntry) -> bool:
 			push_error("No target tile")
 		return false
 
-	return play_area.is_action_executable(target_tile, entry)
+	return pawn_manager.is_action_executable(target_tile, entry)
 
 func set_color_index(index: int) -> void:
 	$Sprite.set_color_index(index)
@@ -91,4 +91,4 @@ func to_json_data() -> Dictionary:
 
 func from_json_data(data: Dictionary) -> void:
 	schedule.from_json_data(data["schedule"])
-	health = data["schedule"]
+	health = data["health"]
