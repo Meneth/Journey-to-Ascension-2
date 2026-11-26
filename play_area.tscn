@@ -12,10 +12,10 @@ content_margin_right = 0.0
 content_margin_bottom = 0.0
 bg_color = Color(0.0627451, 0.3019608, 1, 0)
 draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
 border_color = Color(0.0627451, 0.3019608, 1, 1)
 corner_detail = 5
 
@@ -26,11 +26,11 @@ content_margin_right = 0.0
 content_margin_bottom = 0.0
 bg_color = Color(0.0627451, 0.3019608, 1, 0)
 draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.7074343, 0.18091479, 0.35561883, 1)
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(0.7058824, 0.18039216, 0.35686275, 1)
 corner_detail = 5
 
 [node name="PlayArea" type="Control" unique_id=2027076367 node_paths=PackedStringArray("pawn_manager", "map")]
@@ -54,27 +54,27 @@ play_area = NodePath("..")
 PAWN_SCENE = ExtResource("2_vkdyd")
 
 [node name="SelectionIndicator" type="Panel" parent="." unique_id=2107158069]
-custom_minimum_size = Vector2(36, 36)
-custom_maximum_size = Vector2(36, 36)
+custom_minimum_size = Vector2(142, 142)
+custom_maximum_size = Vector2(142, 142)
 layout_mode = 0
-offset_left = 32.0
-offset_top = 64.0
-offset_right = 66.0
-offset_bottom = 98.0
+offset_left = 768.0
+offset_top = 513.0
+offset_right = 904.0
+offset_bottom = 649.0
 offset_transform_enabled = true
-offset_transform_position = Vector2(-2, -2)
+offset_transform_position = Vector2(-8, -8)
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_vkdyd")
 
-[node name="DestinationIndicator" type="Panel" parent="." unique_id=1939516138]
-custom_minimum_size = Vector2(36, 36)
-custom_maximum_size = Vector2(36, 36)
+[node name="DestinationIndicator" type="Panel" parent="." unique_id=1013165260]
+custom_minimum_size = Vector2(142, 142)
+custom_maximum_size = Vector2(142, 142)
 layout_mode = 0
-offset_left = 64.0
-offset_top = 128.0
-offset_right = 100.0
-offset_bottom = 164.0
+offset_left = 128.0
+offset_top = 513.0
+offset_right = 270.0
+offset_bottom = 655.0
 offset_transform_enabled = true
-offset_transform_position = Vector2(-2, -2)
+offset_transform_position = Vector2(-8, -8)
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_frxyd")

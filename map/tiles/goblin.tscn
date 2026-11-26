@@ -8,6 +8,7 @@
 display_name = "Goblin"
 replacement_on_entering = ExtResource("2_208qs")
 enter_cost = 100
+opaque = false
 strength = 3
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
@@ -15,4 +16,4 @@ color = Color(0.8992584, 0.8992584, 0.8992584, 1)
 
 [node name="Sprite" parent="." index="1" unique_id=1123741226 instance=ExtResource("2_fsgy7")]
 rotation = 3.1415927
-scale = Vector2(0.2, 0.2)
+scale = Vector2(0.8, 0.8)

@@ -77,7 +77,9 @@ func _get_tooltip_contents() -> String:
 
 	if tile.granted_consumable != Inventory.Consumable.NONE:
 		ret += "\nGives consumable: %s" % Inventory.ConsumableNames[tile.granted_consumable]
-	
+	if tile.interaction_equipment_produced != Inventory.Equipment.NONE:
+		ret += "\nInteraction produces: %s" % Inventory.EquipmentNames[tile.interaction_equipment_produced]
+
 	ret += _get_interaction_rewards_tooltip_contents()
 
 	return ret.trim_prefix("\n")

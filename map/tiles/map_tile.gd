@@ -13,6 +13,7 @@ extends Control
 @export var interaction_consumable_exponent: float = 1.0
 @export var interaction_cost: int = 0
 @export var interaction_cost_exponent: float = 1.0
+@export var interaction_equipment_produced: Inventory.Equipment
 @export var max_energy_granted: int = 0
 @export var energy_granted: int = 0
 @export var repeat_interaction: bool = false

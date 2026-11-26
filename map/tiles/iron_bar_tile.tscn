@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://bh0xdtdcjjdr8"]
+
+[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_vk1k1"]
+[ext_resource type="PackedScene" uid="uid://w86odp7p1ekf" path="res://map/tiles/path_tile.tscn" id="2_dijnl"]
+
+[node name="Tile" unique_id=2005301643 instance=ExtResource("1_vk1k1")]
+display_name = "Iron Bar"
+replacement_on_entering = ExtResource("2_dijnl")
+enter_cost = 5
+granted_consumable = 2
+opaque = false
+
+[node name="ColorRect" parent="." index="0" unique_id=602336443]
+color = Color(0.33660764, 0.3366076, 0.33660766, 1)

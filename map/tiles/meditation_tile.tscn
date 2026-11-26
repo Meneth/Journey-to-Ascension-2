@@ -2,13 +2,25 @@
 
 [ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_fnd8h"]
 
-[node name="PawnSpawner" unique_id=2005301643 instance=ExtResource("1_fnd8h")]
+[node name="Tile" unique_id=2005301643 instance=ExtResource("1_fnd8h")]
 display_name = "Meditation Spot"
 enter_cost = 1
+opaque = false
 interaction_consumable = 1
 interaction_cost = 2.0
 energy_granted = 40
-opaque = false
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.2636523, 0.5491641, 0.4202403, 1)
+
+[node name="Label" type="Label" parent="ColorRect" index="0" unique_id=484733908]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_font_sizes/font_size = 90
+text = "M"
+horizontal_alignment = 1
+vertical_alignment = 1

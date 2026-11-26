@@ -13,7 +13,7 @@ const SPEED_3_TIME_PER_TICK: float = 0.03
 @export var schedules_container: VBoxContainer
 @export var energy_bar: ProgressBar
 
-var max_energy := 50
+var max_energy := 30
 var remaining_energy := max_energy
 var schedules: Array[ScheduleView] = []
 var energy_background: StyleBoxFlat = null
@@ -87,6 +87,7 @@ func _on_tile_interacted_with(tile: MapTile) -> void:
 	remaining_energy += tile.max_energy_granted + tile.energy_granted
 	update_energy_bar()
 	inventory.use_consumable(tile.interaction_consumable, tile.calc_last_interaction_consumable_count())
+	inventory.add_equipment(tile.interaction_equipment_produced)
 
 func _on_toggled_pause(paused: bool) -> void:
 	energy_background.border_color = BORDER_PAUSE if paused else BORDER_PLAY

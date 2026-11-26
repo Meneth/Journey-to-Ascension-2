@@ -70,6 +70,9 @@ func has_pending_action() -> bool:
 
 	return false
 
+func has_actions_left() -> bool:
+	return next_action < actions.size()
+
 func _get_target_tile_internal(from_tile: MapTile, entry: ScheduleEntry, final_destination: bool) -> MapTile:
 	var target_tile: MapTile = null
 	match entry.action:
@@ -211,7 +214,7 @@ func _on_shared_action_completed(action: ScheduleEntry, tile: MapTile, other_paw
 	if pawn == other_pawn:
 		return
 	
-	if not is_active():
+	if not has_actions_left():
 		return
 
 	var our_action := actions[next_action]

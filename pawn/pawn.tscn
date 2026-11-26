@@ -7,3 +7,4 @@
 script = ExtResource("1_o6oh4")
 
 [node name="Sprite" parent="." unique_id=576085340 instance=ExtResource("2_o6oh4")]
+scale = Vector2(1, 1)

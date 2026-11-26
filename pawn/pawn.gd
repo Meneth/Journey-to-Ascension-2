@@ -10,7 +10,7 @@ var tile: MapTile = null
 var map: MapManager = null
 var pawn_manager: PawnManager = null
 var schedule: Schedule = null
-var health: int = 0
+var health: float = 0
 
 func _ready() -> void:
 	schedule = SCHEDULE_SCENE.instantiate()
@@ -85,7 +85,7 @@ func is_action_executable(from_tile: MapTile, entry: ScheduleEntry) -> bool:
 func set_color_index(index: int) -> void:
 	$Sprite.set_color_index(index)
 
-func take_damage(damage: int) -> void:
+func take_damage(damage: float) -> void:
 	health -= damage
 	if health <= 0:
 		health = 0

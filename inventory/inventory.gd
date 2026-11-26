@@ -2,9 +2,14 @@ class_name Inventory
 
 extends Control
 
-enum Consumable { NONE, AMBIENT_ENERGY }
+enum Consumable { 
+	NONE, 
+	AMBIENT_ENERGY,
+	IRON_BAR,
+}
 static var ConsumableNames: Dictionary[Consumable, String] = {
-	Consumable.AMBIENT_ENERGY: "Ambient Energy"
+	Consumable.AMBIENT_ENERGY: "Ambient Energy",
+	Consumable.IRON_BAR: "Iron Bar",
 }
 
 enum Equipment { NONE, SWORD }
@@ -37,6 +42,13 @@ func use_consumable(consumable: Consumable, amount: int) -> void:
 
 func add_consumable(consumable: Consumable) -> void:
 	consumables[consumable] = get_consumable_count(consumable) + 1
+	render_item_list()
+
+func add_equipment(item: Equipment) -> void:
+	if item == Equipment.NONE:
+		return
+
+	equipment[item] = get_equipment_count(item) + 1
 	render_item_list()
 
 func has_consumable(consumable: Consumable) -> bool:
@@ -72,8 +84,7 @@ func restart_loop() -> void:
 	render_item_list()
 
 func calc_strength() -> int:
-	# MAGNE TODO - +2 is temp until you can actually get a sword
-	return get_equipment_count(Equipment.SWORD) + 2
+	return get_equipment_count(Equipment.SWORD) * 2
 
 func calc_max_health() -> int:
 	return 100

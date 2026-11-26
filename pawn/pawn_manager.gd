@@ -45,7 +45,7 @@ func handle_combat():
 			fighters.pawns[0].schedule.complete_action()
 		else:
 			for pawn in fighters.pawns:
-				pawn.take_damage(tile.strength)
+				pawn.take_damage(float(tile.strength) / fighters.pawns.size())
 
 	_combat_ticks.clear()
 
