@@ -112,6 +112,17 @@ func should_repeat_action(entry: ScheduleEntry) -> bool:
 	
 	return false
 
+func _erase_at(index: int) -> void:
+	if index < 0 or index >= actions.size():
+		return
+
+	actions.remove_at(index)
+	if next_action > index:
+		next_action -= 1
+	if selected_index > index:
+		selected_index -= 1
+	action_removed.emit(index)
+
 func _unhandled_input(event: InputEvent) -> void:
 	if selected_index < 0:
 		return
@@ -130,12 +141,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		new_action = ScheduleEntry.Action.INTERACT
 	if event.is_action_pressed("pathfind"):
 		new_action = ScheduleEntry.Action.PATHFIND
-	if event.is_action_pressed("erase", true) and not actions.is_empty():
-		if selected_index > 0:
-			actions.remove_at(selected_index - 1)
-			next_action = min(next_action, actions.size())
-			selected_index -= 1
-			action_removed.emit(selected_index)
+	if event.is_action_pressed("erase", true):
+		_erase_at(selected_index - 1)
+	if event.is_action_pressed("erase_next", true):
+		_erase_at(selected_index)
 
 	if new_action >= 0:
 		add_action(new_action)
