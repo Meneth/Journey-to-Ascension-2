@@ -214,6 +214,9 @@ func is_tile_in_fow(tile: MapTile) -> bool:
 func get_tile_size() -> Vector2i:
 	return tiles.tile_set.tile_size
 
+func get_half_tile_size() -> Vector2:
+	return tiles.tile_set.tile_size / 2.0
+
 func to_json_data() -> Dictionary:
 	var dict = {
 		"tile_interact_counts": tile_interact_counts,

@@ -120,6 +120,7 @@ func _on_schedule_clicked(clicked_schedule: ScheduleView) -> void:
 func _on_pawn_created(pawn: Pawn, index: int) -> void:
 	var schedule_view := SCHEDULE_VIEW_SCENE.instantiate() as ScheduleView
 	schedule_view.pawn_index = index
+	schedule_view.pawn_sprite.pawn = pawn
 	schedules_container.add_child(schedule_view)
 	schedules.append(schedule_view)
 	schedule_view.set_schedule(pawn.schedule)

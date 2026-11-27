@@ -3,17 +3,20 @@ extends PanelContainer
 class_name Tooltip
 
 var tile: MapTile = null
+var pawn: Pawn = null
+var main: Main = null
 var ticking: Main.Ticking = null
 
 func _ready() -> void:
-	if not tile:
-		push_error("No tile set for tooltip")
+	if not tile and not pawn:
+		push_error("No source set for tooltip")
 		return
 	
-	ticking = tile.map_manager.play_area.ticking
+	main = get_node("/root/Main")
+	ticking = main.ticking
 	$Label.text = _generate_tooltip()
 
-func _get_interaction_rewards_tooltip_contents() -> String:
+func _get_interaction_rewards_tooltip() -> String:
 	var ret := ""
 	if tile.max_energy_granted > 0:
 		ret += "\nPermanently increases Max Energy by %d" % tile.max_energy_granted
@@ -30,7 +33,7 @@ func _get_interaction_rewards_tooltip_contents() -> String:
 func _to_cost_and_time(cost: int) -> Array:
 	return [cost, ticking.calc_time(cost)]
 
-func _get_combat_tooltip_contents() -> String:
+func _get_tile_combat_tooltip() -> String:
 	var ret := ""
 
 	var damage := tile.action_progress
@@ -42,7 +45,7 @@ func _get_combat_tooltip_contents() -> String:
 
 	return ret
 
-func _get_cost_tooltip_contents() -> String:
+func _get_tile_cost_tooltip() -> String:
 	var ret := ""
 	if tile.enter_cost > 0:
 		if tile.replacement_on_entering == null:
@@ -67,29 +70,38 @@ func _get_cost_tooltip_contents() -> String:
 	
 	return ret
 
-func _get_tooltip_contents() -> String:
-	var ret := ""
+func _generate_tile_tooltip() -> String:
+	var ret := tile.display_name
 	
 	if tile.is_combat():
-		ret += _get_combat_tooltip_contents()
+		ret += _get_tile_combat_tooltip()
 	else:
-		ret += _get_cost_tooltip_contents()
+		ret += _get_tile_cost_tooltip()
 
 	if tile.granted_consumable != Inventory.Consumable.NONE:
 		ret += "\nGives consumable: %s" % Inventory.ConsumableNames[tile.granted_consumable]
 	if tile.interaction_equipment_produced != Inventory.Equipment.NONE:
 		ret += "\nInteraction produces: %s" % Inventory.EquipmentNames[tile.interaction_equipment_produced]
 
-	ret += _get_interaction_rewards_tooltip_contents()
+	ret += _get_interaction_rewards_tooltip()
 
 	return ret.trim_prefix("\n")
 
+func _generate_pawn_tooltip() -> String:
+	var ret := "Pawn %d" % (pawn.index + 1)
+
+	ret += "\nHealth: %d/%d" % [pawn.health, main.inventory.calc_max_health()]
+
+	return ret
+
+
 func _generate_tooltip() -> String:
-	var contents := _get_tooltip_contents()
-	if !contents:
-		return tile.display_name
-	
-	return tile.display_name + "\n" + contents
+	if tile:
+		return _generate_tile_tooltip()
+	elif pawn:
+		return _generate_pawn_tooltip()
+	assert(false, "Unknown tooltip source")
+	return ""
 
 func _process(_delta: float) -> void:
 	$Label.text = _generate_tooltip()

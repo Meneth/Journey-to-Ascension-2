@@ -19,7 +19,9 @@ metadata/_custom_type_script = "uid://cxistlpo516g2"
 
 [node name="Pawn" parent="." unique_id=1123741226 instance=ExtResource("2_wsrhk")]
 modulate = Color(1, 0, 0, 1)
-position = Vector2(10, 10)
+layout_mode = 0
+offset_right = 128.0
+offset_bottom = 128.0
 scale = Vector2(0.15, 0.15)
 
 [node name="Schedule" type="HBoxContainer" parent="." unique_id=2034959720]
@@ -35,8 +37,8 @@ theme_override_constants/separation = 4
 [node name="InputIndicator" type="ColorRect" parent="." unique_id=107208669]
 custom_maximum_size = Vector2(2, -1)
 layout_mode = 0
-offset_left = 123.0
-offset_right = 125.0
+offset_left = 124.0
+offset_right = 126.0
 offset_bottom = 26.0
 offset_transform_enabled = true
 offset_transform_position = Vector2(-3, -5)

@@ -1,6 +1,6 @@
 class_name Pawn
 
-extends Node2D
+extends Control
 
 const SCHEDULE_SCENE := preload("res://schedule/schedule.tscn")
 
@@ -11,6 +11,7 @@ var map: MapManager = null
 var pawn_manager: PawnManager = null
 var schedule: Schedule = null
 var health: float = 0
+var index: int = 0
 
 func _ready() -> void:
 	schedule = SCHEDULE_SCENE.instantiate()
@@ -23,7 +24,7 @@ func tick(energy_per_tick: int) -> void:
 
 func set_tile(new_tile: MapTile) -> void:
 	tile = new_tile
-	position = tile.position
+	position = tile.position - map.get_half_tile_size()
 
 func restart(new_map: MapManager, max_health: int) -> void:
 	map = new_map
@@ -82,7 +83,8 @@ func is_action_executable(from_tile: MapTile, entry: ScheduleEntry) -> bool:
 
 	return pawn_manager.is_action_executable(target_tile, entry)
 
-func set_color_index(index: int) -> void:
+func set_index(index_: int) -> void:
+	index = index_
 	$Sprite.set_color_index(index)
 
 func take_damage(damage: float) -> void:

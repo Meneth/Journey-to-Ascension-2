@@ -40,7 +40,7 @@ func select_tile(tile: MapTile) -> void:
 	selected_tile = tile
 	if selected_tile:
 		$SelectionIndicator.visible = true
-		$SelectionIndicator.position = tile.position - map.get_tile_size() / 2.0
+		$SelectionIndicator.position = tile.position - map.get_half_tile_size()
 	else:
 		$SelectionIndicator.visible = false
 
@@ -48,7 +48,7 @@ func set_destination(entry: ScheduleEntry) -> void:
 	var destination = entry.schedule.find_destination(entry)
 	if destination:
 		$DestinationIndicator.visible = true
-		$DestinationIndicator.position = destination.position - map.get_tile_size() / 2.0
+		$DestinationIndicator.position = destination.position - map.get_half_tile_size()
 
 func _on_replaced_tile(old_tile: MapTile, new_tile: MapTile) -> void:
 	if old_tile == selected_tile:

@@ -55,7 +55,7 @@ func create_pawn() -> void:
 	pawns.push_back(pawn)
 	add_child(pawn)
 	pawn.restart(map, play_area.inventory.calc_max_health())
-	pawn.set_color_index(pawns.size() - 1)
+	pawn.set_index(pawns.size() - 1)
 	pawn.schedule.shared_action_completed.connect(_on_shared_action_completed)
 	pawn.schedule.combat_tick.connect(_on_combat_tick)
 	pawn_created.emit(pawn, pawns.size() - 1)

@@ -3,8 +3,10 @@
 [ext_resource type="Script" uid="uid://b3gj5sge3g4th" path="res://pawn/pawn.gd" id="1_o6oh4"]
 [ext_resource type="PackedScene" uid="uid://dp01xke2s43vs" path="res://pawn/pawn_sprite.tscn" id="2_o6oh4"]
 
-[node name="Pawn" type="Node2D" unique_id=1524229558]
+[node name="Pawn" type="Container" unique_id=656878276]
+anchors_preset = -1
 script = ExtResource("1_o6oh4")
 
-[node name="Sprite" parent="." unique_id=576085340 instance=ExtResource("2_o6oh4")]
-scale = Vector2(1, 1)
+[node name="Sprite" parent="." unique_id=576085340 node_paths=PackedStringArray("pawn") instance=ExtResource("2_o6oh4")]
+layout_mode = 2
+pawn = NodePath("..")
