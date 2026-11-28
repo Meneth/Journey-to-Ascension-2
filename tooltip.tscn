@@ -23,6 +23,7 @@ text = NodePath("Text")
 
 [node name="Text" type="RichTextLabel" parent="." unique_id=1171689443]
 custom_minimum_size = Vector2(200, 0)
+custom_maximum_size = Vector2(300, -1)
 layout_mode = 2
 text = "Lorem Ipsum
 Test"

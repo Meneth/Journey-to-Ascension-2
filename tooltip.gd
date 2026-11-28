@@ -20,6 +20,7 @@ static func create_pawn_tooltip(pawn_: Pawn) -> Tooltip:
 	return panel
 
 func _ready() -> void:
+	text.text = ""
 	if not tile and not pawn:
 		push_error("No source set for tooltip")
 		return
@@ -29,11 +30,21 @@ func _ready() -> void:
 
 func _add_paragraph(string: String) -> void:
 	text.push_paragraph(HORIZONTAL_ALIGNMENT_LEFT)
-	text.append_text(string)
+	text.add_text(string)
 	text.pop()
 
 func _add_blank_line() -> void:
-	text.append_text("\n")
+	text.newline()
+
+func _add_header(string: String) -> void:
+	if text.get_content_height() > 0:
+		_add_blank_line()
+
+	text.push_paragraph(HORIZONTAL_ALIGNMENT_LEFT)
+	text.push_font_size(20)
+	text.push_underline()
+	text.add_text(string)
+	text.pop_all()
 
 func _to_cost_and_time(cost: int) -> Array:
 	return [cost, ticking.calc_time(cost)]
@@ -79,12 +90,13 @@ func _add_interaction_rewards_tooltip() -> void:
 		return
 
 	_add_blank_line()
+	_add_blank_line()
 	_add_paragraph("Interaction rewards:")
 	for line in lines:
 		_add_paragraph(line)
 
 func _add_tile_tooltip() -> void:
-	_add_paragraph(tile.display_name)
+	_add_header(tile.display_name)
 
 	if tile.is_combat():
 		_add_tile_combat_tooltip()
@@ -103,7 +115,7 @@ func _add_tile_tooltip() -> void:
 		_add_pawn_tooltip(pawn_)
 
 func _add_pawn_tooltip(in_pawn: Pawn) -> void:
-	_add_paragraph("Pawn %d" % (in_pawn.index + 1))
+	_add_header("Pawn %d" % (in_pawn.index + 1))
 	_add_paragraph("Health: %d/%d" % [in_pawn.health, main.inventory.calc_max_health()])
 
 func _generate_tooltip() -> void:
