@@ -27,6 +27,4 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 	if is_on_map():
 		return pawn.tile._make_custom_tooltip(_for_text)
 	
-	var panel: Tooltip = preload("res://tooltip.tscn").instantiate()
-	panel.pawn = pawn
-	return panel
+	return Tooltip.create_pawn_tooltip(pawn)

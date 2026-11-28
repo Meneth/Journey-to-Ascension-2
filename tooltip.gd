@@ -2,109 +2,116 @@ extends PanelContainer
 
 class_name Tooltip
 
+@export var text: RichTextLabel
+
 var tile: MapTile = null
 var pawn: Pawn = null
 var main: Main = null
-var ticking: Main.Ticking = null
+var ticking: Main.Ticking
+
+static func create_tile_tooltip(tile_: MapTile) -> Tooltip:
+	var panel: Tooltip = preload("res://tooltip.tscn").instantiate()
+	panel.tile = tile_
+	return panel
+
+static func create_pawn_tooltip(pawn_: Pawn) -> Tooltip:
+	var panel: Tooltip = preload("res://tooltip.tscn").instantiate()
+	panel.pawn = pawn_
+	return panel
 
 func _ready() -> void:
 	if not tile and not pawn:
 		push_error("No source set for tooltip")
 		return
-	
 	main = get_node("/root/Main")
 	ticking = main.ticking
-	$Label.text = _generate_tooltip()
+	_generate_tooltip()
 
-func _get_interaction_rewards_tooltip() -> String:
-	var ret := ""
-	if tile.max_energy_granted > 0:
-		ret += "\nPermanently increases Max Energy by %d" % tile.max_energy_granted
-	if tile.energy_granted > 0:
-		ret += "\nIncreases Energy by %d" % tile.energy_granted
-	if tile.spawn_pawn:
-		ret += "\nCreates another Pawn"
+func _add_paragraph(string: String) -> void:
+	text.push_paragraph(HORIZONTAL_ALIGNMENT_LEFT)
+	text.append_text(string)
+	text.pop()
 
-	if not ret.is_empty():
-		ret = "\n\nInteraction rewards:" + ret
-	
-	return ret
+func _add_blank_line() -> void:
+	text.append_text("\n")
 
 func _to_cost_and_time(cost: int) -> Array:
 	return [cost, ticking.calc_time(cost)]
 
-func _get_tile_combat_tooltip() -> String:
-	var ret := ""
+func _add_cost_line(label: String, cost: int) -> void:
+	_add_paragraph("%s: %d (%.1fs)" % [label, cost, ticking.calc_time(cost)])
 
-	var damage := tile.action_progress
+func _add_tile_combat_tooltip() -> void:
 	var total_health := tile.enter_cost
-	var remaining_health := total_health - damage
+	var remaining_health := total_health - tile.action_progress
 
-	ret += "\nHealth: %d/%d" % [remaining_health, total_health]
-	ret += "\nStrength: %d" % tile.strength
+	_add_paragraph("Health: %d/%d" % [remaining_health, total_health])
+	_add_paragraph("Strength: %d" % tile.strength)
 
-	return ret
-
-func _get_tile_cost_tooltip() -> String:
-	var ret := ""
+func _add_tile_cost_tooltip() -> void:
 	if tile.enter_cost > 0:
-		if tile.replacement_on_entering == null:
-			ret += "\nMove energy cost: %d (%.1fs)" % _to_cost_and_time(tile.enter_cost)
-		else:
-			ret += "\nExcavate energy cost: %d (%.1fs)" % _to_cost_and_time(tile.enter_cost)
-	
-	var interaction_cost = tile.calc_interaction_cost()
+		var label := "Excavate energy cost" if tile.replacement_on_entering != null else "Move energy cost"
+		_add_cost_line(label, tile.enter_cost)
+
+	var interaction_cost := tile.calc_interaction_cost()
 	if interaction_cost > 0:
-		ret += "\nInteraction energy cost: %d (%.1fs)" % _to_cost_and_time(interaction_cost)
+		_add_cost_line("Interaction energy cost", interaction_cost)
 		if tile.interaction_consumable != Inventory.Consumable.NONE:
-			ret += "\nUses consumable: %d %s" % [tile.calc_interaction_consumable_count(), Inventory.ConsumableNames[tile.interaction_consumable]]
-	
+			_add_paragraph("Uses consumable: %d %s" % [tile.calc_interaction_consumable_count(), Inventory.ConsumableNames[tile.interaction_consumable]])
+
 	if tile.action_progress > 0:
 		var remaining_cost: int = interaction_cost if interaction_cost > 0 else tile.enter_cost
 		remaining_cost -= tile.action_progress
 
-		if tile.replacement_on_entering == null:
-			ret += "\nRemaining interaction cost: %d (%.1fs)" % _to_cost_and_time(remaining_cost)
-		else:
-			ret += "\nRemaining excavation cost: %d (%.1fs)" % _to_cost_and_time(remaining_cost)
-	
-	return ret
+		var label := "Remaining excavation cost" if tile.replacement_on_entering != null else "Remaining interaction cost"
+		_add_cost_line(label, remaining_cost)
 
-func _generate_tile_tooltip() -> String:
-	var ret := tile.display_name
-	
+func _add_interaction_rewards_tooltip() -> void:
+	var lines: Array[String] = []
+	if tile.max_energy_granted > 0:
+		lines.append("Permanently increases Max Energy by %d" % tile.max_energy_granted)
+	if tile.energy_granted > 0:
+		lines.append("Increases Energy by %d" % tile.energy_granted)
+	if tile.spawn_pawn:
+		lines.append("Creates another Pawn")
+
+	if lines.is_empty():
+		return
+
+	_add_blank_line()
+	_add_paragraph("Interaction rewards:")
+	for line in lines:
+		_add_paragraph(line)
+
+func _add_tile_tooltip() -> void:
+	_add_paragraph(tile.display_name)
+
 	if tile.is_combat():
-		ret += _get_tile_combat_tooltip()
+		_add_tile_combat_tooltip()
 	else:
-		ret += _get_tile_cost_tooltip()
+		_add_tile_cost_tooltip()
 
 	if tile.granted_consumable != Inventory.Consumable.NONE:
-		ret += "\nGives consumable: %s" % Inventory.ConsumableNames[tile.granted_consumable]
+		_add_paragraph("Gives consumable: %s" % Inventory.ConsumableNames[tile.granted_consumable])
 	if tile.interaction_equipment_produced != Inventory.Equipment.NONE:
-		ret += "\nInteraction produces: %s" % Inventory.EquipmentNames[tile.interaction_equipment_produced]
+		_add_paragraph("Interaction produces: %s" % Inventory.EquipmentNames[tile.interaction_equipment_produced])
 
-	ret += _get_interaction_rewards_tooltip()
+	_add_interaction_rewards_tooltip()
 
 	for pawn_ in main.play_area.pawn_manager.get_pawns_in_tile(tile):
-		ret += "\n\n" + _generate_pawn_tooltip(pawn_)
+		_add_blank_line()
+		_add_pawn_tooltip(pawn_)
 
-	return ret.trim_prefix("\n")
+func _add_pawn_tooltip(in_pawn: Pawn) -> void:
+	_add_paragraph("Pawn %d" % (in_pawn.index + 1))
+	_add_paragraph("Health: %d/%d" % [in_pawn.health, main.inventory.calc_max_health()])
 
-func _generate_pawn_tooltip(in_pawn: Pawn) -> String:
-	var ret := "Pawn %d" % (in_pawn.index + 1)
-
-	ret += "\nHealth: %d/%d" % [in_pawn.health, main.inventory.calc_max_health()]
-
-	return ret
-
-
-func _generate_tooltip() -> String:
+func _generate_tooltip() -> void:
+	text.clear()
 	if tile:
-		return _generate_tile_tooltip()
+		_add_tile_tooltip()
 	elif pawn:
-		return _generate_pawn_tooltip(pawn)
-	assert(false, "Unknown tooltip source")
-	return ""
+		_add_pawn_tooltip(pawn)
 
 func _process(_delta: float) -> void:
-	$Label.text = _generate_tooltip()
+	_generate_tooltip()

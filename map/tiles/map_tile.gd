@@ -56,9 +56,7 @@ func is_interactible() -> bool:
 	return interaction_cost > 0
 
 func _make_custom_tooltip(_for_text: String) -> Object:
-	var panel: Tooltip = preload("res://tooltip.tscn").instantiate()
-	panel.tile = self
-	return panel
+	return Tooltip.create_tile_tooltip(self)
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
