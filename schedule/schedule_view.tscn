@@ -4,8 +4,8 @@
 [ext_resource type="PackedScene" uid="uid://dp01xke2s43vs" path="res://pawn/pawn_sprite.tscn" id="2_wsrhk"]
 
 [node name="ScheduleView" type="Control" unique_id=853480898 node_paths=PackedStringArray("pawn_sprite", "schedule_hbox", "input_indicator")]
-custom_minimum_size = Vector2(0, 16)
-custom_maximum_size = Vector2(-1, 16)
+custom_minimum_size = Vector2(0, 24)
+custom_maximum_size = Vector2(-1, 24)
 layout_mode = 3
 anchors_preset = 10
 anchor_right = 1.0
@@ -22,14 +22,15 @@ modulate = Color(1, 0, 0, 1)
 layout_mode = 0
 offset_right = 128.0
 offset_bottom = 128.0
-scale = Vector2(0.15, 0.15)
+scale = Vector2(0.2, 0.2)
 
 [node name="Schedule" type="HBoxContainer" parent="." unique_id=2034959720]
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 24.0
+offset_left = 31.0
+offset_right = 7.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 4
@@ -37,9 +38,9 @@ theme_override_constants/separation = 4
 [node name="InputIndicator" type="ColorRect" parent="." unique_id=107208669]
 custom_maximum_size = Vector2(2, -1)
 layout_mode = 0
-offset_left = 124.0
-offset_right = 126.0
-offset_bottom = 26.0
+offset_left = 199.0
+offset_right = 201.0
+offset_bottom = 34.0
 offset_transform_enabled = true
 offset_transform_position = Vector2(-3, -5)
 color = Color(0, 0, 0, 1)

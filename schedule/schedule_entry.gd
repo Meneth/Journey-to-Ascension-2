@@ -4,9 +4,11 @@ extends Control
 
 enum Action { UP, DOWN, LEFT, RIGHT, INTERACT, PATHFIND, NONE }
 
+@export var amount_label: Label
 @export var action: Action = Action.UP : set = _set_action
 var target_tile: Vector2i = Vector2i.MIN
 var schedule: Schedule = null
+var amount: int = 1
 
 const ICONS := {
 	Action.UP: preload("res://icons/up.png"),
@@ -29,6 +31,14 @@ func _update_icon() -> void:
 	var icon := get_node_or_null("Icon") as TextureRect
 	if icon and ICONS.has(action):
 		icon.texture = ICONS[action]
+
+func set_amount(new_amount: int) -> void:
+	amount = new_amount
+	if amount > 1:
+		amount_label.visible = true
+		amount_label.text = "x%d" % amount
+	else:
+		amount_label.visible = false
 
 static func is_move_action(action: Action) -> bool:
 	match action:

@@ -6,7 +6,8 @@ class_name PawnSprite
 @export var pawn: Pawn = null
 
 func _ready() -> void:
-	assert(pawn != null, "No pawn set")
+	if not Engine.is_editor_hint():
+		assert(pawn != null, "No pawn set")
 
 func set_color_index(index: int) -> void:
 	index = index % 7 + 1 # Avoid index 0 being black

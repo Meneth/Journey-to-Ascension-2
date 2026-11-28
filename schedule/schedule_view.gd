@@ -34,6 +34,7 @@ func _on_schedule_action_added(entry: ScheduleEntry, index: int) -> void:
 	entries.insert(index, entry)
 	schedule_hbox.add_child(entry)
 	schedule_hbox.move_child(entry, index)
+	_update_entry_combining()
 	# Deferred as the hbox doesn't instantly update its positioning of children
 	call_deferred("_update_input_indicator")
 
@@ -41,6 +42,7 @@ func _on_schedule_action_removed(index: int) -> void:
 	var entry = entries.pop_at(index)
 	schedule_hbox.remove_child(entry)
 	entry.queue_free()
+	_update_entry_combining()
 	# Deferred as the hbox doesn't instantly update its positioning of children
 	call_deferred("_update_input_indicator")
 
@@ -54,7 +56,7 @@ func _on_schedule_clicked(event: InputEventMouseButton) -> void:
 		var rect: Rect2 = child.get_rect()
 		if rect.has_point(pos):
 			if rect.get_center().x < pos.x:
-				i += 1
+				i += child.amount
 			schedule.selected_index = i
 			break
 	
@@ -72,11 +74,26 @@ func _update_input_indicator() -> void:
 	if schedule.selected_index == entries.size():
 		input_indicator.position = schedule_hbox.position
 		if not entries.is_empty():
-			input_indicator.position += entries[-1].position
-			input_indicator.position.x += entries[-1].get_rect().size.x
+			for i in range(entries.size() - 1, -1, -1):
+				if entries[i].visible:
+					input_indicator.position += entries[i].position
+					input_indicator.position.x += entries[i].get_rect().size.x
+					break
 			input_indicator.position.x += schedule_hbox.get("theme_override_constants/separation")
 	else:
 		input_indicator.position = entries[schedule.selected_index].position + schedule_hbox.position
+
+func _update_entry_combining() -> void:
+	for entry in entries:
+		entry.visible = true
+		entry.set_amount(1)
+
+	for i in range(entries.size() -1 , 0, -1):
+		var entry := entries[i]
+		var previous_entry := entries[i - 1]
+		if entry.action == previous_entry.action and entry.action != ScheduleEntry.Action.PATHFIND:
+			entry.visible = false
+			previous_entry.set_amount(entry.amount + 1)
 
 func restart() -> void:
 	pawn_sprite.set_alive(true)

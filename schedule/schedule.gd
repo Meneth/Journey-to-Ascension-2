@@ -166,7 +166,7 @@ func _add_action(action: ScheduleEntry.Action, tile_pos: Vector2i) -> void:
 func add_action(action: ScheduleEntry.Action) -> void:
 	var target_tile = Vector2i.MIN
 
-	if action == ScheduleEntry.Action.PATHFIND:
+	if action == ScheduleEntry.Action.PATHFIND and not Engine.is_editor_hint():
 		var tile = pawn.map.play_area.selected_tile
 		if not tile:
 			return
@@ -191,6 +191,8 @@ func find_destination(destination_entry: ScheduleEntry) -> MapTile:
 		tile = get_final_target_tile(tile, entry)
 
 		if entry == destination_entry:
+			for i in range(entry.amount - 1):
+				tile = get_final_target_tile(tile, entry)
 			break
 
 		if map.is_tile_in_fow(tile):

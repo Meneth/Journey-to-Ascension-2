@@ -3,9 +3,9 @@
 [ext_resource type="Script" uid="uid://csj4li4gw1ot" path="res://schedule/schedule_entry.gd" id="1_cfwsy"]
 [ext_resource type="Texture2D" uid="uid://c40eb81xv12ar" path="res://icons/up.png" id="2_keojj"]
 
-[node name="ScheduleEntry" type="Control" unique_id=590055282]
-custom_minimum_size = Vector2(16, 16)
-custom_maximum_size = Vector2(16, 16)
+[node name="ScheduleEntry" type="Control" unique_id=590055282 node_paths=PackedStringArray("amount_label")]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, 24)
 propagate_maximum_size = true
 layout_mode = 3
 anchor_right = 0.014
@@ -14,9 +14,9 @@ offset_right = -0.12800026
 offset_bottom = -0.20000076
 mouse_filter = 1
 script = ExtResource("1_cfwsy")
+amount_label = NodePath("Icon/Amount")
 
 [node name="Icon" type="TextureRect" parent="." unique_id=385522831]
-custom_maximum_size = Vector2(16, 16)
 propagate_maximum_size = true
 layout_mode = 1
 anchors_preset = 15
@@ -27,3 +27,20 @@ grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("2_keojj")
 expand_mode = 1
+
+[node name="Amount" type="Label" parent="Icon" unique_id=1175995175]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 8.0
+offset_top = 5.0
+offset_right = 8.0
+offset_bottom = 5.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 12
+text = "x3"
+horizontal_alignment = 2
+vertical_alignment = 2
