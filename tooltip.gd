@@ -85,12 +85,15 @@ func _generate_tile_tooltip() -> String:
 
 	ret += _get_interaction_rewards_tooltip()
 
+	for pawn_ in main.play_area.pawn_manager.get_pawns_in_tile(tile):
+		ret += "\n\n" + _generate_pawn_tooltip(pawn_)
+
 	return ret.trim_prefix("\n")
 
-func _generate_pawn_tooltip() -> String:
-	var ret := "Pawn %d" % (pawn.index + 1)
+func _generate_pawn_tooltip(in_pawn: Pawn) -> String:
+	var ret := "Pawn %d" % (in_pawn.index + 1)
 
-	ret += "\nHealth: %d/%d" % [pawn.health, main.inventory.calc_max_health()]
+	ret += "\nHealth: %d/%d" % [in_pawn.health, main.inventory.calc_max_health()]
 
 	return ret
 
@@ -99,7 +102,7 @@ func _generate_tooltip() -> String:
 	if tile:
 		return _generate_tile_tooltip()
 	elif pawn:
-		return _generate_pawn_tooltip()
+		return _generate_pawn_tooltip(pawn)
 	assert(false, "Unknown tooltip source")
 	return ""
 

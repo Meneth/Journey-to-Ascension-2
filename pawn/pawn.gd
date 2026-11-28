@@ -4,6 +4,8 @@ extends Control
 
 const SCHEDULE_SCENE := preload("res://schedule/schedule.tscn")
 
+@export var sprite: PawnSprite
+
 signal pawn_died(pawn: Pawn)
 
 var tile: MapTile = null
@@ -30,7 +32,7 @@ func restart(new_map: MapManager, max_health: int) -> void:
 	map = new_map
 	health = max_health
 	set_tile(map.spawn_location)
-	$Sprite.set_alive(true)
+	sprite.set_alive(true)
 	schedule.restart(new_map)
 
 func is_acting() -> bool:
@@ -85,13 +87,13 @@ func is_action_executable(from_tile: MapTile, entry: ScheduleEntry) -> bool:
 
 func set_index(index_: int) -> void:
 	index = index_
-	$Sprite.set_color_index(index)
+	sprite.set_color_index(index)
 
 func take_damage(damage: float) -> void:
 	health -= damage
 	if health <= 0:
 		health = 0
-		$Sprite.set_alive(false)
+		sprite.set_alive(false)
 		pawn_died.emit(self)
 
 

@@ -19,7 +19,14 @@ func set_color_index(index: int) -> void:
 func set_alive(value: bool) -> void:
 	$Dead.visible = !value
 
+func is_on_map() -> bool:
+	return pawn.sprite == self
+
 func _make_custom_tooltip(_for_text: String) -> Object:
+	# Tile tooltip mentions all pawns on it
+	if is_on_map():
+		return pawn.tile._make_custom_tooltip(_for_text)
+	
 	var panel: Tooltip = preload("res://tooltip.tscn").instantiate()
 	panel.pawn = pawn
 	return panel

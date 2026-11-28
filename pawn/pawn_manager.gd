@@ -129,3 +129,11 @@ func is_action_executable(target_tile: MapTile, entry: ScheduleEntry) -> bool:
 		return play_area.inventory.get_consumable_count(target_tile.interaction_consumable) >= consumable_count
 
 	return true
+
+func get_pawns_in_tile(tile: MapTile) -> Array[Pawn]:
+	var ret: Array[Pawn] = []
+	for pawn in pawns:
+		if pawn.tile == tile:
+			ret.append(pawn)
+
+	return ret
