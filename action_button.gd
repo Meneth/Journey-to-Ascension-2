@@ -18,6 +18,7 @@ enum UiAction {
 	SPEED_3,
 	PAUSE,
 	UNPAUSE,
+	RESTART,
 	NONE
 }
 
@@ -39,6 +40,7 @@ const EVENTS := {
 	UiAction.SPEED_3: "speed_3",
 	UiAction.PAUSE: "pause",
 	UiAction.UNPAUSE: "pause", # It's a toggle
+	UiAction.RESTART: "restart",
 }
 
 const ICONS := {
@@ -53,6 +55,7 @@ const ICONS := {
 	UiAction.LOAD: preload("res://icons/load.png"),
 	UiAction.PAUSE: preload("res://icons/pause.png"),
 	UiAction.UNPAUSE: preload("res://icons/unpause.png"),
+	UiAction.RESTART: preload("res://icons/restart.png"),
 }
 
 const LABELS := {
@@ -124,5 +127,7 @@ func _get_tooltip(_at_position: Vector2) -> String:
 			return "Pause schedule execution"
 		UiAction.UNPAUSE:
 			return "Unpause schedule execution"
+		UiAction.RESTART:
+			return "Restart loop"
 	
 	return ""

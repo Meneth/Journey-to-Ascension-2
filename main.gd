@@ -115,6 +115,8 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 			save_game()
 		UiAction.LOAD:
 			load_game()
+		UiAction.RESTART:
+			restart_loop()
 
 func _on_schedule_clicked(clicked_schedule: ScheduleView) -> void:
 	if Input.is_action_pressed("multi_select_schedules"):

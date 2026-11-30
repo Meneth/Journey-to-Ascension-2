@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://c6dusljpgya8h" path="res://inventory/inventory.gd" id="3_h2yge"]
 [ext_resource type="Texture2D" uid="uid://px32vgvwh105" path="res://icons/pause.png" id="4_w48qg"]
 [ext_resource type="PackedScene" uid="uid://b21co8mvv6w2e" path="res://action_button.tscn" id="5_lquwl"]
+[ext_resource type="Texture2D" uid="uid://bp32wakr28epr" path="res://icons/restart.png" id="5_vivmo"]
 [ext_resource type="Texture2D" uid="uid://c38e3wyrp70p3" path="res://icons/left.png" id="6_5vw27"]
 [ext_resource type="Texture2D" uid="uid://wpxi15bbjlun" path="res://icons/right.png" id="7_kek77"]
 [ext_resource type="Texture2D" uid="uid://c40eb81xv12ar" path="res://icons/up.png" id="8_4c57u"]
@@ -34,6 +35,8 @@ corner_detail = 5
 [sub_resource type="Shortcut" id="Shortcut_yaehf"]
 
 [sub_resource type="Shortcut" id="Shortcut_074og"]
+
+[sub_resource type="Shortcut" id="Shortcut_xuqvo"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h2yge"]
 content_margin_left = 2.0
@@ -142,6 +145,17 @@ icon = null
 action = 11
 main = NodePath("../../../..")
 
+[node name="Restart" parent="VBoxContainer/PanelContainer/HBoxContainer" unique_id=364049995 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_w48qg")
+shortcut = SubResource("Shortcut_xuqvo")
+shortcut_feedback = false
+icon = ExtResource("5_vivmo")
+action = 14
+main = NodePath("../../../..")
+
 [node name="EnergyBar" type="ProgressBar" parent="VBoxContainer/PanelContainer/HBoxContainer" unique_id=682215699]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -248,9 +262,6 @@ action = 6
 main = NodePath("../../../..")
 
 [node name="Blank" type="Control" parent="VBoxContainer/HBoxContainer/Actions" unique_id=705434660]
-layout_mode = 2
-
-[node name="Blank2" type="Control" parent="VBoxContainer/HBoxContainer/Actions" unique_id=264849260]
 layout_mode = 2
 
 [node name="Save" parent="VBoxContainer/HBoxContainer/Actions" unique_id=533599511 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
