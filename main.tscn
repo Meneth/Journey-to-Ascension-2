@@ -4,6 +4,16 @@
 [ext_resource type="PackedScene" uid="uid://c3vyuv1iagjaa" path="res://play_area.tscn" id="1_ig7tw"]
 [ext_resource type="PackedScene" uid="uid://lc2kspu52ihq" path="res://schedule/schedule_view.tscn" id="3_1bvp3"]
 [ext_resource type="Script" uid="uid://c6dusljpgya8h" path="res://inventory/inventory.gd" id="3_h2yge"]
+[ext_resource type="PackedScene" uid="uid://b21co8mvv6w2e" path="res://action_button.tscn" id="5_lquwl"]
+[ext_resource type="Texture2D" uid="uid://c38e3wyrp70p3" path="res://icons/left.png" id="6_5vw27"]
+[ext_resource type="Texture2D" uid="uid://wpxi15bbjlun" path="res://icons/right.png" id="7_kek77"]
+[ext_resource type="Texture2D" uid="uid://c40eb81xv12ar" path="res://icons/up.png" id="8_4c57u"]
+[ext_resource type="Texture2D" uid="uid://de44kuvri838j" path="res://icons/interact.png" id="9_efxa6"]
+[ext_resource type="Texture2D" uid="uid://caw384fmrxfix" path="res://icons/pathfind.png" id="10_dg77c"]
+[ext_resource type="Texture2D" uid="uid://dfjhv8ymckine" path="res://icons/sync.png" id="11_ycdy4"]
+[ext_resource type="PackedScene" uid="uid://c8smeg51eg0ct" path="res://custom_action_button.tscn" id="12_ycdy4"]
+[ext_resource type="Texture2D" uid="uid://hvn5h2i61558" path="res://icons/save.png" id="13_w48qg"]
+[ext_resource type="Texture2D" uid="uid://gknt4i6ylgdd" path="res://icons/load.png" id="14_w48qg"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h2yge"]
 content_margin_left = 2.0
@@ -80,8 +90,92 @@ grow_vertical = 1
 inventory = NodePath("../../../Inventory")
 
 [node name="Inventory" type="VBoxContainer" parent="VBoxContainer/HBoxContainer" unique_id=838555163]
+custom_minimum_size = Vector2(200, 0)
+custom_maximum_size = Vector2(200, -1)
 layout_mode = 2
 script = ExtResource("3_h2yge")
+
+[node name="Actions" type="GridContainer" parent="VBoxContainer/HBoxContainer" unique_id=829493751]
+layout_mode = 2
+columns = 4
+
+[node name="Left" parent="VBoxContainer/HBoxContainer/Actions" unique_id=1932456677 instance=ExtResource("5_lquwl")]
+layout_mode = 2
+icon = ExtResource("6_5vw27")
+action = 2
+
+[node name="Right" parent="VBoxContainer/HBoxContainer/Actions" unique_id=1278741903 instance=ExtResource("5_lquwl")]
+layout_mode = 2
+icon = ExtResource("7_kek77")
+action = 3
+
+[node name="Up" parent="VBoxContainer/HBoxContainer/Actions" unique_id=656962005 instance=ExtResource("5_lquwl")]
+layout_mode = 2
+icon = ExtResource("8_4c57u")
+
+[node name="Down" parent="VBoxContainer/HBoxContainer/Actions" unique_id=12050966 instance=ExtResource("5_lquwl")]
+layout_mode = 2
+action = 1
+
+[node name="Interact" parent="VBoxContainer/HBoxContainer/Actions" unique_id=1198701176 instance=ExtResource("5_lquwl")]
+layout_mode = 2
+icon = ExtResource("9_efxa6")
+action = 4
+
+[node name="Pathfind" parent="VBoxContainer/HBoxContainer/Actions" unique_id=1362740983 instance=ExtResource("5_lquwl")]
+layout_mode = 2
+icon = ExtResource("10_dg77c")
+action = 5
+
+[node name="Sync" parent="VBoxContainer/HBoxContainer/Actions" unique_id=1455021368 instance=ExtResource("5_lquwl")]
+layout_mode = 2
+icon = ExtResource("11_ycdy4")
+action = 6
+
+[node name="Blank" type="Control" parent="VBoxContainer/HBoxContainer/Actions" unique_id=705434660]
+layout_mode = 2
+
+[node name="Speed 1" parent="VBoxContainer/HBoxContainer/Actions" unique_id=921819317 instance=ExtResource("12_ycdy4")]
+layout_mode = 2
+tooltip_text = "Speed 1"
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 28
+text = "1"
+icon = null
+event_key = "speed_1"
+
+[node name="Speed 2" parent="VBoxContainer/HBoxContainer/Actions" unique_id=163692299 instance=ExtResource("12_ycdy4")]
+layout_mode = 2
+tooltip_text = "Speed 2"
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 28
+text = "2"
+icon = null
+event_key = "speed_2"
+
+[node name="Speed 3" parent="VBoxContainer/HBoxContainer/Actions" unique_id=328904719 instance=ExtResource("12_ycdy4")]
+layout_mode = 2
+tooltip_text = "Speed 3"
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 28
+text = "3"
+icon = null
+event_key = "speed_3"
+
+[node name="Blank2" type="Control" parent="VBoxContainer/HBoxContainer/Actions" unique_id=264849260]
+layout_mode = 2
+
+[node name="Save" parent="VBoxContainer/HBoxContainer/Actions" unique_id=529393934 instance=ExtResource("12_ycdy4")]
+layout_mode = 2
+tooltip_text = "Save game"
+icon = ExtResource("13_w48qg")
+event_key = "save"
+
+[node name="Load" parent="VBoxContainer/HBoxContainer/Actions" unique_id=1063537373 instance=ExtResource("12_ycdy4")]
+layout_mode = 2
+tooltip_text = "Load game"
+icon = ExtResource("14_w48qg")
+event_key = "load"
 
 [node name="Schedules" type="VBoxContainer" parent="VBoxContainer" unique_id=51444310]
 layout_mode = 2

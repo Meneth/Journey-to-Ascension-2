@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://b21co8mvv6w2e"]
+
+[ext_resource type="Texture2D" uid="uid://csrv3l5hlwwv8" path="res://icons/down.png" id="1_r3oah"]
+[ext_resource type="Script" uid="uid://cqy3hfmgg7pqf" path="res://action_button.gd" id="2_iievj"]
+
+[node name="Button" type="Button" unique_id=1932456677]
+custom_minimum_size = Vector2(48, 48)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -1802.0
+offset_bottom = -1002.0
+grow_horizontal = 2
+grow_vertical = 2
+icon = ExtResource("1_r3oah")
+expand_icon = true
+script = ExtResource("2_iievj")
