@@ -25,6 +25,8 @@ enum UiAction {
 @export var action: UiAction = UiAction.UP: set = _set_action
 @export var main: Main
 
+var background: StyleBoxFlat = null
+
 const EVENTS := {
 	UiAction.UP: "up",
 	UiAction.DOWN: "down",
@@ -76,7 +78,11 @@ func _update_action() -> void:
 		var new_action = UiAction.UNPAUSE if main and main.is_paused() else UiAction.PAUSE
 		if action != new_action:
 			action = new_action
-
+	
+	if background and _is_speed_setting(action):
+		var is_selected := (action - UiAction.SPEED_1 + 1) == main.get_speed_setting()
+		background.set_border_width_all(2 if is_selected else 0)
+	
 	if ICONS.has(action):
 		icon = ICONS[action]
 	
@@ -91,7 +97,12 @@ func _update_action() -> void:
 	
 
 func _ready() -> void:
+	background = get_theme_stylebox("normal").duplicate()
+	add_theme_stylebox_override("normal", background)
+
 	_update_action()
+	if _is_speed_setting(action):
+		main.changed_speed.connect(_on_changed_speed)
 
 func _pressed() -> void:
 	main.trigger_action(action)
@@ -131,3 +142,12 @@ func _get_tooltip(_at_position: Vector2) -> String:
 			return "Restart loop"
 	
 	return ""
+
+static func _is_speed_setting(action_: UiAction) -> bool:
+	match action_:
+			UiAction.SPEED_1, UiAction.SPEED_2, UiAction.SPEED_3:
+				return true
+	return false
+
+func _on_changed_speed() -> void:
+	_update_action()

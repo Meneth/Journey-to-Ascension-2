@@ -17,6 +17,7 @@ const UiAction = ActionButton.UiAction
 @export var energy_label: Label
 
 signal ui_action_triggered(action: UiAction)
+signal changed_speed()
 
 var max_energy := 30
 var remaining_energy := max_energy
@@ -79,6 +80,13 @@ func restart_loop() -> void:
 	for schedule in schedules:
 		schedule.restart()
 
+func get_speed_setting() -> int:
+	if ticking.time_per_tick == SPEED_1_TIME_PER_TICK:
+		return 1
+	elif ticking.time_per_tick == SPEED_2_TIME_PER_TICK:
+		return 2
+	return 3
+
 func _process(delta: float) -> void:
 	ticking.progress_towards_next_tick += delta
 	while ticking.progress_towards_next_tick > ticking.time_per_tick:
@@ -107,10 +115,13 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 	match action:
 		UiAction.SPEED_1:
 			ticking.time_per_tick = SPEED_1_TIME_PER_TICK
+			changed_speed.emit()
 		UiAction.SPEED_2:
 			ticking.time_per_tick = SPEED_2_TIME_PER_TICK
+			changed_speed.emit()
 		UiAction.SPEED_3:
 			ticking.time_per_tick = SPEED_3_TIME_PER_TICK
+			changed_speed.emit()
 		UiAction.SAVE:
 			save_game()
 		UiAction.LOAD:
