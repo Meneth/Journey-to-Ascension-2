@@ -8,11 +8,13 @@ const SPEED_1_TIME_PER_TICK: float = 0.1
 const SPEED_2_TIME_PER_TICK: float = 0.05
 const SPEED_3_TIME_PER_TICK: float = 0.03
 const UiAction = ActionButton.UiAction
+
 @export var SCHEDULE_VIEW_SCENE: PackedScene
 @export var play_area: PlayArea
 @export var inventory: Inventory
 @export var schedules_container: VBoxContainer
 @export var energy_bar: ProgressBar
+@export var energy_label: Label
 
 signal ui_action_triggered(action: UiAction)
 
@@ -67,6 +69,9 @@ func tick() -> void:
 
 	update_energy_bar()
 
+func is_paused() -> bool:
+	return !play_area.pawn_manager.is_active
+
 func restart_loop() -> void:
 	remaining_energy = max_energy
 	play_area.restart_loop()
@@ -84,7 +89,7 @@ func update_energy_bar() -> void:
 	energy_bar.value = remaining_energy
 	energy_bar.max_value = max_energy
 	var paused_text = "Paused - " if !play_area.pawn_manager.is_active else ""
-	$VBoxContainer/PanelContainer/Label.text = "%s%d/%d" % [paused_text, remaining_energy, max_energy]
+	energy_label.text = "%s%d/%d" % [paused_text, remaining_energy, max_energy]
 
 func _on_tile_interacted_with(tile: MapTile) -> void:
 	max_energy += tile.max_energy_granted

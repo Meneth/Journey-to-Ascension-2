@@ -2,6 +2,8 @@ extends Node2D
 
 class_name PawnManager
 
+const UiAction = ActionButton.UiAction
+
 @export var map: MapManager
 @export var play_area: PlayArea
 @export var PAWN_SCENE: PackedScene
@@ -23,6 +25,7 @@ func _ready() -> void:
 	for _i in pawn_count:
 		create_pawn()
 	pawns[0].schedule.selected_index = 0
+	play_area.main.ui_action_triggered.connect(_on_ui_action_triggered)
 
 func start_loop() -> void:
 	for pawn in pawns:
@@ -79,8 +82,8 @@ func is_any_pawn_acting() -> bool:
 	
 	return false
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
+func _on_ui_action_triggered(action: UiAction) -> void:
+	if action == UiAction.PAUSE || action == UiAction.UNPAUSE:
 		is_active = !is_active
 		toggled_pause.emit(!is_active)
 

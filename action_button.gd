@@ -16,6 +16,8 @@ enum UiAction {
 	SPEED_1,
 	SPEED_2,
 	SPEED_3,
+	PAUSE,
+	UNPAUSE,
 	NONE
 }
 
@@ -35,6 +37,8 @@ const EVENTS := {
 	UiAction.SPEED_1: "speed_1",
 	UiAction.SPEED_2: "speed_2",
 	UiAction.SPEED_3: "speed_3",
+	UiAction.PAUSE: "pause",
+	UiAction.UNPAUSE: "pause", # It's a toggle
 }
 
 const ICONS := {
@@ -47,6 +51,8 @@ const ICONS := {
 	UiAction.SYNC: preload("res://icons/sync.png"),
 	UiAction.SAVE: preload("res://icons/save.png"),
 	UiAction.LOAD: preload("res://icons/load.png"),
+	UiAction.PAUSE: preload("res://icons/pause.png"),
+	UiAction.UNPAUSE: preload("res://icons/unpause.png"),
 }
 
 const LABELS := {
@@ -62,6 +68,11 @@ func _set_action(value: UiAction) -> void:
 func _update_action() -> void:
 	icon = null
 	text = ""
+
+	if action == UiAction.PAUSE || action == UiAction.UNPAUSE:
+		var new_action = UiAction.UNPAUSE if main and main.is_paused() else UiAction.PAUSE
+		if action != new_action:
+			action = new_action
 
 	if ICONS.has(action):
 		icon = ICONS[action]
@@ -81,6 +92,7 @@ func _ready() -> void:
 
 func _pressed() -> void:
 	main.trigger_action(action)
+	_update_action()
 
 func _get_tooltip(_at_position: Vector2) -> String:
 	match action:
@@ -108,5 +120,9 @@ func _get_tooltip(_at_position: Vector2) -> String:
 			return "Speed 2"
 		UiAction.SPEED_3:
 			return "Speed 3"
+		UiAction.PAUSE:
+			return "Pause schedule execution"
+		UiAction.UNPAUSE:
+			return "Unpause schedule execution"
 	
 	return ""

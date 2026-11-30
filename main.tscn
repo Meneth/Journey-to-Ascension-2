@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://c3vyuv1iagjaa" path="res://play_area.tscn" id="1_ig7tw"]
 [ext_resource type="PackedScene" uid="uid://lc2kspu52ihq" path="res://schedule/schedule_view.tscn" id="3_1bvp3"]
 [ext_resource type="Script" uid="uid://c6dusljpgya8h" path="res://inventory/inventory.gd" id="3_h2yge"]
+[ext_resource type="Texture2D" uid="uid://px32vgvwh105" path="res://icons/pause.png" id="4_w48qg"]
 [ext_resource type="PackedScene" uid="uid://b21co8mvv6w2e" path="res://action_button.tscn" id="5_lquwl"]
 [ext_resource type="Texture2D" uid="uid://c38e3wyrp70p3" path="res://icons/left.png" id="6_5vw27"]
 [ext_resource type="Texture2D" uid="uid://wpxi15bbjlun" path="res://icons/right.png" id="7_kek77"]
@@ -13,6 +14,26 @@
 [ext_resource type="Texture2D" uid="uid://dfjhv8ymckine" path="res://icons/sync.png" id="11_ycdy4"]
 [ext_resource type="Texture2D" uid="uid://hvn5h2i61558" path="res://icons/save.png" id="13_w48qg"]
 [ext_resource type="Texture2D" uid="uid://gknt4i6ylgdd" path="res://icons/load.png" id="14_w48qg"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w48qg"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.47007585, 0.47007585, 0.47007585, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="Shortcut" id="Shortcut_vivmo"]
+
+[sub_resource type="Shortcut" id="Shortcut_2cqfq"]
+
+[sub_resource type="Shortcut" id="Shortcut_yaehf"]
+
+[sub_resource type="Shortcut" id="Shortcut_074og"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h2yge"]
 content_margin_left = 2.0
@@ -27,18 +48,6 @@ corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 corner_detail = 6
 
-[sub_resource type="Shortcut" id="Shortcut_ycdy4"]
-
-[sub_resource type="Shortcut" id="Shortcut_w48qg"]
-
-[sub_resource type="Shortcut" id="Shortcut_vivmo"]
-
-[sub_resource type="Shortcut" id="Shortcut_2cqfq"]
-
-[sub_resource type="Shortcut" id="Shortcut_yaehf"]
-
-[sub_resource type="Shortcut" id="Shortcut_074og"]
-
 [sub_resource type="Shortcut" id="Shortcut_cegan"]
 
 [sub_resource type="Shortcut" id="Shortcut_82xsv"]
@@ -51,7 +60,13 @@ corner_detail = 6
 
 [sub_resource type="Shortcut" id="Shortcut_1u8w0"]
 
-[node name="Main" type="Control" unique_id=1511030784 node_paths=PackedStringArray("play_area", "inventory", "schedules_container", "energy_bar")]
+[sub_resource type="Shortcut" id="Shortcut_0odxb"]
+
+[sub_resource type="Shortcut" id="Shortcut_lswn8"]
+
+[sub_resource type="Shortcut" id="Shortcut_a6jrf"]
+
+[node name="Main" type="Control" unique_id=1511030784 node_paths=PackedStringArray("play_area", "inventory", "schedules_container", "energy_bar", "energy_label")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -63,7 +78,8 @@ SCHEDULE_VIEW_SCENE = ExtResource("3_1bvp3")
 play_area = NodePath("VBoxContainer/HBoxContainer/SubViewportContainer/SubViewport/PlayArea")
 inventory = NodePath("VBoxContainer/HBoxContainer/Inventory")
 schedules_container = NodePath("VBoxContainer/Schedules")
-energy_bar = NodePath("VBoxContainer/PanelContainer/EnergyBar")
+energy_bar = NodePath("VBoxContainer/PanelContainer/HBoxContainer/EnergyBar")
+energy_label = NodePath("VBoxContainer/PanelContainer/HBoxContainer/EnergyBar/Label")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1288970154]
 layout_mode = 1
@@ -76,8 +92,59 @@ grow_vertical = 2
 [node name="PanelContainer" type="PanelContainer" parent="VBoxContainer" unique_id=2089616388]
 layout_mode = 2
 
-[node name="EnergyBar" type="ProgressBar" parent="VBoxContainer/PanelContainer" unique_id=682215699]
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/PanelContainer" unique_id=1102884715]
 layout_mode = 2
+
+[node name="Pause" parent="VBoxContainer/PanelContainer/HBoxContainer" unique_id=1932456677 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_w48qg")
+shortcut = SubResource("Shortcut_vivmo")
+shortcut_feedback = false
+icon = ExtResource("4_w48qg")
+action = 12
+main = NodePath("../../../..")
+
+[node name="Speed 1" parent="VBoxContainer/PanelContainer/HBoxContainer" unique_id=49090108 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_w48qg")
+shortcut = SubResource("Shortcut_2cqfq")
+shortcut_feedback = false
+text = "1"
+icon = null
+action = 9
+main = NodePath("../../../..")
+
+[node name="Speed 2" parent="VBoxContainer/PanelContainer/HBoxContainer" unique_id=471648261 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_w48qg")
+shortcut = SubResource("Shortcut_yaehf")
+shortcut_feedback = false
+text = "2"
+icon = null
+action = 10
+main = NodePath("../../../..")
+
+[node name="Speed 3" parent="VBoxContainer/PanelContainer/HBoxContainer" unique_id=1588101081 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_w48qg")
+shortcut = SubResource("Shortcut_074og")
+shortcut_feedback = false
+text = "3"
+icon = null
+action = 11
+main = NodePath("../../../..")
+
+[node name="EnergyBar" type="ProgressBar" parent="VBoxContainer/PanelContainer/HBoxContainer" unique_id=682215699]
+layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 1
 theme_override_styles/background = SubResource("StyleBoxFlat_h2yge")
 value = 20.0
@@ -85,8 +152,11 @@ rounded = true
 allow_greater = true
 show_percentage = false
 
-[node name="Label" type="Label" parent="VBoxContainer/PanelContainer" unique_id=1600706302]
-layout_mode = 2
+[node name="Label" type="Label" parent="VBoxContainer/PanelContainer/HBoxContainer/EnergyBar" unique_id=1600706302]
+layout_mode = 0
+offset_left = -112.0
+offset_right = 1738.0
+offset_bottom = 23.0
 text = "100/100"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -123,9 +193,9 @@ script = ExtResource("3_h2yge")
 layout_mode = 2
 columns = 4
 
-[node name="Left" parent="VBoxContainer/HBoxContainer/Actions" unique_id=1932456677 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+[node name="Left" parent="VBoxContainer/HBoxContainer/Actions" unique_id=541094452 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-shortcut = SubResource("Shortcut_ycdy4")
+shortcut = SubResource("Shortcut_cegan")
 shortcut_feedback = false
 icon = ExtResource("6_5vw27")
 action = 2
@@ -133,7 +203,7 @@ main = NodePath("../../../..")
 
 [node name="Right" parent="VBoxContainer/HBoxContainer/Actions" unique_id=1278741903 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-shortcut = SubResource("Shortcut_w48qg")
+shortcut = SubResource("Shortcut_82xsv")
 shortcut_feedback = false
 icon = ExtResource("7_kek77")
 action = 3
@@ -141,21 +211,21 @@ main = NodePath("../../../..")
 
 [node name="Up" parent="VBoxContainer/HBoxContainer/Actions" unique_id=656962005 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-shortcut = SubResource("Shortcut_vivmo")
+shortcut = SubResource("Shortcut_getpj")
 shortcut_feedback = false
 icon = ExtResource("8_4c57u")
 main = NodePath("../../../..")
 
 [node name="Down" parent="VBoxContainer/HBoxContainer/Actions" unique_id=12050966 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-shortcut = SubResource("Shortcut_2cqfq")
+shortcut = SubResource("Shortcut_ryguw")
 shortcut_feedback = false
 action = 1
 main = NodePath("../../../..")
 
 [node name="Interact" parent="VBoxContainer/HBoxContainer/Actions" unique_id=1198701176 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-shortcut = SubResource("Shortcut_yaehf")
+shortcut = SubResource("Shortcut_d13ii")
 shortcut_feedback = false
 icon = ExtResource("9_efxa6")
 action = 4
@@ -163,7 +233,7 @@ main = NodePath("../../../..")
 
 [node name="Pathfind" parent="VBoxContainer/HBoxContainer/Actions" unique_id=1362740983 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-shortcut = SubResource("Shortcut_074og")
+shortcut = SubResource("Shortcut_1u8w0")
 shortcut_feedback = false
 icon = ExtResource("10_dg77c")
 action = 5
@@ -171,7 +241,7 @@ main = NodePath("../../../..")
 
 [node name="Sync" parent="VBoxContainer/HBoxContainer/Actions" unique_id=1455021368 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-shortcut = SubResource("Shortcut_cegan")
+shortcut = SubResource("Shortcut_0odxb")
 shortcut_feedback = false
 icon = ExtResource("11_ycdy4")
 action = 6
@@ -180,39 +250,12 @@ main = NodePath("../../../..")
 [node name="Blank" type="Control" parent="VBoxContainer/HBoxContainer/Actions" unique_id=705434660]
 layout_mode = 2
 
-[node name="Speed 1" parent="VBoxContainer/HBoxContainer/Actions" unique_id=49090108 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
-layout_mode = 2
-shortcut = SubResource("Shortcut_82xsv")
-shortcut_feedback = false
-text = "1"
-icon = null
-action = 9
-main = NodePath("../../../..")
-
-[node name="Speed 2" parent="VBoxContainer/HBoxContainer/Actions" unique_id=471648261 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
-layout_mode = 2
-shortcut = SubResource("Shortcut_getpj")
-shortcut_feedback = false
-text = "2"
-icon = null
-action = 10
-main = NodePath("../../../..")
-
-[node name="Speed 3" parent="VBoxContainer/HBoxContainer/Actions" unique_id=1588101081 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
-layout_mode = 2
-shortcut = SubResource("Shortcut_ryguw")
-shortcut_feedback = false
-text = "3"
-icon = null
-action = 11
-main = NodePath("../../../..")
-
 [node name="Blank2" type="Control" parent="VBoxContainer/HBoxContainer/Actions" unique_id=264849260]
 layout_mode = 2
 
 [node name="Save" parent="VBoxContainer/HBoxContainer/Actions" unique_id=533599511 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-shortcut = SubResource("Shortcut_d13ii")
+shortcut = SubResource("Shortcut_lswn8")
 shortcut_feedback = false
 icon = ExtResource("13_w48qg")
 action = 7
@@ -220,7 +263,7 @@ main = NodePath("../../../..")
 
 [node name="Load" parent="VBoxContainer/HBoxContainer/Actions" unique_id=491407990 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-shortcut = SubResource("Shortcut_1u8w0")
+shortcut = SubResource("Shortcut_a6jrf")
 shortcut_feedback = false
 icon = ExtResource("14_w48qg")
 action = 8
