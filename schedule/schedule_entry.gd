@@ -2,10 +2,19 @@
 class_name ScheduleEntry
 extends Control
 
-enum Action { UP, DOWN, LEFT, RIGHT, INTERACT, PATHFIND, NONE }
+enum Action {
+	UP,
+	DOWN,
+	LEFT,
+	RIGHT,
+	INTERACT,
+	PATHFIND,
+	SYNC,
+	NONE
+}
 
 @export var amount_label: Label
-@export var action: Action = Action.UP : set = _set_action
+@export var action: Action = Action.UP: set = _set_action
 var target_tile: Vector2i = Vector2i.MIN
 var schedule: Schedule = null
 var amount: int = 1
@@ -17,6 +26,7 @@ const ICONS := {
 	Action.RIGHT: preload("res://icons/right.png"),
 	Action.INTERACT: preload("res://icons/interact.png"),
 	Action.PATHFIND: preload("res://icons/pathfind.png"),
+	Action.SYNC: preload("res://icons/sync.png"),
 }
 
 func _set_action(value: Action) -> void:

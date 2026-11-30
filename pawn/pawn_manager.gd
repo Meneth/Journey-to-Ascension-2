@@ -33,8 +33,9 @@ func tick(energy_per_tick: int) -> void:
 		for pawn in pawns:
 			pawn.tick(energy_per_tick)
 	handle_combat()
+	handle_sync_actions()
 
-func handle_combat():
+func handle_combat() -> void:
 	for tile_pos in _combat_ticks.keys():
 		var fighters := _combat_ticks[tile_pos]
 		var tile = map.get_tile(tile_pos)
@@ -48,6 +49,16 @@ func handle_combat():
 				pawn.take_damage(float(tile.strength) / fighters.pawns.size())
 
 	_combat_ticks.clear()
+
+func handle_sync_actions() -> void:
+	for pawn in pawns:
+		if not pawn.schedule.has_actions_left():
+			return
+		if pawn.schedule.get_next_action().action != ScheduleEntry.Action.SYNC:
+			return
+	
+	for pawn in pawns:
+		pawn.schedule.complete_action()
 
 func create_pawn() -> void:
 	var pawn = PAWN_SCENE.instantiate() as Pawn
@@ -127,6 +138,9 @@ func is_action_executable(target_tile: MapTile, entry: ScheduleEntry) -> bool:
 	if entry.action == ScheduleEntry.Action.INTERACT:
 		var consumable_count = target_tile.calc_interaction_consumable_count()
 		return play_area.inventory.get_consumable_count(target_tile.interaction_consumable) >= consumable_count
+
+	if entry.action == ScheduleEntry.Action.SYNC:
+		return false # Handled by the pawn manager
 
 	return true
 

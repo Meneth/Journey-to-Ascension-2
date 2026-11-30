@@ -30,6 +30,9 @@ func tick(energy_per_tick: int) -> void:
 		next_action += 1
 		action_entry = actions[next_action]
 
+	if not pawn.is_action_executable(pawn.tile, action_entry):
+		return
+
 	var tile := get_next_target_tile(pawn.tile, action_entry)
 
 	if tile.is_combat():
@@ -65,10 +68,15 @@ func _complete_action_affect_only_schedule(entry: ScheduleEntry) -> void:
 
 func has_pending_action() -> bool:
 	for i in range(next_action, actions.size()):
-		if pawn.is_action_legal(pawn.tile, actions[i]):
-			return pawn.is_action_executable(pawn.tile, actions[i])
+		var action := actions[i]
+		if pawn.is_action_legal(pawn.tile, action):
+			return pawn.is_action_executable(pawn.tile, action) or action.action == ScheduleEntry.Action.SYNC
 
 	return false
+
+func get_next_action() -> ScheduleEntry:
+	assert(has_actions_left(), "Trying to get action when there's no next one")
+	return actions[next_action]
 
 func has_actions_left() -> bool:
 	return next_action < actions.size()
@@ -141,6 +149,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		new_action = ScheduleEntry.Action.INTERACT
 	if event.is_action_pressed("pathfind"):
 		new_action = ScheduleEntry.Action.PATHFIND
+	if event.is_action_pressed("sync"):
+		new_action = ScheduleEntry.Action.SYNC
 	if event.is_action_pressed("erase", true):
 		_erase_at(selected_index - 1)
 	if event.is_action_pressed("erase_next", true):
@@ -203,6 +213,8 @@ func find_destination(destination_entry: ScheduleEntry) -> MapTile:
 func is_shared_task(entry: ScheduleEntry, tile: MapTile) -> bool:
 	if ScheduleEntry.is_move_action(entry.action):
 		return tile.is_move_progress_shared()
+	if entry.action == ScheduleEntry.Action.SYNC:
+		return false
 	return true
 
 func set_progress(progress: int) -> void:
