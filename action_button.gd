@@ -3,50 +3,110 @@ extends Button
 
 class_name ActionButton
 
-@export var action: ScheduleEntry.Action = ScheduleEntry.Action.UP: set = _set_action
-
-const EVENTS := {
-	ScheduleEntry.Action.UP: "up",
-	ScheduleEntry.Action.DOWN: "down",
-	ScheduleEntry.Action.LEFT: "left",
-	ScheduleEntry.Action.RIGHT: "right",
-	ScheduleEntry.Action.INTERACT: "interact",
-	ScheduleEntry.Action.PATHFIND: "pathfind",
-	ScheduleEntry.Action.SYNC: "sync",
+enum UiAction {
+	UP,
+	DOWN,
+	LEFT,
+	RIGHT,
+	INTERACT,
+	PATHFIND,
+	SYNC,
+	SAVE,
+	LOAD,
+	SPEED_1,
+	SPEED_2,
+	SPEED_3,
+	NONE
 }
 
-func _set_action(value: ScheduleEntry.Action) -> void:
+@export var action: UiAction = UiAction.UP: set = _set_action
+@export var main: Main
+
+const EVENTS := {
+	UiAction.UP: "up",
+	UiAction.DOWN: "down",
+	UiAction.LEFT: "left",
+	UiAction.RIGHT: "right",
+	UiAction.INTERACT: "interact",
+	UiAction.PATHFIND: "pathfind",
+	UiAction.SYNC: "sync",
+	UiAction.SAVE: "save",
+	UiAction.LOAD: "load",
+	UiAction.SPEED_1: "speed_1",
+	UiAction.SPEED_2: "speed_2",
+	UiAction.SPEED_3: "speed_3",
+}
+
+const ICONS := {
+	UiAction.UP: preload("res://icons/up.png"),
+	UiAction.DOWN: preload("res://icons/down.png"),
+	UiAction.LEFT: preload("res://icons/left.png"),
+	UiAction.RIGHT: preload("res://icons/right.png"),
+	UiAction.INTERACT: preload("res://icons/interact.png"),
+	UiAction.PATHFIND: preload("res://icons/pathfind.png"),
+	UiAction.SYNC: preload("res://icons/sync.png"),
+	UiAction.SAVE: preload("res://icons/save.png"),
+	UiAction.LOAD: preload("res://icons/load.png"),
+}
+
+const LABELS := {
+	UiAction.SPEED_1: "1",
+	UiAction.SPEED_2: "2",
+	UiAction.SPEED_3: "3",
+}
+
+func _set_action(value: UiAction) -> void:
 	action = value
 	_update_action()
 
 func _update_action() -> void:
-	if ScheduleEntry.ICONS.has(action):
-		icon = ScheduleEntry.ICONS[action]
+	icon = null
+	text = ""
+
+	if ICONS.has(action):
+		icon = ICONS[action]
+	
+	if LABELS.has(action):
+		text = LABELS[action]
+
+	var keys = InputMap.action_get_events(EVENTS[action])
+	var new_shortcut := Shortcut.new()
+	for key in keys:
+		new_shortcut.events.append(key)
+	shortcut = new_shortcut
+	
 
 func _ready() -> void:
 	_update_action()
 
 func _pressed() -> void:
-	var event = InputEventAction.new()
-	event.action = EVENTS[action]
-	event.pressed = true
-	Input.parse_input_event(event)
+	main.trigger_action(action)
 
 func _get_tooltip(_at_position: Vector2) -> String:
 	match action:
-		ScheduleEntry.Action.UP: 
+		UiAction.UP: 
 			return "Move up"
-		ScheduleEntry.Action.DOWN: 
+		UiAction.DOWN: 
 			return "Move down"
-		ScheduleEntry.Action.LEFT: 
+		UiAction.LEFT: 
 			return "Move left"
-		ScheduleEntry.Action.RIGHT: 
+		UiAction.RIGHT: 
 			return "Move right"
-		ScheduleEntry.Action.INTERACT: 
+		UiAction.INTERACT: 
 			return "Interact with current tile"
-		ScheduleEntry.Action.PATHFIND: 
+		UiAction.PATHFIND: 
 			return "Pathfind to selected tile"
-		ScheduleEntry.Action.SYNC: 
+		UiAction.SYNC: 
 			return "Wait until all other pawns are also doing a Sync action"
+		UiAction.SAVE:
+			return "Save game"
+		UiAction.LOAD:
+			return "Load game"
+		UiAction.SPEED_1:
+			return "Speed 1"
+		UiAction.SPEED_2:
+			return "Speed 2"
+		UiAction.SPEED_3:
+			return "Speed 3"
 	
 	return ""

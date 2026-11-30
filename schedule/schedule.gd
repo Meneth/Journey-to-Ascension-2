@@ -4,12 +4,14 @@ class_name Schedule
 extends Node
 
 const ENTRY_SCENE := preload("res://schedule/schedule_entry.tscn")
+const UiAction = ActionButton.UiAction
 
 var actions: Array[ScheduleEntry] = []
 var next_action: int = 0
 var progress_towards_next_solo_action: int = 0
 var pawn: Pawn = null
 var map: MapManager = null
+var main: Main = null
 var selected_index: int = -1
 
 signal action_added(action: ScheduleEntry, index: int)
@@ -20,6 +22,7 @@ signal combat_tick(tile: MapTile, pawn: Pawn)
 
 func _ready() -> void:
 	pawn.pawn_manager.shared_action_completed.connect(_on_shared_action_completed)
+	main.ui_action_triggered.connect(_on_ui_action_triggered)
 
 func tick(energy_per_tick: int) -> void:
 	if not is_active():
@@ -131,33 +134,32 @@ func _erase_at(index: int) -> void:
 		selected_index -= 1
 	action_removed.emit(index)
 
+func _on_ui_action_triggered(action: UiAction) -> void:
+	match action:
+		UiAction.LEFT:
+			add_action(ScheduleEntry.Action.LEFT)
+		UiAction.RIGHT:
+			add_action(ScheduleEntry.Action.RIGHT)
+		UiAction.UP:
+			add_action(ScheduleEntry.Action.UP)
+		UiAction.DOWN:
+			add_action(ScheduleEntry.Action.DOWN)
+		UiAction.INTERACT:
+			add_action(ScheduleEntry.Action.INTERACT)
+		UiAction.PATHFIND:
+			add_action(ScheduleEntry.Action.PATHFIND)
+		UiAction.SYNC:
+			add_action(ScheduleEntry.Action.SYNC)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if selected_index < 0:
 		return
 
-	var new_action = -1
-
-	if event.is_action_pressed("left"):
-		new_action = ScheduleEntry.Action.LEFT
-	if event.is_action_pressed("right"):
-		new_action = ScheduleEntry.Action.RIGHT
-	if event.is_action_pressed("up"):
-		new_action = ScheduleEntry.Action.UP
-	if event.is_action_pressed("down"):
-		new_action = ScheduleEntry.Action.DOWN
-	if event.is_action_pressed("interact"):
-		new_action = ScheduleEntry.Action.INTERACT
-	if event.is_action_pressed("pathfind"):
-		new_action = ScheduleEntry.Action.PATHFIND
-	if event.is_action_pressed("sync"):
-		new_action = ScheduleEntry.Action.SYNC
 	if event.is_action_pressed("erase", true):
 		_erase_at(selected_index - 1)
 	if event.is_action_pressed("erase_next", true):
 		_erase_at(selected_index)
-
-	if new_action >= 0:
-		add_action(new_action)
 
 func _add_action(action: ScheduleEntry.Action, tile_pos: Vector2i) -> void:
 	var entry: ScheduleEntry = ENTRY_SCENE.instantiate() as ScheduleEntry
@@ -174,6 +176,9 @@ func _add_action(action: ScheduleEntry.Action, tile_pos: Vector2i) -> void:
 	action_added.emit(entry, old_selection)
 
 func add_action(action: ScheduleEntry.Action) -> void:
+	if selected_index < 0:
+		return
+
 	var target_tile = Vector2i.MIN
 
 	if action == ScheduleEntry.Action.PATHFIND and not Engine.is_editor_hint():

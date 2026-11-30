@@ -12,12 +12,14 @@ var tile: MapTile = null
 var map: MapManager = null
 var pawn_manager: PawnManager = null
 var schedule: Schedule = null
+var main: Main = null
 var health: float = 0
 var index: int = 0
 
 func _ready() -> void:
 	schedule = SCHEDULE_SCENE.instantiate()
 	schedule.pawn = self
+	schedule.main = main
 	schedule.action_completed.connect(_on_action_completed)
 	add_child(schedule)
 

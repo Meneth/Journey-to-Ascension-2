@@ -63,6 +63,7 @@ func handle_sync_actions() -> void:
 func create_pawn() -> void:
 	var pawn = PAWN_SCENE.instantiate() as Pawn
 	pawn.pawn_manager = self
+	pawn.main = play_area.main
 	pawns.push_back(pawn)
 	add_child(pawn)
 	pawn.restart(map, play_area.inventory.calc_max_health())

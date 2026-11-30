@@ -5,6 +5,7 @@ extends Control
 @export var pawn_manager: PawnManager
 @export var inventory: Inventory
 @export var map: MapManager
+@export var main: Main
 
 signal action_added(entry: ScheduleEntry)
 

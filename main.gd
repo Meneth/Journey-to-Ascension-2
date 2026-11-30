@@ -7,11 +7,14 @@ const BORDER_PAUSE := Color.ORANGE
 const SPEED_1_TIME_PER_TICK: float = 0.1
 const SPEED_2_TIME_PER_TICK: float = 0.05
 const SPEED_3_TIME_PER_TICK: float = 0.03
+const UiAction = ActionButton.UiAction
 @export var SCHEDULE_VIEW_SCENE: PackedScene
 @export var play_area: PlayArea
 @export var inventory: Inventory
 @export var schedules_container: VBoxContainer
 @export var energy_bar: ProgressBar
+
+signal ui_action_triggered(action: UiAction)
 
 var max_energy := 30
 var remaining_energy := max_energy
@@ -53,6 +56,7 @@ func _ready() -> void:
 
 	energy_background = energy_bar.get_theme_stylebox("background").duplicate()
 	energy_bar.add_theme_stylebox_override("background", energy_background)
+	ui_action_triggered.connect(_on_ui_action_triggered)
 
 func tick() -> void:
 	if play_area.pawn_manager.is_any_pawn_acting():
@@ -94,20 +98,18 @@ func _on_toggled_pause(paused: bool) -> void:
 	energy_background.set_border_width_all(2 if paused else 0)
 	update_energy_bar()
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("restart"):
-		restart_loop()
-	elif event.is_action_pressed("speed_1"):
-		ticking.time_per_tick = SPEED_1_TIME_PER_TICK
-	elif event.is_action_pressed("speed_2"):
-		ticking.time_per_tick = SPEED_2_TIME_PER_TICK
-	elif event.is_action_pressed("speed_3"):
-		ticking.time_per_tick = SPEED_3_TIME_PER_TICK
-	elif event.is_action_pressed("save"):
-		save_game()
-	elif event.is_action_pressed("load"):
-		load_game()
-
+func _on_ui_action_triggered(action: UiAction) -> void:
+	match action:
+		UiAction.SPEED_1:
+			ticking.time_per_tick = SPEED_1_TIME_PER_TICK
+		UiAction.SPEED_2:
+			ticking.time_per_tick = SPEED_2_TIME_PER_TICK
+		UiAction.SPEED_3:
+			ticking.time_per_tick = SPEED_3_TIME_PER_TICK
+		UiAction.SAVE:
+			save_game()
+		UiAction.LOAD:
+			load_game()
 
 func _on_schedule_clicked(clicked_schedule: ScheduleView) -> void:
 	if Input.is_action_pressed("multi_select_schedules"):
@@ -126,6 +128,9 @@ func _on_pawn_created(pawn: Pawn, index: int) -> void:
 	schedule_view.set_schedule(pawn.schedule)
 	schedule_view.schedule_clicked.connect(_on_schedule_clicked)
 	pawn.pawn_died.connect(schedule_view._on_pawn_died)
+
+func trigger_action(action: UiAction) -> void:
+	ui_action_triggered.emit(action)
 
 func to_json_data() -> Dictionary:
 	var dict = {
