@@ -103,8 +103,8 @@ func _on_tile_interacted_with(tile: MapTile) -> void:
 	max_energy += tile.max_energy_granted
 	remaining_energy += tile.max_energy_granted + tile.energy_granted
 	update_energy_bar()
-	inventory.use_consumable(tile.interaction_consumable, tile.calc_last_interaction_consumable_count())
-	inventory.add_equipment(tile.interaction_equipment_produced)
+	inventory.use_item(tile.interaction_item, tile.calc_last_interaction_item_count())
+	inventory.add_item(tile.interaction_item_produced)
 
 func _on_toggled_pause(paused: bool) -> void:
 	energy_background.border_color = BORDER_PAUSE if paused else BORDER_PLAY

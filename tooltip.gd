@@ -67,8 +67,8 @@ func _add_tile_cost_tooltip() -> void:
 	var interaction_cost := tile.calc_interaction_cost()
 	if interaction_cost > 0:
 		_add_cost_line("Interaction energy cost", interaction_cost)
-		if tile.interaction_consumable != Inventory.Consumable.NONE:
-			_add_paragraph("Uses consumable: %d %s" % [tile.calc_interaction_consumable_count(), Inventory.ConsumableNames[tile.interaction_consumable]])
+		if tile.interaction_item != Inventory.Item.NONE:
+			_add_paragraph("Uses item: %d %s" % [tile.calc_interaction_item_count(), Inventory.ItemNames[tile.interaction_item]])
 
 	if tile.action_progress > 0:
 		var remaining_cost: int = interaction_cost if interaction_cost > 0 else tile.enter_cost
@@ -103,10 +103,10 @@ func _add_tile_tooltip() -> void:
 	else:
 		_add_tile_cost_tooltip()
 
-	if tile.granted_consumable != Inventory.Consumable.NONE:
-		_add_paragraph("Gives consumable: %s" % Inventory.ConsumableNames[tile.granted_consumable])
-	if tile.interaction_equipment_produced != Inventory.Equipment.NONE:
-		_add_paragraph("Interaction produces: %s" % Inventory.EquipmentNames[tile.interaction_equipment_produced])
+	if tile.granted_item != Inventory.Item.NONE:
+		_add_paragraph("Gives item: %s" % Inventory.ItemNames[tile.granted_item])
+	if tile.interaction_item_produced != Inventory.Item.NONE:
+		_add_paragraph("Interaction produces: %s" % Inventory.ItemNames[tile.interaction_item_produced])
 
 	_add_interaction_rewards_tooltip()
 

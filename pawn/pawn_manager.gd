@@ -140,8 +140,8 @@ func is_action_executable(target_tile: MapTile, entry: ScheduleEntry) -> bool:
 		return false
 	
 	if entry.action == ScheduleEntry.Action.INTERACT:
-		var consumable_count = target_tile.calc_interaction_consumable_count()
-		return play_area.inventory.get_consumable_count(target_tile.interaction_consumable) >= consumable_count
+		var item_count = target_tile.calc_interaction_item_count()
+		return play_area.inventory.get_item_count(target_tile.interaction_item) >= item_count
 
 	if entry.action == ScheduleEntry.Action.SYNC:
 		return false # Handled by the pawn manager

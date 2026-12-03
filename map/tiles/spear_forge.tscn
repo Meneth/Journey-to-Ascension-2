@@ -6,9 +6,9 @@
 display_name = "Spear Whittling Station"
 enter_cost = 1
 opaque = false
-interaction_consumable = 2
+interaction_item = 2
 interaction_cost = 10
-interaction_equipment_produced = 1
+interaction_item_produced = 4
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.2636523, 0.5491641, 0.4202403, 1)

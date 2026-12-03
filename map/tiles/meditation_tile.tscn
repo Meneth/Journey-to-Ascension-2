@@ -6,7 +6,7 @@
 display_name = "Meditation Spot"
 enter_cost = 1
 opaque = false
-interaction_consumable = 1
+interaction_item = 1
 interaction_cost = 2.0
 energy_granted = 40
 
