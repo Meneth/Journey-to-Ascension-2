@@ -97,6 +97,9 @@ func _add_interaction_rewards_tooltip() -> void:
 
 func _add_tile_tooltip() -> void:
 	_add_header(tile.display_name)
+	if !tile.description.is_empty():
+		_add_paragraph(tile.description)
+		_add_blank_line()
 
 	if tile.is_combat():
 		_add_tile_combat_tooltip()

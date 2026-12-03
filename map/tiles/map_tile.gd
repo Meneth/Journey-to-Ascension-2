@@ -3,6 +3,7 @@ class_name MapTile
 extends Control
 
 @export var display_name: String
+@export var description: String = ""
 @export var replacement_on_entering: PackedScene
 @export var enter_cost: int = 0
 @export var enter_item_cost: Inventory.Item = Inventory.Item.NONE

@@ -4,12 +4,13 @@
 
 [node name="PawnSpawner" unique_id=2005301643 instance=ExtResource("1_nnq64")]
 display_name = "Pawn Spawner"
+description = "You're not supposed to be able to make than one extra pawn at the moment, so please don't"
 enter_cost = 1
+opaque = false
 interaction_item = 1
 interaction_item_exponent = 2.0
 interaction_cost = 1
 spawn_pawn = true
-opaque = false
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.5825878, 0.4696625, 0.09388099, 1)
