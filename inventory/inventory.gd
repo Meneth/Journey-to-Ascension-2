@@ -84,7 +84,7 @@ func restart_loop() -> void:
 	render_item_list()
 
 func calc_strength() -> int:
-	return get_equipment_count(Equipment.SWORD) * 2
+	return get_equipment_count(Equipment.SWORD) * 1
 
 func calc_max_health() -> int:
 	return 100
