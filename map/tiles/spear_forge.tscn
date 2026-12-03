@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_28o8a"]
 
 [node name="Tile" unique_id=2005301643 instance=ExtResource("1_28o8a")]
-display_name = "Sword Forge"
+display_name = "Spear Whittling Station"
 enter_cost = 1
 opaque = false
 interaction_consumable = 2

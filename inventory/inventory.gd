@@ -5,16 +5,18 @@ extends Control
 enum Consumable { 
 	NONE, 
 	AMBIENT_ENERGY,
-	IRON_BAR,
+	WOOD,
+	PLANKS,
 }
 static var ConsumableNames: Dictionary[Consumable, String] = {
 	Consumable.AMBIENT_ENERGY: "Ambient Energy",
-	Consumable.IRON_BAR: "Iron Bar",
+	Consumable.WOOD: "Wood",
+	Consumable.PLANKS: "Planks",
 }
 
-enum Equipment { NONE, SWORD }
+enum Equipment { NONE, WOODEN_SPEAR }
 static var EquipmentNames: Dictionary[Equipment, String] = {
-	Equipment.SWORD: "Sword"
+	Equipment.WOODEN_SPEAR: "Wooden Spear"
 }
 
 const ENTRY_SCENE := preload("res://inventory/inventory_entry.tscn")
@@ -84,7 +86,7 @@ func restart_loop() -> void:
 	render_item_list()
 
 func calc_strength() -> int:
-	return get_equipment_count(Equipment.SWORD) * 1
+	return get_equipment_count(Equipment.WOODEN_SPEAR) * 1
 
 func calc_max_health() -> int:
 	return 100

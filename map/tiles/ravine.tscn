@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://dvjw4x2x1khiu"]
+
+[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_v3ksp"]
+
+[node name="Tile" unique_id=253835656 instance=ExtResource("1_v3ksp")]
+display_name = "Path"
+enter_cost = 1.0
+opaque = false
+
+[node name="ColorRect" parent="." index="0" unique_id=602336443]
+color = Color(0.29442555, 0.26866975, 0.20748141, 1)

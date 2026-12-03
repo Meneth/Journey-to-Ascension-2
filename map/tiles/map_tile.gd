@@ -5,6 +5,7 @@ extends Control
 @export var display_name: String
 @export var replacement_on_entering: PackedScene
 @export var enter_cost: int = 0
+@export var enter_consumable: Inventory.Consumable = Inventory.Consumable.NONE
 @export var granted_consumable: Inventory.Consumable = Inventory.Consumable.NONE
 @export var opaque = true
 
