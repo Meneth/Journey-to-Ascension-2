@@ -1,10 +1,13 @@
 [gd_scene format=3 uid="uid://dvjw4x2x1khiu"]
 
 [ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_v3ksp"]
+[ext_resource type="PackedScene" uid="uid://w86odp7p1ekf" path="res://map/tiles/path_tile.tscn" id="2_fg8t2"]
 
 [node name="Tile" unique_id=253835656 instance=ExtResource("1_v3ksp")]
 display_name = "Path"
-enter_cost = 1.0
+replacement_on_entering = ExtResource("2_fg8t2")
+enter_cost = 20
+enter_item_cost = 3
 opaque = false
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]

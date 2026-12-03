@@ -105,6 +105,9 @@ func _add_tile_tooltip() -> void:
 
 	if tile.granted_item != Inventory.Item.NONE:
 		_add_paragraph("Gives item: %s" % Inventory.ItemNames[tile.granted_item])
+	if tile.enter_item_cost != Inventory.Item.NONE:
+		_add_paragraph("Entering uses item: %s" % Inventory.ItemNames[tile.enter_item_cost])
+	
 	if tile.interaction_item_produced != Inventory.Item.NONE:
 		_add_paragraph("Interaction produces: %s" % Inventory.ItemNames[tile.interaction_item_produced])
 

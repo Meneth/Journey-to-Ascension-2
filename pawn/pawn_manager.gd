@@ -141,7 +141,12 @@ func is_action_executable(target_tile: MapTile, entry: ScheduleEntry) -> bool:
 	
 	if entry.action == ScheduleEntry.Action.INTERACT:
 		var item_count = target_tile.calc_interaction_item_count()
-		return play_area.inventory.get_item_count(target_tile.interaction_item) >= item_count
+		if play_area.inventory.get_item_count(target_tile.interaction_item) < item_count:
+			return false
+
+	if ScheduleEntry.is_move_action(entry.action) and target_tile.enter_item_cost != Inventory.Item.NONE:
+		if !play_area.inventory.has_item(target_tile.enter_item_cost):
+			return false
 
 	if entry.action == ScheduleEntry.Action.SYNC:
 		return false # Handled by the pawn manager
