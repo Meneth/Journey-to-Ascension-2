@@ -76,6 +76,9 @@ func create_pawn() -> void:
 	pawn_created.emit(pawn, pawns.size() - 1)
 
 func is_any_pawn_acting() -> bool:
+	if not is_active:
+		return false
+
 	for pawn in pawns:
 		if pawn.is_acting():
 			return true

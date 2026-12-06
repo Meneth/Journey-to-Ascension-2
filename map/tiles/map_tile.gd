@@ -9,6 +9,7 @@ extends Control
 @export var enter_item_cost: Inventory.Item = Inventory.Item.NONE
 @export var granted_item: Inventory.Item = Inventory.Item.NONE
 @export var opaque = true
+@export var log_entry = Schedule.ScheduleLogEntryType.MOVE
 
 @export_group("Interaction")
 @export var interaction_item: Inventory.Item
@@ -21,6 +22,7 @@ extends Control
 @export var repeat_interaction: bool = false
 @export var keep_progress_on_interaction_repeat: bool = false
 @export var spawn_pawn: bool = false
+@export var interaction_log_entry = Schedule.ScheduleLogEntryType.INTERACT
 
 @export_group("Combat")
 @export var strength: int = 0

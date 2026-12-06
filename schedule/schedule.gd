@@ -6,7 +6,28 @@ extends Node
 const ENTRY_SCENE := preload("res://schedule/schedule_entry.tscn")
 const UiAction = ActionButton.UiAction
 
+enum ScheduleLogEntryType {
+	MOVE,
+	DOOR,
+	CHOP,
+	MANA_CRYSTAL,
+	GATHER_AMBIENT_ENERGY,
+	GATHER_WOOD,
+	BRIDGE_BUILDING,
+	COMBAT,
+	MAKE_EQUIPMENT,
+	MAKE_CONSUMABLE,
+	GENERATE_MANA,
+	INTERACT,
+	WAIT,
+}
+
+class ScheduleLogEntry:
+	var type: ScheduleLogEntryType
+	var energy_use: int
+
 var actions: Array[ScheduleEntry] = []
+var action_log: Array[ScheduleLogEntry] = []
 var next_action: int = 0
 var progress_towards_next_solo_action: int = 0
 var pawn: Pawn = null
@@ -19,24 +40,25 @@ signal action_removed(index: int)
 signal action_completed(action: ScheduleEntry)
 signal shared_action_completed(action: ScheduleEntry, tile: MapTile, pawn: Pawn)
 signal combat_tick(tile: MapTile, pawn: Pawn)
+signal log_updated()
 
 func _ready() -> void:
 	pawn.pawn_manager.shared_action_completed.connect(_on_shared_action_completed)
 	main.ui_action_triggered.connect(_on_ui_action_triggered)
 
 func tick(energy_per_tick: int) -> void:
-	if not is_active():
+	_skip_illegal_actions()
+
+	if not is_active() or is_syncing():
+		_add_to_log(ScheduleLogEntryType.WAIT, energy_per_tick)
 		return
 
 	var action_entry := actions[next_action]
-	while not pawn.is_action_legal(pawn.tile, action_entry) and next_action < actions.size():
-		next_action += 1
-		action_entry = actions[next_action]
-
-	if not pawn.is_action_executable(pawn.tile, action_entry):
-		return
-
 	var tile := get_next_target_tile(pawn.tile, action_entry)
+	if action_entry.action == ScheduleEntry.Action.INTERACT:
+		_add_to_log(tile.interaction_log_entry, energy_per_tick)
+	else:
+		_add_to_log(tile.log_entry, energy_per_tick)
 
 	if tile.is_combat():
 		combat_tick.emit(tile, pawn)
@@ -51,6 +73,24 @@ func tick(energy_per_tick: int) -> void:
 
 	if finished:
 		complete_action()
+
+func _add_to_log(type: ScheduleLogEntryType, energy: int) -> void:
+	if action_log.is_empty() or action_log[-1].type != type:
+		action_log.push_back(ScheduleLogEntry.new())
+		action_log[-1].type = type
+	
+	var entry := action_log[-1]
+	entry.energy_use += energy
+	log_updated.emit()
+
+func _skip_illegal_actions() -> void:
+	if not has_actions_left():
+		return
+
+	var action_entry := actions[next_action]
+	while not pawn.is_action_legal(pawn.tile, action_entry) and next_action < actions.size():
+		next_action += 1
+		action_entry = actions[next_action]
 
 func complete_action():
 	var action_entry := actions[next_action]
@@ -190,12 +230,17 @@ func add_action(action: ScheduleEntry.Action) -> void:
 	_add_action(action, target_tile)
 
 func is_active() -> bool:
-	return has_pending_action() and pawn.pawn_manager.is_active
+	return has_pending_action() or is_syncing()
+
+func is_syncing() -> bool:
+	return next_action < actions.size() and actions[next_action].action == ScheduleEntry.Action.SYNC
 
 func restart(new_map: MapManager) -> void:
 	next_action = 0
 	progress_towards_next_solo_action = 0
 	map = new_map
+	action_log.clear()
+	log_updated.emit()
 
 func find_destination(destination_entry: ScheduleEntry) -> MapTile:
 	var tile := map.spawn_location

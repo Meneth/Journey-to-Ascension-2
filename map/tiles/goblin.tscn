@@ -9,6 +9,7 @@ display_name = "Goblin"
 replacement_on_entering = ExtResource("2_208qs")
 enter_cost = 120
 opaque = false
+log_entry = 7
 strength = 3
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]

@@ -7,6 +7,7 @@
 display_name = "Thick Bush"
 replacement_on_entering = ExtResource("2_muqv3")
 enter_cost = 40
+log_entry = 2
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0, 0.30998835, 0.17074367, 1)

@@ -7,7 +7,7 @@
 display_name = "Ambient Energy"
 replacement_on_entering = ExtResource("2_j1ude")
 enter_cost = 2
-granted_iteme = 1
+log_entry = 4
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.6775351, 0.23827478, 0.83693516, 1)

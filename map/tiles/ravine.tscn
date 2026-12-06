@@ -10,6 +10,7 @@ replacement_on_entering = ExtResource("2_fg8t2")
 enter_cost = 20
 enter_item_cost = 3
 opaque = false
+log_entry = 6
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.29442555, 0.26866975, 0.20748141, 1)

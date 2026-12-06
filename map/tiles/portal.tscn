@@ -6,6 +6,7 @@
 display_name = "Portal"
 description = "This is the end of content for now. Nothing more to be done. Congrats!"
 opaque = false
+interaction_log_entry = 11
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(9.62615e-08, 0.7636406, 0.45388317, 1)

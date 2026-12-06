@@ -10,9 +10,11 @@ const SPEED_3_TIME_PER_TICK: float = 0.03
 const UiAction = ActionButton.UiAction
 
 @export var SCHEDULE_VIEW_SCENE: PackedScene
+@export var SCHEDULE_LOG_VIEW_SCENE: PackedScene
 @export var play_area: PlayArea
 @export var inventory: Inventory
 @export var schedules_container: VBoxContainer
+@export var schedule_logs_container: VBoxContainer
 @export var energy_bar: ProgressBar
 @export var energy_label: Label
 
@@ -147,6 +149,10 @@ func _on_pawn_created(pawn: Pawn, index: int) -> void:
 	schedule_view.schedule_clicked.connect(_on_schedule_clicked)
 	pawn.pawn_died.connect(schedule_view._on_pawn_died)
 
+	var log_view := SCHEDULE_LOG_VIEW_SCENE.instantiate() as ScheduleLogView
+	log_view.set_pawn(pawn, index)
+	schedule_logs_container.add_child(log_view)
+
 func trigger_action(action: UiAction) -> void:
 	ui_action_triggered.emit(action)
 
@@ -163,6 +169,8 @@ func to_json_data() -> Dictionary:
 
 func from_json_data(data: Dictionary) -> void:
 	for child in schedules_container.get_children():
+		child.queue_free()
+	for child in schedule_logs_container.get_children():
 		child.queue_free()
 	schedules.clear()
 

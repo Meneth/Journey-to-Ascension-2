@@ -37,6 +37,9 @@ func restart(new_map: MapManager, max_health: int) -> void:
 	sprite.set_alive(true)
 	schedule.restart(new_map)
 
+func _is_syncing() -> bool:
+	return schedule.is_syncing()
+
 func is_acting() -> bool:
 	return schedule.is_active() and is_alive()
 

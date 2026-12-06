@@ -9,6 +9,7 @@ opaque = false
 interaction_item = 2
 interaction_cost = 10
 interaction_item_produced = 4
+interaction_log_entry = 8
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.2636523, 0.5491641, 0.4202403, 1)
