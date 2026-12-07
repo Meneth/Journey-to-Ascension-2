@@ -87,10 +87,8 @@ func _skip_illegal_actions() -> void:
 	if not has_actions_left():
 		return
 
-	var action_entry := actions[next_action]
-	while not pawn.is_action_legal(pawn.tile, action_entry) and next_action < actions.size():
+	while next_action < actions.size() and not pawn.is_action_legal(pawn.tile, actions[next_action]):
 		next_action += 1
-		action_entry = actions[next_action]
 
 func complete_action():
 	var action_entry := actions[next_action]
