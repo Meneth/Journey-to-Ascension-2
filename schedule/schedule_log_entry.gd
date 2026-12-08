@@ -22,13 +22,32 @@ var COLORS: Dictionary[ScheduleLogEntryType, Color] = {
 	ScheduleLogEntryType.WAIT: Color(0.73, 0.129, 0.17),
 }
 
+var NAMES: Dictionary[ScheduleLogEntryType, String] = {
+	ScheduleLogEntryType.MOVE: "Moving",
+	ScheduleLogEntryType.DOOR: "Opening doors",
+	ScheduleLogEntryType.CHOP: "Chopping bushes",
+	ScheduleLogEntryType.MANA_CRYSTAL: "Infusing mana",
+	ScheduleLogEntryType.GATHER_AMBIENT_ENERGY: "Gathering ambient energy",
+	ScheduleLogEntryType.GATHER_WOOD: "Gathering wood",
+	ScheduleLogEntryType.BRIDGE_BUILDING: "Building bridges",
+	ScheduleLogEntryType.COMBAT: "Fighting",
+	ScheduleLogEntryType.MAKE_EQUIPMENT: "Making equipment",
+	ScheduleLogEntryType.MAKE_CONSUMABLE: "Making consumables",
+	ScheduleLogEntryType.GENERATE_MANA: "Meditating",
+	ScheduleLogEntryType.INTERACT: "Interacting",
+	ScheduleLogEntryType.WAIT: "Waiting",
+}
+
 func _ready() -> void:
 	assert(data != null, "Data not set")
 
 func _make_custom_tooltip(_for_text: String) -> Object:
-	return Tooltip.create_schedule_log_entry_tooltip(data)
+	return Tooltip.create_schedule_log_entry_tooltip(self)
 
 func setup(data_: Schedule.ScheduleLogEntryData) -> void:
 	data = data_
 	color = COLORS[data.type]
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+func get_tooltip_name() -> String:
+	return NAMES[data.type]

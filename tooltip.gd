@@ -8,7 +8,7 @@ const ScheduleLogEntryType = Schedule.ScheduleLogEntryType
 
 var tile: MapTile = null
 var pawn: Pawn = null
-var schedule_log_entry: Schedule.ScheduleLogEntryData = null
+var schedule_log_entry: ScheduleLogEntry = null
 var main: Main = null
 var ticking: Main.Ticking
 
@@ -22,7 +22,7 @@ static func create_pawn_tooltip(pawn_: Pawn) -> Tooltip:
 	panel.pawn = pawn_
 	return panel
 
-static func create_schedule_log_entry_tooltip(entry: Schedule.ScheduleLogEntryData) -> Tooltip:
+static func create_schedule_log_entry_tooltip(entry: ScheduleLogEntry) -> Tooltip:
 	var panel: Tooltip = preload("res://tooltip.tscn").instantiate()
 	panel.schedule_log_entry = entry
 	return panel
@@ -133,8 +133,9 @@ func _add_pawn_tooltip(in_pawn: Pawn) -> void:
 	_add_paragraph("Health: %d/%d" % [in_pawn.health, main.inventory.calc_max_health()])
 
 func _add_schedule_log_entry_tooltip() -> void:
-	_add_header(ScheduleLogEntryType.keys()[schedule_log_entry.type])
-	_add_paragraph("Energy used: %d" % schedule_log_entry.energy_use)
+	var data := schedule_log_entry.data
+	_add_header(schedule_log_entry.get_tooltip_name())
+	_add_paragraph("Energy used: %d" % data.energy_use)
 
 func _generate_tooltip() -> void:
 	text.clear()
