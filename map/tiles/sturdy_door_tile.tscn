@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_jijre"]
 [ext_resource type="PackedScene" uid="uid://w86odp7p1ekf" path="res://map/tiles/path_tile.tscn" id="2_bhyly"]
+[ext_resource type="Texture2D" uid="uid://bx4sb0id0l3jw" path="res://icons/difficulty_1.png" id="3_bhyly"]
 
 [node name="Tile" unique_id=2005301643 instance=ExtResource("1_jijre")]
 display_name = "Sturdy Door"
@@ -10,4 +11,14 @@ enter_cost = 15
 log_entry = 1
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
-color = Color(0.43822157, 0.19368604, 0.02153312, 1)
+color = Color(0.7490196, 0.3529412, 0.07450981, 1)
+
+[node name="TextureRect" type="TextureRect" parent="ColorRect" index="0" unique_id=1738705463]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_bhyly")
+expand_mode = 3

@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_ip2rp"]
 [ext_resource type="PackedScene" uid="uid://q2hxec31tq0d" path="res://map/tiles/trail_tile.tscn" id="2_hxdp4"]
+[ext_resource type="Texture2D" uid="uid://dpwpu1o6o4hpd" path="res://icons/difficulty_2.png" id="3_hxdp4"]
 
 [node name="Tile" unique_id=2005301643 instance=ExtResource("1_ip2rp")]
 display_name = "Magical Bush"
@@ -11,4 +12,14 @@ enter_cost = 500
 log_entry = 2
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
-color = Color(0, 0.22942555, 0.122412436, 1)
+color = Color(0, 0.3882353, 0.21960784, 1)
+
+[node name="TextureRect" type="TextureRect" parent="ColorRect" index="0" unique_id=176293834]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_hxdp4")
+expand_mode = 3
