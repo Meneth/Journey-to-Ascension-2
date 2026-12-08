@@ -1,20 +1,36 @@
 [gd_scene format=3 uid="uid://b21co8mvv6w2e"]
 
-[ext_resource type="Texture2D" uid="uid://csrv3l5hlwwv8" path="res://icons/down.png" id="1_r3oah"]
+[ext_resource type="Texture2D" uid="uid://caw384fmrxfix" path="res://icons/pathfind.png" id="1_iievj"]
 [ext_resource type="Script" uid="uid://cqy3hfmgg7pqf" path="res://action_button.gd" id="2_iievj"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hae2l"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="Shortcut" id="Shortcut_nlxtl"]
+
 [node name="Button" type="Button" unique_id=1932456677]
-custom_minimum_size = Vector2(48, 48)
+custom_minimum_size = Vector2(56, 56)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -1802.0
-offset_bottom = -1002.0
+offset_right = -1794.0
+offset_bottom = -994.0
 grow_horizontal = 2
 grow_vertical = 2
 focus_mode = 0
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 28
-icon = ExtResource("1_r3oah")
+theme_override_styles/normal = SubResource("StyleBoxFlat_hae2l")
+shortcut = SubResource("Shortcut_nlxtl")
+icon = ExtResource("1_iievj")
 expand_icon = true
 script = ExtResource("2_iievj")
