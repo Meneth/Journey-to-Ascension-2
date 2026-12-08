@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://wh2avphjgqh6" path="res://schedule/schedule_log_view.gd" id="1_5ghmn"]
 [ext_resource type="PackedScene" uid="uid://dp01xke2s43vs" path="res://pawn/pawn_sprite.tscn" id="2_0ek20"]
+[ext_resource type="PackedScene" uid="uid://efbr2gln2frt" path="res://schedule/schedule_log_entry.tscn" id="2_fqkiw"]
 
 [node name="LogView" type="Control" unique_id=157261860 node_paths=PackedStringArray("pawn_sprite", "log_hbox")]
 custom_minimum_size = Vector2(0, 24)
@@ -15,6 +16,7 @@ grow_horizontal = 2
 script = ExtResource("1_5ghmn")
 pawn_sprite = NodePath("Pawn")
 log_hbox = NodePath("Log")
+ENTRY_SCENE = ExtResource("2_fqkiw")
 
 [node name="Pawn" parent="." unique_id=1123741226 instance=ExtResource("2_0ek20")]
 modulate = Color(1, 0, 0, 1)

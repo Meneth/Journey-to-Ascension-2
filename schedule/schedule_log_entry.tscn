@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://efbr2gln2frt"]
+
+[ext_resource type="Script" uid="uid://bqx1peh8caq3i" path="res://schedule/schedule_log_entry.gd" id="1_rgoij"]
+
+[node name="ScheduleLogEntry" type="ColorRect" unique_id=1467282946]
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("1_rgoij")

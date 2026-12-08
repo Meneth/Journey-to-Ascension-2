@@ -22,12 +22,12 @@ enum ScheduleLogEntryType {
 	WAIT,
 }
 
-class ScheduleLogEntry:
+class ScheduleLogEntryData:
 	var type: ScheduleLogEntryType
 	var energy_use: int
 
 var actions: Array[ScheduleEntry] = []
-var action_log: Array[ScheduleLogEntry] = []
+var action_log: Array[ScheduleLogEntryData] = []
 var next_action: int = 0
 var progress_towards_next_solo_action: int = 0
 var pawn: Pawn = null
@@ -76,7 +76,7 @@ func tick(energy_per_tick: int) -> void:
 
 func _add_to_log(type: ScheduleLogEntryType, energy: int) -> void:
 	if action_log.is_empty() or action_log[-1].type != type:
-		action_log.push_back(ScheduleLogEntry.new())
+		action_log.push_back(ScheduleLogEntryData.new())
 		action_log[-1].type = type
 	
 	var entry := action_log[-1]
