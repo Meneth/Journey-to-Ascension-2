@@ -7,7 +7,7 @@
 display_name = "Bush"
 replacement_on_entering = ExtResource("2_v56nb")
 enter_cost = 15
-log_entry = 3
+log_entry = 2
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
-color = Color(0, 0.38745093, 0.22098184, 1)
+color = Color(0, 0.3882353, 0.21960784, 1)

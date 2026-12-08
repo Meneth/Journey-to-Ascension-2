@@ -7,19 +7,19 @@ const ScheduleLogEntryType = Schedule.ScheduleLogEntryType
 var data: Schedule.ScheduleLogEntryData = null
 
 var COLORS: Dictionary[ScheduleLogEntryType, Color] = {
-	ScheduleLogEntryType.MOVE: Color(0.23, 0.76, 0.67),
-	ScheduleLogEntryType.DOOR: Color(0.179, 0.67, 0.23),
-	ScheduleLogEntryType.CHOP: Color(0.67, 0.179, 0.67),
-	ScheduleLogEntryType.MANA_CRYSTAL: Color(0.179, 0.179, 0.67),
-	ScheduleLogEntryType.GATHER_AMBIENT_ENERGY: Color(0.23, 0.179, 0.179),
-	ScheduleLogEntryType.GATHER_WOOD: Color(0.179, 0.179, 0.179),
-	ScheduleLogEntryType.BRIDGE_BUILDING: Color(0.23, 0.23, 0.23),
-	ScheduleLogEntryType.COMBAT: Color(0.67, 0.67, 0.67),
-	ScheduleLogEntryType.MAKE_EQUIPMENT: Color(0.84, 0.14, 0.200),
-	ScheduleLogEntryType.MAKE_CONSUMABLE: Color(0.200, 0.100, 0.21),
-	ScheduleLogEntryType.GENERATE_MANA: Color(0.75, 0.129, 0.97),
-	ScheduleLogEntryType.INTERACT: Color(0.53, 0.129, 0.17),
-	ScheduleLogEntryType.WAIT: Color(0.73, 0.129, 0.17),
+	ScheduleLogEntryType.MOVE: Color(1, 1, 1),
+	ScheduleLogEntryType.DOOR: Color(0.749, 0.353, 0.075),
+	ScheduleLogEntryType.CHOP: Color(0.0, 0.388, 0.22),
+	ScheduleLogEntryType.MANA_CRYSTAL: Color(0.239, 0.416, 1.0),
+	ScheduleLogEntryType.GATHER_AMBIENT_ENERGY: Color(0.678, 0.239, 0.835),
+	ScheduleLogEntryType.GATHER_WOOD: Color(0.518, 0.141, 0.047),
+	ScheduleLogEntryType.BRIDGE_BUILDING: Color(0.294, 0.271, 0.208),
+	ScheduleLogEntryType.COMBAT: Color(0.67, 0, 0),
+	ScheduleLogEntryType.MAKE_EQUIPMENT: Color(0.263, 0.549, 0.42),
+	ScheduleLogEntryType.MAKE_CONSUMABLE: Color(0.263, 0.549, 0.42),
+	ScheduleLogEntryType.MEDITATION: Color(0.239, 0.416, 1.0),
+	ScheduleLogEntryType.INTERACT: Color(0.263, 0.549, 0.42),
+	ScheduleLogEntryType.WAIT: Color(0.5, 0.5, 0.5),
 }
 
 var NAMES: Dictionary[ScheduleLogEntryType, String] = {
@@ -33,7 +33,7 @@ var NAMES: Dictionary[ScheduleLogEntryType, String] = {
 	ScheduleLogEntryType.COMBAT: "Fighting",
 	ScheduleLogEntryType.MAKE_EQUIPMENT: "Making equipment",
 	ScheduleLogEntryType.MAKE_CONSUMABLE: "Making consumables",
-	ScheduleLogEntryType.GENERATE_MANA: "Meditating",
+	ScheduleLogEntryType.MEDITATION: "Meditating",
 	ScheduleLogEntryType.INTERACT: "Interacting",
 	ScheduleLogEntryType.WAIT: "Waiting",
 }

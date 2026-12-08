@@ -9,7 +9,7 @@ replacement_on_entering = ExtResource("2_u00kj")
 enter_cost = 1
 granted_item = 1
 opaque = false
-log_entry = 5
+log_entry = 4
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
-color = Color(0.6775351, 0.23827478, 0.83693516, 1)
+color = Color(0.6784314, 0.23921569, 0.8352941, 1)

@@ -6,8 +6,8 @@
 [node name="Tile" unique_id=2005301643 instance=ExtResource("1_c5omv")]
 display_name = "Door"
 replacement_on_entering = ExtResource("2_7dmsa")
-enter_cost = 5.0
-log_entry = 2
+enter_cost = 5
+log_entry = 1
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.7494183, 0.35124925, 0.07455831, 1)

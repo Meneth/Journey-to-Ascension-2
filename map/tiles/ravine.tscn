@@ -13,4 +13,4 @@ opaque = false
 log_entry = 6
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
-color = Color(0.29442555, 0.26866975, 0.20748141, 1)
+color = Color(0.29411766, 0.27058825, 0.20784314, 1)
