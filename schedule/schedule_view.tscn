@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://lc2kspu52ihq"]
 
 [ext_resource type="Script" uid="uid://cxistlpo516g2" path="res://schedule/schedule_view.gd" id="1_gfifx"]
+[ext_resource type="PackedScene" uid="uid://cb3cgjs07xbq" path="res://schedule/schedule_entry.tscn" id="2_1vn4m"]
 [ext_resource type="PackedScene" uid="uid://dp01xke2s43vs" path="res://pawn/pawn_sprite.tscn" id="2_wsrhk"]
 
 [node name="ScheduleView" type="Control" unique_id=853480898 node_paths=PackedStringArray("pawn_sprite", "schedule_hbox", "input_indicator")]
@@ -11,7 +12,9 @@ anchors_preset = 10
 anchor_right = 1.0
 offset_right = -0.1920166
 grow_horizontal = 2
+mouse_filter = 1
 script = ExtResource("1_gfifx")
+SCHEDULE_ENTRY_SCENE = ExtResource("2_1vn4m")
 pawn_sprite = NodePath("Pawn")
 schedule_hbox = NodePath("Schedule")
 input_indicator = NodePath("InputIndicator")
@@ -36,6 +39,7 @@ grow_vertical = 2
 theme_override_constants/separation = 4
 
 [node name="InputIndicator" type="ColorRect" parent="." unique_id=107208669]
+visible = false
 custom_maximum_size = Vector2(2, -1)
 layout_mode = 0
 offset_left = 199.0

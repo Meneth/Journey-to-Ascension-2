@@ -3,6 +3,7 @@ class_name Pawn
 extends Control
 
 const SCHEDULE_SCENE := preload("res://schedule/schedule.tscn")
+const ScheduleEntryData = Schedule.ScheduleEntryData
 
 @export var sprite: PawnSprite
 
@@ -46,7 +47,7 @@ func is_acting() -> bool:
 func is_alive() -> bool:
 	return health > 0
 
-func _on_action_completed(entry: ScheduleEntry) -> void:
+func _on_action_completed(entry: ScheduleEntryData) -> void:
 	var target_tile: MapTile = schedule.get_next_target_tile(tile, entry)
 	if not target_tile:
 		push_error("No target tile")
@@ -54,10 +55,10 @@ func _on_action_completed(entry: ScheduleEntry) -> void:
 	
 	if ScheduleEntry.is_move_action(entry.action):
 		pawn_manager.map.try_move_to(self, target_tile)
-	elif entry.action == ScheduleEntry.Action.INTERACT:
+	elif entry.action == Schedule.Action.INTERACT:
 		pawn_manager.map.interact_with(self, target_tile)
 
-func calc_action_cost(entry: ScheduleEntry) -> int:
+func calc_action_cost(entry: ScheduleEntryData) -> int:
 	var target_tile: MapTile = schedule.get_next_target_tile(tile, entry)
 	
 	if !target_tile:
@@ -66,25 +67,25 @@ func calc_action_cost(entry: ScheduleEntry) -> int:
 	
 	if ScheduleEntry.is_move_action(entry.action):
 		return target_tile.calc_enter_cost()
-	elif entry.action == ScheduleEntry.Action.INTERACT:
+	elif entry.action == Schedule.Action.INTERACT:
 		return target_tile.calc_interaction_cost()
 	return 0
 
-func is_action_legal(from_tile: MapTile, entry: ScheduleEntry) -> bool:
+func is_action_legal(from_tile: MapTile, entry: ScheduleEntryData) -> bool:
 	var target_tile: MapTile = schedule.get_next_target_tile(from_tile, entry)
 	
 	if !target_tile:
-		if entry.action != ScheduleEntry.Action.PATHFIND:
+		if entry.action != Schedule.Action.PATHFIND:
 			push_error("No target tile")
 		return false
 
 	return pawn_manager.is_action_legal(target_tile, entry)
 
-func is_action_executable(from_tile: MapTile, entry: ScheduleEntry) -> bool:
+func is_action_executable(from_tile: MapTile, entry: ScheduleEntryData) -> bool:
 	var target_tile: MapTile = schedule.get_next_target_tile(from_tile, entry)
 	
 	if !target_tile:
-		if entry.action != ScheduleEntry.Action.PATHFIND:
+		if entry.action != Schedule.Action.PATHFIND:
 			push_error("No target tile")
 		return false
 

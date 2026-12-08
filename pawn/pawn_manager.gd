@@ -3,6 +3,7 @@ extends Node2D
 class_name PawnManager
 
 const UiAction = ActionButton.UiAction
+const ScheduleEntryData = Schedule.ScheduleEntryData
 
 @export var map: MapManager
 @export var play_area: PlayArea
@@ -10,7 +11,7 @@ const UiAction = ActionButton.UiAction
 
 signal toggled_pause(paused: bool)
 signal pawn_created(pawn: Pawn, index: int)
-signal shared_action_completed(action: ScheduleEntry, tile: MapTile, pawn: Pawn)
+signal shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn)
 
 var pawns: Array[Pawn] = []
 var pawn_count: int = 1
@@ -57,7 +58,7 @@ func handle_sync_actions() -> void:
 	for pawn in pawns:
 		if not pawn.schedule.has_actions_left():
 			return
-		if pawn.schedule.get_next_action().action != ScheduleEntry.Action.SYNC:
+		if pawn.schedule.get_next_action().action != Schedule.Action.SYNC:
 			return
 	
 	for pawn in pawns:
@@ -95,7 +96,7 @@ func _on_tile_interacted_with(tile: MapTile) -> void:
 		pawn_count += 1
 		create_pawn()
 
-func _on_shared_action_completed(action: ScheduleEntry, tile: MapTile, pawn: Pawn) -> void:
+func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn) -> void:
 	shared_action_completed.emit(action, tile, pawn)
 
 func _on_combat_tick(tile: MapTile, pawn: Pawn) -> void:
@@ -129,20 +130,20 @@ func from_json_data(data: Dictionary) -> void:
 	var first_schedule := pawns[0].schedule
 	first_schedule.selected_index = first_schedule.actions.size()
 
-func is_action_legal(target_tile: MapTile, entry: ScheduleEntry) -> bool:
+func is_action_legal(target_tile: MapTile, entry: ScheduleEntryData) -> bool:
 	if ScheduleEntry.is_move_action(entry.action):
 		return target_tile.is_traverisble()
-	elif entry.action == ScheduleEntry.Action.INTERACT:
+	elif entry.action == Schedule.Action.INTERACT:
 		if not target_tile.is_interactible():
 			return false
 	
 	return true
 
-func is_action_executable(target_tile: MapTile, entry: ScheduleEntry) -> bool:
+func is_action_executable(target_tile: MapTile, entry: ScheduleEntryData) -> bool:
 	if not is_action_legal(target_tile, entry):
 		return false
 	
-	if entry.action == ScheduleEntry.Action.INTERACT:
+	if entry.action == Schedule.Action.INTERACT:
 		var item_count = target_tile.calc_interaction_item_count()
 		if play_area.inventory.get_item_count(target_tile.interaction_item) < item_count:
 			return false
@@ -151,7 +152,7 @@ func is_action_executable(target_tile: MapTile, entry: ScheduleEntry) -> bool:
 		if !play_area.inventory.has_item(target_tile.enter_item_cost):
 			return false
 
-	if entry.action == ScheduleEntry.Action.SYNC:
+	if entry.action == Schedule.Action.SYNC:
 		return false # Handled by the pawn manager
 
 	return true

@@ -2,12 +2,14 @@ class_name PlayArea
 
 extends Control
 
+const ScheduleEntryData = Schedule.ScheduleEntryData
+
 @export var pawn_manager: PawnManager
 @export var inventory: Inventory
 @export var map: MapManager
 @export var main: Main
 
-signal action_added(entry: ScheduleEntry)
+signal action_added(entry: ScheduleEntryData)
 
 var ticking: Main.Ticking = null
 var selected_tile: MapTile = null
@@ -30,12 +32,12 @@ func restart_loop() -> void:
 	map.restart_loop()
 	start_loop()
 
-func _on_action_added(entry: ScheduleEntry, _index: int) -> void:
-	set_destination(entry)
+func _on_action_added(entry: ScheduleEntryData, _index: int, schedule: Schedule) -> void:
+	set_destination(entry, schedule)
 	action_added.emit(entry)
 
 func _on_pawn_created(pawn: Pawn, _index: int) -> void:
-	pawn.schedule.action_added.connect(_on_action_added)
+	pawn.schedule.action_added.connect(_on_action_added.bind(pawn.schedule))
 
 func select_tile(tile: MapTile) -> void:
 	selected_tile = tile
@@ -45,8 +47,8 @@ func select_tile(tile: MapTile) -> void:
 	else:
 		$SelectionIndicator.visible = false
 
-func set_destination(entry: ScheduleEntry) -> void:
-	var destination = entry.schedule.find_destination(entry)
+func set_destination(entry: ScheduleEntryData, schedule: Schedule, entry_action_count = 1) -> void:
+	var destination = schedule.find_destination(entry, entry_action_count)
 	if destination:
 		$DestinationIndicator.visible = true
 		$DestinationIndicator.position = destination.position - map.get_half_tile_size()

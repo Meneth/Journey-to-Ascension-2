@@ -91,6 +91,9 @@ func get_speed_setting() -> int:
 	return 3
 
 func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+	
 	ticking.progress_towards_next_tick += delta
 	while ticking.progress_towards_next_tick > ticking.time_per_tick:
 		ticking.progress_towards_next_tick -= ticking.time_per_tick

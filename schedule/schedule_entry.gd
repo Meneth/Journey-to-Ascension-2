@@ -2,22 +2,13 @@
 class_name ScheduleEntry
 extends Control
 
-enum Action {
-	UP,
-	DOWN,
-	LEFT,
-	RIGHT,
-	INTERACT,
-	PATHFIND,
-	SYNC,
-	NONE
-}
+const Action = Schedule.Action
 
 @export var amount_label: Label
-@export var action: Action = Action.UP: set = _set_action
-var target_tile: Vector2i = Vector2i.MIN
+var data: Schedule.ScheduleEntryData = null
 var schedule: Schedule = null
-var amount: int = 1
+var schedule_view: ScheduleView = null
+var amount: int = 1: set = _set_amount
 
 const ICONS := {
 	Action.UP: preload("res://icons/up.png"),
@@ -29,8 +20,21 @@ const ICONS := {
 	Action.SYNC: preload("res://icons/sync.png"),
 }
 
-func _set_action(value: Action) -> void:
-	action = value
+const NAMES := {
+	Action.UP: "Move up",
+	Action.DOWN: "Move down",
+	Action.LEFT: "Move left",
+	Action.RIGHT: "Move right",
+	Action.INTERACT: "Interact",
+	Action.PATHFIND: "Pathfind",
+	Action.SYNC: "Sync with other pawns",
+}
+
+func setup(data_: Schedule.ScheduleEntryData, view: ScheduleView, amount_: int) -> void:
+	data = data_
+	schedule = view.schedule
+	schedule_view = view
+	_set_amount(amount_)
 	_update_icon()
 
 func _ready() -> void:
@@ -39,10 +43,10 @@ func _ready() -> void:
 
 func _update_icon() -> void:
 	var icon := get_node_or_null("Icon") as TextureRect
-	if icon and ICONS.has(action):
-		icon.texture = ICONS[action]
+	if icon and ICONS.has(data.action):
+		icon.texture = ICONS[data.action]
 
-func set_amount(new_amount: int) -> void:
+func _set_amount(new_amount: int) -> void:
 	amount = new_amount
 	if amount > 1:
 		amount_label.visible = true
@@ -50,18 +54,28 @@ func set_amount(new_amount: int) -> void:
 	else:
 		amount_label.visible = false
 
-static func is_move_action(action: Action) -> bool:
-	match action:
+static func is_move_action(action_: Action) -> bool:
+	match action_:
 		Action.LEFT, Action.RIGHT, Action.UP, Action.DOWN, Action.PATHFIND:
 			return true
 		_:
 			return false
 
-static func is_same_kind_of_action(action: Action, other_action: Action) -> bool:
-	if action == other_action:
+static func is_same_kind_of_action(action_: Action, other_action: Action) -> bool:
+	if action_ == other_action:
 		return true
 	
-	return is_move_action(action) and is_move_action(other_action)
+	return is_move_action(action_) and is_move_action(other_action)
+
+func get_tooltip_name() -> String:
+	return NAMES[data.action]
 
 func _on_mouse_entered() -> void:
-	schedule.map.play_area.set_destination(self)
+	schedule.map.play_area.set_destination(data, schedule, amount)
+
+func _make_custom_tooltip(_for_text: String) -> Object:
+	return Tooltip.create_schedule_entry_tooltip(self)
+
+func _gui_input(event: InputEvent) -> void:
+	if event.is_action_pressed("click_schedule"):
+		schedule_view.on_schedule_clicked(event as InputEventMouseButton)

@@ -9,6 +9,8 @@ const ScheduleLogEntryType = Schedule.ScheduleLogEntryType
 var tile: MapTile = null
 var pawn: Pawn = null
 var schedule_log_entry: ScheduleLogEntry = null
+var schedule_entry: ScheduleEntry = null
+
 var main: Main = null
 var ticking: Main.Ticking
 
@@ -27,9 +29,14 @@ static func create_schedule_log_entry_tooltip(entry: ScheduleLogEntry) -> Toolti
 	panel.schedule_log_entry = entry
 	return panel
 
+static func create_schedule_entry_tooltip(entry: ScheduleEntry) -> Tooltip:
+	var panel: Tooltip = preload("res://tooltip.tscn").instantiate()
+	panel.schedule_entry = entry
+	return panel
+
 func _ready() -> void:
 	text.text = ""
-	if not tile and not pawn and not schedule_log_entry:
+	if not tile and not pawn and not schedule_log_entry and not schedule_entry:
 		push_error("No source set for tooltip")
 		return
 	main = get_node("/root/Main")
@@ -137,6 +144,14 @@ func _add_schedule_log_entry_tooltip() -> void:
 	_add_header(schedule_log_entry.get_tooltip_name())
 	_add_paragraph("Energy used: %d" % data.energy_use)
 
+func _add_schedule_entry_tooltip() -> void:
+	_add_header(schedule_entry.get_tooltip_name())
+	if schedule_entry.amount > 1:
+		_add_paragraph("Happening %d times" % schedule_entry.amount)
+	if schedule_entry.data.action == Schedule.Action.PATHFIND:
+		var target_tile := main.play_area.map.get_tile(schedule_entry.data.target_tile)
+		_add_paragraph("Pathfinding to a %s tile" % target_tile.display_name)
+
 func _generate_tooltip() -> void:
 	text.clear()
 	if tile:
@@ -145,6 +160,8 @@ func _generate_tooltip() -> void:
 		_add_pawn_tooltip(pawn)
 	elif schedule_log_entry:
 		_add_schedule_log_entry_tooltip()
+	elif schedule_entry:
+		_add_schedule_entry_tooltip()
 
 func _process(_delta: float) -> void:
 	_generate_tooltip()

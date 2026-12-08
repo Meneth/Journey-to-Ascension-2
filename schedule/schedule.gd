@@ -6,6 +6,17 @@ extends Node
 const ENTRY_SCENE := preload("res://schedule/schedule_entry.tscn")
 const UiAction = ActionButton.UiAction
 
+enum Action {
+	UP,
+	DOWN,
+	LEFT,
+	RIGHT,
+	INTERACT,
+	PATHFIND,
+	SYNC,
+	NONE
+}
+
 enum ScheduleLogEntryType {
 	MOVE,
 	DOOR,
@@ -26,7 +37,11 @@ class ScheduleLogEntryData:
 	var type: ScheduleLogEntryType
 	var energy_use: int
 
-var actions: Array[ScheduleEntry] = []
+class ScheduleEntryData:
+	var action: Action = Action.UP
+	var target_tile: Vector2i = Vector2i.MIN
+
+var actions: Array[ScheduleEntryData] = []
 var action_log: Array[ScheduleLogEntryData] = []
 var next_action: int = 0
 var progress_towards_next_solo_action: int = 0
@@ -35,10 +50,10 @@ var map: MapManager = null
 var main: Main = null
 var selected_index: int = -1
 
-signal action_added(action: ScheduleEntry, index: int)
+signal action_added(action: ScheduleEntryData, index: int)
 signal action_removed(index: int)
-signal action_completed(action: ScheduleEntry)
-signal shared_action_completed(action: ScheduleEntry, tile: MapTile, pawn: Pawn)
+signal action_completed(action: ScheduleEntryData)
+signal shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn)
 signal combat_tick(tile: MapTile, pawn: Pawn)
 signal log_updated()
 
@@ -55,7 +70,7 @@ func tick(energy_per_tick: int) -> void:
 
 	var action_entry := actions[next_action]
 	var tile := get_next_target_tile(pawn.tile, action_entry)
-	if action_entry.action == ScheduleEntry.Action.INTERACT:
+	if action_entry.action == Action.INTERACT:
 		_add_to_log(tile.interaction_log_entry, energy_per_tick)
 	else:
 		_add_to_log(tile.log_entry, energy_per_tick)
@@ -98,7 +113,7 @@ func complete_action():
 	if is_shared_task(action_entry, tile):
 		shared_action_completed.emit(action_entry, tile, pawn)
 
-func _complete_action_affect_only_schedule(entry: ScheduleEntry) -> void:
+func _complete_action_affect_only_schedule(entry: ScheduleEntryData) -> void:
 	if !should_repeat_action(entry):
 		next_action += 1
 	
@@ -111,29 +126,29 @@ func has_pending_action() -> bool:
 	for i in range(next_action, actions.size()):
 		var action := actions[i]
 		if pawn.is_action_legal(pawn.tile, action):
-			return pawn.is_action_executable(pawn.tile, action) or action.action == ScheduleEntry.Action.SYNC
+			return pawn.is_action_executable(pawn.tile, action) or action.action == Action.SYNC
 
 	return false
 
-func get_next_action() -> ScheduleEntry:
+func get_next_action() -> ScheduleEntryData:
 	assert(has_actions_left(), "Trying to get action when there's no next one")
 	return actions[next_action]
 
 func has_actions_left() -> bool:
 	return next_action < actions.size()
 
-func _get_target_tile_internal(from_tile: MapTile, entry: ScheduleEntry, final_destination: bool) -> MapTile:
+func _get_target_tile_internal(from_tile: MapTile, entry: ScheduleEntryData, final_destination: bool) -> MapTile:
 	var target_tile: MapTile = null
 	match entry.action:
-		ScheduleEntry.Action.LEFT:
+		Action.LEFT:
 			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(-1, 0))
-		ScheduleEntry.Action.RIGHT:
+		Action.RIGHT:
 			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(1, 0))
-		ScheduleEntry.Action.UP:
+		Action.UP:
 			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(0, -1))
-		ScheduleEntry.Action.DOWN:
+		Action.DOWN:
 			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(0, 1))
-		ScheduleEntry.Action.PATHFIND:
+		Action.PATHFIND:
 			var path := map.get_path_between(from_tile, map.get_tile(entry.target_tile))
 			if final_destination:
 				var target = path[path.size() - 1] if not path.is_empty() else from_tile.position
@@ -145,18 +160,18 @@ func _get_target_tile_internal(from_tile: MapTile, entry: ScheduleEntry, final_d
 	
 	return target_tile
 
-func get_next_target_tile(from_tile: MapTile, entry: ScheduleEntry) -> MapTile:
+func get_next_target_tile(from_tile: MapTile, entry: ScheduleEntryData) -> MapTile:
 	return _get_target_tile_internal(from_tile, entry, false)
 
-func get_final_target_tile(from_tile: MapTile, entry: ScheduleEntry) -> MapTile:
+func get_final_target_tile(from_tile: MapTile, entry: ScheduleEntryData) -> MapTile:
 	return _get_target_tile_internal(from_tile, entry, true)
 
-func should_repeat_action(entry: ScheduleEntry) -> bool:
+func should_repeat_action(entry: ScheduleEntryData) -> bool:
 	match entry.action:
-		ScheduleEntry.Action.INTERACT:
+		Action.INTERACT:
 			var target_tile = get_next_target_tile(pawn.tile, entry)
 			return target_tile.repeat_interaction
-		ScheduleEntry.Action.PATHFIND:
+		Action.PATHFIND:
 			return get_next_target_tile(pawn.tile, entry) != null
 	
 	return false
@@ -175,19 +190,19 @@ func _erase_at(index: int) -> void:
 func _on_ui_action_triggered(action: UiAction) -> void:
 	match action:
 		UiAction.LEFT:
-			add_action(ScheduleEntry.Action.LEFT)
+			add_action(Action.LEFT)
 		UiAction.RIGHT:
-			add_action(ScheduleEntry.Action.RIGHT)
+			add_action(Action.RIGHT)
 		UiAction.UP:
-			add_action(ScheduleEntry.Action.UP)
+			add_action(Action.UP)
 		UiAction.DOWN:
-			add_action(ScheduleEntry.Action.DOWN)
+			add_action(Action.DOWN)
 		UiAction.INTERACT:
-			add_action(ScheduleEntry.Action.INTERACT)
+			add_action(Action.INTERACT)
 		UiAction.PATHFIND:
-			add_action(ScheduleEntry.Action.PATHFIND)
+			add_action(Action.PATHFIND)
 		UiAction.SYNC:
-			add_action(ScheduleEntry.Action.SYNC)
+			add_action(Action.SYNC)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -199,10 +214,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("erase_next", true):
 		_erase_at(selected_index)
 
-func _add_action(action: ScheduleEntry.Action, tile_pos: Vector2i) -> void:
-	var entry: ScheduleEntry = ENTRY_SCENE.instantiate() as ScheduleEntry
+func _add_action(action: Action, tile_pos: Vector2i) -> void:
+	var entry := ScheduleEntryData.new()
 	entry.action = action
-	entry.schedule = self
 	entry.target_tile = tile_pos
 
 	actions.insert(selected_index, entry)
@@ -213,13 +227,13 @@ func _add_action(action: ScheduleEntry.Action, tile_pos: Vector2i) -> void:
 	selected_index += 1
 	action_added.emit(entry, old_selection)
 
-func add_action(action: ScheduleEntry.Action) -> void:
+func add_action(action: Action) -> void:
 	if selected_index < 0:
 		return
 
 	var target_tile = Vector2i.MIN
 
-	if action == ScheduleEntry.Action.PATHFIND and not Engine.is_editor_hint():
+	if action == Action.PATHFIND and not Engine.is_editor_hint():
 		var tile = pawn.map.play_area.selected_tile
 		if not tile:
 			return
@@ -231,7 +245,7 @@ func is_active() -> bool:
 	return has_pending_action() or is_syncing()
 
 func is_syncing() -> bool:
-	return next_action < actions.size() and actions[next_action].action == ScheduleEntry.Action.SYNC
+	return next_action < actions.size() and actions[next_action].action == Action.SYNC
 
 func restart(new_map: MapManager) -> void:
 	next_action = 0
@@ -240,7 +254,7 @@ func restart(new_map: MapManager) -> void:
 	action_log.clear()
 	log_updated.emit()
 
-func find_destination(destination_entry: ScheduleEntry) -> MapTile:
+func find_destination(destination_entry: ScheduleEntryData, entry_action_count: int) -> MapTile:
 	var tile := map.spawn_location
 
 	for entry in actions:
@@ -249,7 +263,7 @@ func find_destination(destination_entry: ScheduleEntry) -> MapTile:
 		tile = get_final_target_tile(tile, entry)
 
 		if entry == destination_entry:
-			for i in range(entry.amount - 1):
+			for i in range(entry_action_count - 1):
 				tile = get_final_target_tile(tile, entry)
 			break
 
@@ -258,10 +272,10 @@ func find_destination(destination_entry: ScheduleEntry) -> MapTile:
 
 	return tile
 
-func is_shared_task(entry: ScheduleEntry, tile: MapTile) -> bool:
+func is_shared_task(entry: ScheduleEntryData, tile: MapTile) -> bool:
 	if ScheduleEntry.is_move_action(entry.action):
 		return tile.is_move_progress_shared()
-	if entry.action == ScheduleEntry.Action.SYNC:
+	if entry.action == Schedule.Action.SYNC:
 		return false
 	return true
 
@@ -281,7 +295,7 @@ func get_progress() -> int:
 	var progress: int = tile.action_progress if shared_task else progress_towards_next_solo_action
 	return progress
 
-func _on_shared_action_completed(action: ScheduleEntry, tile: MapTile, other_pawn: Pawn) -> void:
+func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, other_pawn: Pawn) -> void:
 	if pawn == other_pawn:
 		return
 	
