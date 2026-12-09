@@ -7,6 +7,7 @@
 [node name="PawnSprite" type="TextureRect" unique_id=1286161314]
 mouse_filter = 0
 texture = ExtResource("1_kl4kr")
+stretch_mode = 5
 script = ExtResource("2_rtd3v")
 
 [node name="Dead" type="TextureRect" parent="." unique_id=1303367249]

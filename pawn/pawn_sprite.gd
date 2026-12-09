@@ -29,3 +29,6 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 		return pawn.tile._make_custom_tooltip(_for_text)
 	
 	return Tooltip.create_pawn_tooltip(pawn)
+
+func hide_if_only_one_pawn() -> void:
+	visible = pawn.pawn_manager.pawn_count > 1

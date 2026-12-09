@@ -118,6 +118,7 @@ func to_json_data() -> Dictionary:
 	return dict
 
 func from_json_data(data: Dictionary) -> void:
+	pawn_count = data["pawn_count"]
 	pawns.clear()
 	for pawn in get_children():
 		pawn.queue_free()
@@ -125,7 +126,6 @@ func from_json_data(data: Dictionary) -> void:
 		create_pawn()
 		pawns[pawns.size() - 1].from_json_data(pawn_data)
 	is_active = data["is_active"]
-	pawn_count = data["pawn_count"]
 
 	var first_schedule := pawns[0].schedule
 	first_schedule.selected_index = first_schedule.actions.size()

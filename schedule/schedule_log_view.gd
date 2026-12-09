@@ -16,6 +16,8 @@ func set_pawn(pawn: Pawn, index: int) -> void:
 	pawn_sprite.set_color_index(index)
 	schedule = pawn.schedule
 	schedule.log_updated.connect(_on_log_updated)
+	pawn_sprite.hide_if_only_one_pawn()
+	pawn.pawn_manager.pawn_created.connect(func(_pawn, _index): pawn_sprite.hide_if_only_one_pawn())
 
 func _on_log_updated() -> void:
 	if schedule.action_log.is_empty():
