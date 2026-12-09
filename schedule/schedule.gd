@@ -31,6 +31,7 @@ enum ScheduleLogEntryType {
 	MEDITATION,
 	INTERACT,
 	WAIT,
+	DEAD,
 }
 
 class ScheduleLogEntryData:

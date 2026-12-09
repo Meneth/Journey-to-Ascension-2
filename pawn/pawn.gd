@@ -27,6 +27,10 @@ func _ready() -> void:
 func tick(energy_per_tick: int) -> void:
 	if is_acting():
 		schedule.tick(energy_per_tick)
+	elif is_alive():
+		schedule._add_to_log(Schedule.ScheduleLogEntryType.WAIT, energy_per_tick)
+	else:
+		schedule._add_to_log(Schedule.ScheduleLogEntryType.DEAD, energy_per_tick)
 
 func set_tile(new_tile: MapTile) -> void:
 	tile = new_tile

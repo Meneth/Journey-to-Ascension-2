@@ -20,6 +20,7 @@ var COLORS: Dictionary[ScheduleLogEntryType, Color] = {
 	ScheduleLogEntryType.MEDITATION: Color(0.239, 0.416, 1.0),
 	ScheduleLogEntryType.INTERACT: Color(0.263, 0.549, 0.42),
 	ScheduleLogEntryType.WAIT: Color(0.5, 0.5, 0.5),
+	ScheduleLogEntryType.DEAD: Color(0.1, 0.1, 0.1),
 }
 
 var NAMES: Dictionary[ScheduleLogEntryType, String] = {
@@ -36,6 +37,7 @@ var NAMES: Dictionary[ScheduleLogEntryType, String] = {
 	ScheduleLogEntryType.MEDITATION: "Meditating",
 	ScheduleLogEntryType.INTERACT: "Interacting",
 	ScheduleLogEntryType.WAIT: "Waiting",
+	ScheduleLogEntryType.DEAD: "Dead",
 }
 
 func _ready() -> void:
