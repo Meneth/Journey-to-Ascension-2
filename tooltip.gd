@@ -138,6 +138,7 @@ func _add_tile_tooltip() -> void:
 func _add_pawn_tooltip(in_pawn: Pawn) -> void:
 	_add_header("Pawn %d" % (in_pawn.index + 1))
 	_add_paragraph("Health: %d/%d" % [in_pawn.health, main.inventory.calc_max_health()])
+	_add_paragraph("Strength: %d" % main.inventory.calc_strength())
 
 func _add_schedule_log_entry_tooltip() -> void:
 	var data := schedule_log_entry.data
