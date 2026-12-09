@@ -46,8 +46,8 @@ func handle_combat() -> void:
 		var total_strength := play_area.inventory.calc_strength() * fighters.pawns.size()
 		tile.action_progress += total_strength
 		if tile.action_progress >= tile.enter_cost:
-			# Only telling the first one as the rest will know through _on_shared_action_completed
-			fighters.pawns[0].schedule.complete_action()
+			for pawn in fighters.pawns:
+				pawn.schedule.complete_action(tile)
 		else:
 			for pawn in fighters.pawns:
 				pawn.take_damage(float(tile.strength) / fighters.pawns.size())
@@ -62,7 +62,7 @@ func handle_sync_actions() -> void:
 			return
 	
 	for pawn in pawns:
-		pawn.schedule.complete_action()
+		pawn.schedule.complete_action(pawn.tile)
 
 func create_pawn() -> void:
 	var pawn = PAWN_SCENE.instantiate() as Pawn

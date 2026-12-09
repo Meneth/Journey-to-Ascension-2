@@ -49,6 +49,7 @@ var pawn: Pawn = null
 var map: MapManager = null
 var main: Main = null
 var selected_index: int = -1
+var skip_tick: bool = false
 
 signal action_added(action: ScheduleEntryData, index: int)
 signal action_removed(index: int)
@@ -62,6 +63,10 @@ func _ready() -> void:
 	main.ui_action_triggered.connect(_on_ui_action_triggered)
 
 func tick(energy_per_tick: int) -> void:
+	if skip_tick:
+		skip_tick = false
+		return
+
 	_skip_illegal_actions()
 
 	if not is_active() or is_syncing():
@@ -70,10 +75,7 @@ func tick(energy_per_tick: int) -> void:
 
 	var action_entry := actions[next_action]
 	var tile := get_next_target_tile(pawn.tile, action_entry)
-	if action_entry.action == Action.INTERACT:
-		_add_to_log(tile.interaction_log_entry, energy_per_tick)
-	else:
-		_add_to_log(tile.log_entry, energy_per_tick)
+	_add_to_log_helper(action_entry, tile)
 
 	if tile.is_combat():
 		combat_tick.emit(tile, pawn)
@@ -87,7 +89,13 @@ func tick(energy_per_tick: int) -> void:
 	set_progress(progress)
 
 	if finished:
-		complete_action()
+		complete_action(tile)
+
+func _add_to_log_helper(entry: ScheduleEntryData, tile: MapTile) -> void:
+	if entry.action == Action.INTERACT:
+		_add_to_log(tile.interaction_log_entry, main.ticking.energy_per_tick)
+	else:
+		_add_to_log(tile.log_entry, main.ticking.energy_per_tick)
 
 func _add_to_log(type: ScheduleLogEntryType, energy: int) -> void:
 	if action_log.is_empty() or action_log[-1].type != type:
@@ -105,22 +113,27 @@ func _skip_illegal_actions() -> void:
 	while next_action < actions.size() and not pawn.is_action_legal(pawn.tile, actions[next_action]):
 		next_action += 1
 
-func complete_action():
+func complete_action(tile: MapTile):
 	var action_entry := actions[next_action]
-	var tile := get_next_target_tile(pawn.tile, action_entry)
-	_complete_action_affect_only_schedule(action_entry)
+	_complete_action_affect_only_schedule(action_entry, tile)
 	action_completed.emit(action_entry)
 	if is_shared_task(action_entry, tile):
 		shared_action_completed.emit(action_entry, tile, pawn)
 
-func _complete_action_affect_only_schedule(entry: ScheduleEntryData) -> void:
+func _should_subtract_progress_on_task_finish(entry: ScheduleEntryData, tile: MapTile) -> bool:
+	if is_shared_task(entry, tile):
+		return false
+	if tile.is_combat():
+		return false
+
+	return true
+
+func _complete_action_affect_only_schedule(entry: ScheduleEntryData, tile: MapTile) -> void:
 	if !should_repeat_action(entry):
 		next_action += 1
 	
-	var tile := get_next_target_tile(pawn.tile, entry)
-	if not is_shared_task(entry, tile):
+	if _should_subtract_progress_on_task_finish(entry, tile):
 		progress_towards_next_solo_action -= pawn.calc_action_cost(entry)
-
 
 func has_pending_action() -> bool:
 	for i in range(next_action, actions.size()):
@@ -273,6 +286,8 @@ func find_destination(destination_entry: ScheduleEntryData, entry_action_count: 
 	return tile
 
 func is_shared_task(entry: ScheduleEntryData, tile: MapTile) -> bool:
+	if tile.is_combat():
+		return false # Handled by pawn manager
 	if ScheduleEntry.is_move_action(entry.action):
 		return tile.is_move_progress_shared()
 	if entry.action == Schedule.Action.SYNC:
@@ -304,14 +319,19 @@ func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, other
 
 	var our_action := actions[next_action]
 	var our_target_tile := get_next_target_tile(pawn.tile, our_action)
+	if not our_target_tile:
+		return
 
-	if tile != our_target_tile:
+	if tile.tile_pos != our_target_tile.tile_pos:
 		return
 
 	if not ScheduleEntry.is_same_kind_of_action(action.action, our_action.action):
 		return
 	
-	_complete_action_affect_only_schedule(our_action)
+	_add_to_log_helper(our_action, tile)
+	_complete_action_affect_only_schedule(our_action, tile)
+	action_completed.emit(our_action)
+	skip_tick = true
 
 	# All other actions will have had their effects applied from the first pawn
 	if ScheduleEntry.is_move_action(action.action):
