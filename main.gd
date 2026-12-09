@@ -18,6 +18,7 @@ const UiAction = ActionButton.UiAction
 @export var schedule_logs_container: VBoxContainer
 @export var energy_bar: ProgressBar
 @export var energy_label: Label
+@export var sync_action: ActionButton
 
 signal ui_action_triggered(action: UiAction)
 signal changed_speed()
@@ -63,6 +64,7 @@ func _ready() -> void:
 	energy_background = energy_bar.get_theme_stylebox("background").duplicate()
 	energy_bar.add_theme_stylebox_override("background", energy_background)
 	ui_action_triggered.connect(_on_ui_action_triggered)
+	sync_action.visible = false
 
 func tick() -> void:
 	if play_area.pawn_manager.is_any_pawn_acting():
@@ -156,6 +158,7 @@ func _on_pawn_created(pawn: Pawn, index: int) -> void:
 	var log_view := SCHEDULE_LOG_VIEW_SCENE.instantiate() as ScheduleLogView
 	log_view.set_pawn(pawn, index)
 	schedule_logs_container.add_child(log_view)
+	sync_action.visible = index > 0
 
 func trigger_action(action: UiAction) -> void:
 	ui_action_triggered.emit(action)
