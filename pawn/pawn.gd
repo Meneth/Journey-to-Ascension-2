@@ -25,7 +25,8 @@ func _ready() -> void:
 	add_child(schedule)
 
 func tick(energy_per_tick: int) -> void:
-	schedule.tick(energy_per_tick)
+	if is_acting():
+		schedule.tick(energy_per_tick)
 
 func set_tile(new_tile: MapTile) -> void:
 	tile = new_tile
