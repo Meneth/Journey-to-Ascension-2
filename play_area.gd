@@ -10,6 +10,7 @@ const ScheduleEntryData = Schedule.ScheduleEntryData
 @export var main: Main
 
 signal action_added(entry: ScheduleEntryData)
+signal tile_selected(tile: MapTile)
 
 var ticking: Main.Ticking = null
 var selected_tile: MapTile = null
@@ -46,6 +47,8 @@ func select_tile(tile: MapTile) -> void:
 		$SelectionIndicator.position = tile.position - map.get_half_tile_size()
 	else:
 		$SelectionIndicator.visible = false
+	tile_selected.emit(tile)
+	
 
 func set_destination(entry: ScheduleEntryData, schedule: Schedule, entry_action_count = 1) -> void:
 	var destination = schedule.find_destination(entry, entry_action_count)

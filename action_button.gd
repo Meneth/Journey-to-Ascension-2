@@ -103,6 +103,10 @@ func _ready() -> void:
 	_update_action()
 	if _is_speed_setting(action):
 		main.changed_speed.connect(_on_changed_speed)
+	
+	if action == UiAction.PATHFIND:
+		main.play_area.tile_selected.connect(_on_tile_selected)
+		disabled = true
 
 func _pressed() -> void:
 	main.trigger_action(action)
@@ -121,7 +125,10 @@ func _get_tooltip(_at_position: Vector2) -> String:
 		UiAction.INTERACT: 
 			return "Interact with current tile"
 		UiAction.PATHFIND: 
-			return "Pathfind to selected tile"
+			var ret := "Pathfind to selected tile"
+			if disabled:
+				ret += "\nDisabled - No traversible tile selected"
+			return ret
 		UiAction.SYNC: 
 			return "Wait until all other pawns are also doing a Sync action"
 		UiAction.SAVE:
@@ -151,3 +158,6 @@ static func _is_speed_setting(action_: UiAction) -> bool:
 
 func _on_changed_speed() -> void:
 	_update_action()
+
+func _on_tile_selected(tile: MapTile) -> void:
+	disabled = tile == null or not tile.is_traverisble()
