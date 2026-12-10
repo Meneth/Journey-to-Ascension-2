@@ -91,6 +91,12 @@ func _add_tile_cost_tooltip() -> void:
 		if tile.interaction_item != Inventory.Item.NONE:
 			_add_paragraph("Uses item: %d %s" % [tile.calc_interaction_item_count(), Inventory.ItemNames[tile.interaction_item]])
 
+		if tile.interaction_cost_exponent > 1:
+			var percent = (tile.interaction_cost_exponent - 1.0) * 100
+			_add_paragraph("Cost increases by %d%% each interaction" % percent)
+		if tile.repeat_interaction and tile.keep_progress_on_interaction_repeat:
+			_add_paragraph("Will repeat until you run out of Energy, keeping the progress each from the previous interaction as the cost increases. So you won't need to run another loop to max it out")
+
 	if tile.action_progress > 0:
 		var remaining_cost: int = interaction_cost if interaction_cost > 0 else tile.enter_cost
 		remaining_cost -= tile.action_progress
