@@ -10,6 +10,7 @@ var tile: MapTile = null
 var pawn: Pawn = null
 var schedule_log_entry: ScheduleLogEntry = null
 var schedule_entry: ScheduleEntry = null
+var inventory_entry: InventoryEntry = null
 
 var main: Main = null
 var ticking: Main.Ticking
@@ -34,9 +35,14 @@ static func create_schedule_entry_tooltip(entry: ScheduleEntry) -> Tooltip:
 	panel.schedule_entry = entry
 	return panel
 
+static func create_inventory_entry_tooltip(entry: InventoryEntry) -> Tooltip:
+	var panel: Tooltip = preload("res://tooltip.tscn").instantiate()
+	panel.inventory_entry = entry
+	return panel
+
 func _ready() -> void:
 	text.text = ""
-	if not tile and not pawn and not schedule_log_entry and not schedule_entry:
+	if not tile and not pawn and not schedule_log_entry and not schedule_entry and not inventory_entry:
 		push_error("No source set for tooltip")
 		return
 	main = get_node("/root/Main")
@@ -115,6 +121,7 @@ func _add_tile_tooltip() -> void:
 	if !tile.description.is_empty():
 		_add_paragraph(tile.description)
 		_add_blank_line()
+		_add_blank_line()
 
 	if tile.is_combat():
 		_add_tile_combat_tooltip()
@@ -153,6 +160,10 @@ func _add_schedule_entry_tooltip() -> void:
 		var target_tile := main.play_area.map.get_tile(schedule_entry.data.target_tile)
 		_add_paragraph("Pathfinding to a %s tile" % target_tile.display_name)
 
+func _add_inventory_entry_tooltip() -> void:
+	_add_header(inventory_entry.get_tooltip_name())
+	_add_paragraph("Amount: %d" % inventory_entry.amount)
+
 func _generate_tooltip() -> void:
 	text.clear()
 	if tile:
@@ -163,6 +174,8 @@ func _generate_tooltip() -> void:
 		_add_schedule_log_entry_tooltip()
 	elif schedule_entry:
 		_add_schedule_entry_tooltip()
+	elif inventory_entry:
+		_add_inventory_entry_tooltip()
 
 func _process(_delta: float) -> void:
 	_generate_tooltip()

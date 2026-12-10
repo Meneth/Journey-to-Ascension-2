@@ -56,6 +56,9 @@ class Ticking:
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
+		
 	play_area.pawn_manager.pawn_created.connect(_on_pawn_created)
 	for i in play_area.pawn_manager.pawns.size():
 		_on_pawn_created(play_area.pawn_manager.pawns[i], i)
@@ -90,6 +93,9 @@ func tick() -> void:
 	update_energy_bar()
 
 func is_paused() -> bool:
+	if Engine.is_editor_hint():
+		return true
+	
 	return !play_area.pawn_manager.is_active
 
 func restart_loop() -> void:

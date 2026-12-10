@@ -5,13 +5,13 @@ extends Control
 enum Item { 
 	NONE, 
 	AMBIENT_ENERGY,
-	WOOD,
+	LUMBER,
 	PLANKS,
 	WOODEN_SPEAR,
 }
 static var ItemNames: Dictionary[Item, String] = {
 	Item.AMBIENT_ENERGY: "Ambient Energy",
-	Item.WOOD: "Wood",
+	Item.LUMBER: "Lumber",
 	Item.PLANKS: "Planks",
 	Item.WOODEN_SPEAR: "Wooden Spear",
 }
@@ -71,7 +71,7 @@ func render_item_list() -> void:
 
 		if items.has(item):
 			var entry = ENTRY_SCENE.instantiate()
-			entry.setup_consumable(item, get_item_count(item))
+			entry.setup_item(item, get_item_count(item))
 			add_child(entry)
 	
 	for item in Item.values():
@@ -80,7 +80,7 @@ func render_item_list() -> void:
 
 		if items.has(item):
 			var entry = ENTRY_SCENE.instantiate()
-			entry.setup_equipment(item, get_item_count(item))
+			entry.setup_item(item, get_item_count(item))
 			add_child(entry)
 
 func restart_loop() -> void:

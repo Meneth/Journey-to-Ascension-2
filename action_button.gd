@@ -114,6 +114,9 @@ func _ready() -> void:
 	if _is_speed_setting(action):
 		main.changed_speed.connect(_on_changed_speed)
 	
+	if Engine.is_editor_hint():
+		return
+	
 	if action == UiAction.PATHFIND:
 		main.play_area.tile_selected.connect(_on_tile_selected)
 		disabled = true

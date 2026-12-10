@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_3pm7n"]
 
 [node name="Tile" unique_id=2005301643 instance=ExtResource("1_3pm7n")]
-display_name = "Wood Mill"
+display_name = "Lumber Mill"
 enter_cost = 1
 opaque = false
 interaction_item = 2
