@@ -52,13 +52,14 @@ class Ticking:
 			"time_per_tick": time_per_tick,
 			"wait_when_any_done": wait_when_any_done,
 		}
-		
 
-# Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
-		
+	
+	finish_game_startup()
+
+func finish_game_startup():
 	play_area.pawn_manager.pawn_created.connect(_on_pawn_created)
 	play_area.pawn_manager.pawn_count_increased.connect(_on_pawn_count_increased)
 	for i in play_area.pawn_manager.pawns.size():
@@ -77,6 +78,8 @@ func _ready() -> void:
 	ui_action_triggered.connect(_on_ui_action_triggered)
 	sync_action.visible = false
 	wait_when_done_action.visible = false
+
+	play_area.finish_game_startup()
 
 func _should_tick() -> bool:
 	if ticking.wait_when_any_done:

@@ -15,9 +15,12 @@ signal tile_selected(tile: MapTile)
 var ticking: Main.Ticking = null
 var selected_tile: MapTile = null
 
-func _ready() -> void:
+func finish_game_startup() -> void:
 	map.replaced_tile.connect(_on_replaced_tile)
 	pawn_manager.pawn_created.connect(_on_pawn_created)
+
+	map.finish_game_startup()
+	pawn_manager.finish_game_startup()
 	start_loop()
 
 func tick(energy_per_tick: int) -> void:

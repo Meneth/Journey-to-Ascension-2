@@ -20,8 +20,7 @@ var tile_interact_counts: Dictionary[Vector2i, int] = {}
 var uncovered_tiles: Dictionary[Vector2i, bool] = {}
 @onready var _viewport_rect: Rect2 = get_viewport_rect()
 
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
+func finish_game_startup() -> void:
 	map = $Map
 	play_area = $".."
 	finalize_map()

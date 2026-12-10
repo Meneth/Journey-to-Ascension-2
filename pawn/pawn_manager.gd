@@ -24,7 +24,7 @@ var _combat_ticks: Dictionary[Vector2i, PawnArray] = {}
 class PawnArray:
 	var pawns: Array[Pawn] = []
 
-func _ready() -> void:
+func finish_game_startup() -> void:
 	inventory = play_area.inventory
 	map.tile_interacted_with.connect(_on_tile_interacted_with)
 	for _i in pawn_count:
