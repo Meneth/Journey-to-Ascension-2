@@ -5,44 +5,73 @@ class_name Tooltip
 @export var text: RichTextLabel
 
 const ScheduleLogEntryType = Schedule.ScheduleLogEntryType
+const UiAction = ActionButton.UiAction
 
 var tile: MapTile = null
 var pawn: Pawn = null
 var schedule_log_entry: ScheduleLogEntry = null
 var schedule_entry: ScheduleEntry = null
 var inventory_entry: InventoryEntry = null
+var action_button: ActionButton = null
 
 var main: Main = null
 var ticking: Main.Ticking
 
+const ACTION_HEADERS := {
+    UiAction.UP: "Move up",
+    UiAction.DOWN: "Move down",
+    UiAction.LEFT: "Move left",
+    UiAction.RIGHT: "Move right",
+    UiAction.INTERACT: "Interact with current tile",
+    UiAction.PATHFIND: "Pathfind to selected tile",
+    UiAction.SYNC: "Wait until all other pawns are also doing a Sync action",
+    UiAction.SAVE: "Save game",
+    UiAction.LOAD: "Load game",
+    UiAction.SPEED_1: "Speed 1",
+    UiAction.SPEED_2: "Speed 2",
+    UiAction.SPEED_3: "Speed 3",
+    UiAction.PAUSE: "Pause schedule execution",
+    UiAction.UNPAUSE: "Unpause schedule execution",
+    UiAction.RESTART: "Restart loop",
+    UiAction.WAIT_WHEN_DONE: "Wait when any Pawn is out of actions",
+}
+
+static func _create_panel() -> Tooltip:
+	return preload("res://tooltip.tscn").instantiate()
+
 static func create_tile_tooltip(tile_: MapTile) -> Tooltip:
-	var panel: Tooltip = preload("res://tooltip.tscn").instantiate()
+	var panel := _create_panel()
 	panel.tile = tile_
 	return panel
 
 static func create_pawn_tooltip(pawn_: Pawn) -> Tooltip:
-	var panel: Tooltip = preload("res://tooltip.tscn").instantiate()
+	var panel := _create_panel()
 	panel.pawn = pawn_
 	return panel
 
 static func create_schedule_log_entry_tooltip(entry: ScheduleLogEntry) -> Tooltip:
-	var panel: Tooltip = preload("res://tooltip.tscn").instantiate()
+	var panel := _create_panel()
 	panel.schedule_log_entry = entry
 	return panel
 
 static func create_schedule_entry_tooltip(entry: ScheduleEntry) -> Tooltip:
-	var panel: Tooltip = preload("res://tooltip.tscn").instantiate()
+	var panel := _create_panel()
 	panel.schedule_entry = entry
 	return panel
 
 static func create_inventory_entry_tooltip(entry: InventoryEntry) -> Tooltip:
-	var panel: Tooltip = preload("res://tooltip.tscn").instantiate()
+	var panel := _create_panel()
 	panel.inventory_entry = entry
+	return panel
+
+static func create_action_button_tooltip(button: ActionButton) -> Tooltip:
+	var panel := _create_panel()
+	panel.action_button = button
 	return panel
 
 func _ready() -> void:
 	text.text = ""
-	if not tile and not pawn and not schedule_log_entry and not schedule_entry and not inventory_entry:
+	if not tile and not pawn and not schedule_log_entry and not schedule_entry and not inventory_entry and not action_button:
 		push_error("No source set for tooltip")
 		return
 	main = get_node("/root/Main")
@@ -194,6 +223,20 @@ func _add_inventory_entry_tooltip() -> void:
 	_add_header(inventory_entry.get_tooltip_name())
 	_add_paragraph("Amount: %d" % inventory_entry.amount)
 
+func _add_action_button_tooltip() -> void:
+	if not ACTION_HEADERS.has(action_button.action):
+		push_error("No tooltip for UiAction %d" % action_button.action)
+		return
+
+	_add_header(ACTION_HEADERS[action_button.action])
+
+	match action_button.action:
+		UiAction.PATHFIND:
+			_add_paragraph("Disabled - No traversible tile selected")
+		UiAction.WAIT_WHEN_DONE:
+			_add_paragraph("When enabled, schedule execution pauses if any pawn has nothing to do, thus no Energy is used until you give the finished Pawn(s) more actions")
+			_add_paragraph("Currently enabled" if action_button.selected else "Currently disabled")
+
 func _generate_tooltip() -> void:
 	text.clear()
 	if tile:
@@ -206,6 +249,8 @@ func _generate_tooltip() -> void:
 		_add_schedule_entry_tooltip()
 	elif inventory_entry:
 		_add_inventory_entry_tooltip()
+	elif action_button:
+		_add_action_button_tooltip()
 
 func _process(_delta: float) -> void:
 	_generate_tooltip()

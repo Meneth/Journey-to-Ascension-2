@@ -127,48 +127,8 @@ func _pressed() -> void:
 	main.trigger_action(action)
 	_update_action()
 
-func _get_tooltip(_at_position: Vector2) -> String:
-	match action:
-		UiAction.UP: 
-			return "Move up"
-		UiAction.DOWN: 
-			return "Move down"
-		UiAction.LEFT: 
-			return "Move left"
-		UiAction.RIGHT: 
-			return "Move right"
-		UiAction.INTERACT: 
-			return "Interact with current tile"
-		UiAction.PATHFIND: 
-			var ret := "Pathfind to selected tile"
-			if disabled:
-				ret += "\nDisabled - No traversible tile selected"
-			return ret
-		UiAction.SYNC: 
-			return "Wait until all other pawns are also doing a Sync action"
-		UiAction.SAVE:
-			return "Save game"
-		UiAction.LOAD:
-			return "Load game"
-		UiAction.SPEED_1:
-			return "Speed 1"
-		UiAction.SPEED_2:
-			return "Speed 2"
-		UiAction.SPEED_3:
-			return "Speed 3"
-		UiAction.PAUSE:
-			return "Pause schedule execution"
-		UiAction.UNPAUSE:
-			return "Unpause schedule execution"
-		UiAction.RESTART:
-			return "Restart loop"
-		UiAction.WAIT_WHEN_DONE:
-			var ret := "Wait when any Pawn is out of actions"
-			ret += "\nWhen enabled, schedule execution pauses if any pawn has nothing to do, thus no Energy is used until you give the finished Pawn(s) more actions"
-			ret += "\nCurrently enabled" if selected else "\nCurrently disabled"
-			return ret
-	
-	return ""
+func _make_custom_tooltip(_for_text: String) -> Object:
+	return Tooltip.create_action_button_tooltip(self)
 
 static func _is_speed_setting(action_: UiAction) -> bool:
 	match action_:
