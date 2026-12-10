@@ -9,11 +9,19 @@ enum Item {
 	PLANKS,
 	WOODEN_SPEAR,
 }
-static var ItemNames: Dictionary[Item, String] = {
+
+const ItemNames: Dictionary[Item, String] = {
 	Item.AMBIENT_ENERGY: "Ambient Energy",
 	Item.LUMBER: "Lumber",
 	Item.PLANKS: "Planks",
 	Item.WOODEN_SPEAR: "Wooden Spear",
+}
+
+const ItemDescriptions: Dictionary[Item, String] = {
+	Item.AMBIENT_ENERGY: "Can be turned into Energy at a Meditation Spot. Has other uses as well",
+	Item.LUMBER: "Can be used for crafting a variety of Items",
+	Item.PLANKS: "Handy for building things",
+	Item.WOODEN_SPEAR: "Lets you fight enemies.\nIncreases Strength of all Pawns by 1",
 }
 
 const ENTRY_SCENE := preload("res://inventory/inventory_entry.tscn")

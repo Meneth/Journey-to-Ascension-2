@@ -221,6 +221,9 @@ func _add_schedule_entry_tooltip() -> void:
 
 func _add_inventory_entry_tooltip() -> void:
 	_add_header(inventory_entry.get_tooltip_name())
+	_add_paragraph(Inventory.ItemDescriptions[inventory_entry.item])
+	_add_blank_line()
+	_add_blank_line()
 	_add_paragraph("Amount: %d" % inventory_entry.amount)
 
 func _add_action_button_tooltip() -> void:
