@@ -166,9 +166,9 @@ func _get_target_tile_internal(from_tile: MapTile, entry: ScheduleEntryData, fin
 			var path := map.get_path_between(from_tile, map.get_tile(entry.target_tile))
 			if final_destination:
 				var target = path[path.size() - 1] if not path.is_empty() else from_tile.position
-				target_tile = map.get_tile_from_local_pos(target)
+				target_tile = map.get_tile(target)
 			elif path.size() > 1:
-				target_tile = map.get_tile_from_local_pos(path[1])
+				target_tile = map.get_tile(path[1])
 		_:
 			target_tile = from_tile
 	
@@ -355,3 +355,6 @@ func from_json_data(data: Dictionary) -> void:
 		_add_action(entry["action"], str_to_var("Vector2i" + entry["target_tile"]))
 	
 	selected_index = -1
+
+func is_selected() -> bool:
+	return selected_index >= 0

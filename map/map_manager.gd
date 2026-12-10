@@ -206,8 +206,8 @@ func apply_fit_transform(uncovered: Rect2i) -> void:
 	play_area.scale = Vector2(scale_combined, scale_combined)
 	play_area.position = target_center - uncovered_rect.get_center() * scale_combined
 
-func get_path_between(tile_a: MapTile, tile_b: MapTile) -> PackedVector2Array:
-	return astar_grid.get_point_path(tile_a.tile_pos, tile_b.tile_pos)
+func get_path_between(tile_a: MapTile, tile_b: MapTile) -> Array[Vector2i]:
+	return astar_grid.get_id_path(tile_a.tile_pos, tile_b.tile_pos)
 
 func is_tile_in_fow(tile: MapTile) -> bool:
 	return !uncovered_tiles.get(tile.tile_pos, false)

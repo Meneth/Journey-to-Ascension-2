@@ -122,6 +122,29 @@ func _add_interaction_rewards_tooltip() -> void:
 	for line in lines:
 		_add_paragraph(line)
 
+func _add_pathfinding_tooltip() -> void:
+	var found_pawn_path = false
+	var map = main.play_area.map
+
+	for pawn_ in main.play_area.pawn_manager.pawns:
+		if not pawn_.schedule.is_selected():
+			continue
+		var path := map.get_path_between(pawn_.tile, tile)
+		if path.is_empty():
+			continue
+		
+		path.pop_front()
+		if not found_pawn_path:
+			found_pawn_path = true
+			_add_blank_line()
+		
+		var path_cost := 0
+		for tile_id in path:
+			path_cost += map.get_tile(tile_id).calc_enter_cost()
+		
+		_add_blank_line()
+		_add_paragraph("Energy needed for Pawn %d to get here: %d" % [pawn_.index + 1, path_cost])
+
 func _add_tile_tooltip() -> void:
 	_add_header(tile.display_name)
 	if !tile.description.is_empty():
@@ -143,6 +166,7 @@ func _add_tile_tooltip() -> void:
 		_add_paragraph("Interaction produces: %s" % Inventory.ItemNames[tile.interaction_item_produced])
 
 	_add_interaction_rewards_tooltip()
+	_add_pathfinding_tooltip()
 
 	for pawn_ in main.play_area.pawn_manager.get_pawns_in_tile(tile):
 		_add_blank_line()
