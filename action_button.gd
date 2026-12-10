@@ -117,6 +117,8 @@ func _ready() -> void:
 	if action == UiAction.PATHFIND:
 		main.play_area.tile_selected.connect(_on_tile_selected)
 		disabled = true
+	
+	main.save_loaded.connect(_update_action)
 
 func _pressed() -> void:
 	main.trigger_action(action)

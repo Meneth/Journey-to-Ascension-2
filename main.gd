@@ -23,6 +23,7 @@ const UiAction = ActionButton.UiAction
 
 signal ui_action_triggered(action: UiAction)
 signal changed_speed()
+signal save_loaded()
 
 var max_energy := 30
 var remaining_energy := max_energy
@@ -221,3 +222,4 @@ func load_game() -> void:
 	
 	# For now we don't support mid-loop progress
 	restart_loop()
+	save_loaded.emit()
