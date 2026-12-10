@@ -8,6 +8,8 @@ class_name PawnSprite
 func _ready() -> void:
 	if not Engine.is_editor_hint():
 		assert(pawn != null, "No pawn set")
+	
+	mouse_entered.connect(_on_mouse_entered)
 
 func set_color_index(index: int) -> void:
 	index = index % 7 + 1 # Avoid index 0 being black
@@ -32,3 +34,7 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 
 func hide_if_only_one_pawn() -> void:
 	visible = pawn.pawn_manager.pawn_count > 1
+
+func _on_mouse_entered() -> void:
+	if not is_on_map(): # Cuz why would we need to highlight the tile you're literally hovering?
+		pawn.schedule.map.play_area.set_destination_tile(pawn.tile)
