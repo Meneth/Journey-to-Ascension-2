@@ -80,7 +80,8 @@ func assign_tile_data(tile: MapTile) -> void:
 	tile.visible = false
 	tile.map_manager = self
 	tile.interaction_count = tile_interact_counts.get(tile.tile_pos, 0)
-		
+	astar_grid.set_point_weight_scale(tile.tile_pos, tile.calc_enter_cost())
+	
 func find_tile_data_for_scene(scene: PackedScene) -> Dictionary:
 	var tile_set = tiles.tile_set
 	
