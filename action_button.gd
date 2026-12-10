@@ -19,6 +19,7 @@ enum UiAction {
 	PAUSE,
 	UNPAUSE,
 	RESTART,
+	WAIT_WHEN_DONE,
 	NONE
 }
 
@@ -26,6 +27,7 @@ enum UiAction {
 @export var main: Main
 
 var background: StyleBoxFlat = null
+var selected: bool = false
 
 const EVENTS := {
 	UiAction.UP: "up",
@@ -43,6 +45,7 @@ const EVENTS := {
 	UiAction.PAUSE: "pause",
 	UiAction.UNPAUSE: "pause", # It's a toggle
 	UiAction.RESTART: "restart",
+	UiAction.WAIT_WHEN_DONE: "wait_when_done",
 }
 
 const ICONS := {
@@ -58,6 +61,7 @@ const ICONS := {
 	UiAction.PAUSE: preload("res://icons/pause.png"),
 	UiAction.UNPAUSE: preload("res://icons/unpause.png"),
 	UiAction.RESTART: preload("res://icons/restart.png"),
+	UiAction.WAIT_WHEN_DONE: preload("res://icons/wait_when_done.png"),
 }
 
 const LABELS := {
@@ -79,9 +83,12 @@ func _update_action() -> void:
 		if action != new_action:
 			action = new_action
 	
-	if background and _is_speed_setting(action):
-		var is_selected := (action - UiAction.SPEED_1 + 1) == main.get_speed_setting()
-		background.set_border_width_all(2 if is_selected else 0)
+	if background:
+		if _is_speed_setting(action):
+			var is_selected := (action - UiAction.SPEED_1 + 1) == main.get_speed_setting()
+			_set_selected(is_selected)
+		elif action == UiAction.WAIT_WHEN_DONE:
+			_set_selected(main.ticking.wait_when_any_done)
 	
 	if ICONS.has(action):
 		icon = ICONS[action]
@@ -94,7 +101,10 @@ func _update_action() -> void:
 	for key in keys:
 		new_shortcut.events.append(key)
 	shortcut = new_shortcut
-	
+
+func _set_selected(value: bool) -> void:
+	background.set_border_width_all(2 if value else 0)
+	selected = value
 
 func _ready() -> void:
 	background = get_theme_stylebox("normal").duplicate()
@@ -147,6 +157,11 @@ func _get_tooltip(_at_position: Vector2) -> String:
 			return "Unpause schedule execution"
 		UiAction.RESTART:
 			return "Restart loop"
+		UiAction.WAIT_WHEN_DONE:
+			var ret := "Wait when any Pawn is out of actions"
+			ret += "\nWhen enabled, schedule execution pauses if any pawn has nothing to do, thus no Energy is used until you give the finished Pawn(s) more actions"
+			ret += "\nCurrently enabled" if selected else "\nCurrently disabled"
+			return ret
 	
 	return ""
 

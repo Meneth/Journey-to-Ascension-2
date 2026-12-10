@@ -19,6 +19,7 @@ const UiAction = ActionButton.UiAction
 @export var energy_bar: ProgressBar
 @export var energy_label: Label
 @export var sync_action: ActionButton
+@export var wait_when_done_action: ActionButton
 
 signal ui_action_triggered(action: UiAction)
 signal changed_speed()
@@ -37,6 +38,7 @@ class Ticking:
 	var progress_towards_next_tick := 0.0
 	var time_per_tick = SPEED_1_TIME_PER_TICK
 	var energy_per_tick = 1
+	var wait_when_any_done = true
 
 	func calc_ticks(energy: int) -> int:
 		return ceil(float(energy) / energy_per_tick)
@@ -45,7 +47,10 @@ class Ticking:
 		return calc_ticks(energy) * time_per_tick
 
 	func to_json_data() -> Dictionary:
-		return {"time_per_tick": time_per_tick}
+		return {
+			"time_per_tick": time_per_tick,
+			"wait_when_any_done": wait_when_any_done,
+		}
 		
 
 # Called when the node enters the scene tree for the first time.
@@ -65,11 +70,19 @@ func _ready() -> void:
 	energy_bar.add_theme_stylebox_override("background", energy_background)
 	ui_action_triggered.connect(_on_ui_action_triggered)
 	sync_action.visible = false
+	wait_when_done_action.visible = false
+
+func _should_tick() -> bool:
+	if ticking.wait_when_any_done:
+		return play_area.pawn_manager.is_every_pawn_acting()
+	return play_area.pawn_manager.is_any_pawn_acting()
 
 func tick() -> void:
-	if play_area.pawn_manager.is_any_pawn_acting():
-		remaining_energy -= ticking.energy_per_tick
-		play_area.tick(ticking.energy_per_tick)
+	if not _should_tick():
+		return
+
+	remaining_energy -= ticking.energy_per_tick
+	play_area.tick(ticking.energy_per_tick)
 	if remaining_energy <= 0:
 		restart_loop()
 
@@ -136,6 +149,8 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 			load_game()
 		UiAction.RESTART:
 			restart_loop()
+		UiAction.WAIT_WHEN_DONE:
+			ticking.wait_when_any_done = not ticking.wait_when_any_done
 
 func _on_schedule_clicked(clicked_schedule: ScheduleView) -> void:
 	if Input.is_action_pressed("multi_select_schedules"):
@@ -159,6 +174,7 @@ func _on_pawn_created(pawn: Pawn, index: int) -> void:
 	log_view.set_pawn(pawn, index)
 	schedule_logs_container.add_child(log_view)
 	sync_action.visible = index > 0
+	wait_when_done_action.visible = index > 0
 
 func trigger_action(action: UiAction) -> void:
 	ui_action_triggered.emit(action)

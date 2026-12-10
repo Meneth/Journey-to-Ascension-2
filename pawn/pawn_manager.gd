@@ -86,6 +86,16 @@ func is_any_pawn_acting() -> bool:
 	
 	return false
 
+func is_every_pawn_acting() -> bool:
+	if not is_active:
+		return false
+
+	for pawn in pawns:
+		if not pawn.is_acting():
+			return false
+	
+	return true
+
 func _on_ui_action_triggered(action: UiAction) -> void:
 	if action == UiAction.PAUSE || action == UiAction.UNPAUSE:
 		is_active = !is_active
