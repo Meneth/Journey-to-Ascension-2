@@ -60,6 +60,7 @@ func _ready() -> void:
 		return
 		
 	play_area.pawn_manager.pawn_created.connect(_on_pawn_created)
+	play_area.pawn_manager.pawn_count_increased.connect(_on_pawn_count_increased)
 	for i in play_area.pawn_manager.pawns.size():
 		_on_pawn_created(play_area.pawn_manager.pawns[i], i)
 
@@ -182,6 +183,9 @@ func _on_pawn_created(pawn: Pawn, index: int) -> void:
 	schedule_logs_container.add_child(log_view)
 	sync_action.visible = index > 0
 	wait_when_done_action.visible = index > 0
+
+func _on_pawn_count_increased() -> void:
+	restart_loop()
 
 func trigger_action(action: UiAction) -> void:
 	ui_action_triggered.emit(action)
