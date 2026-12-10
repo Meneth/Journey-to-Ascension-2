@@ -14,6 +14,8 @@ signal pawn_created(pawn: Pawn, index: int)
 signal pawn_count_increased()
 signal shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn)
 
+var inventory: Inventory
+
 var pawns: Array[Pawn] = []
 var pawn_count: int = 1
 var is_active := true
@@ -23,6 +25,7 @@ class PawnArray:
 	var pawns: Array[Pawn] = []
 
 func _ready() -> void:
+	inventory = play_area.inventory
 	map.tile_interacted_with.connect(_on_tile_interacted_with)
 	for _i in pawn_count:
 		create_pawn()
@@ -147,6 +150,8 @@ func is_action_legal(target_tile: MapTile, entry: ScheduleEntryData) -> bool:
 		return target_tile.is_traverisble()
 	elif entry.action == Schedule.Action.INTERACT:
 		if not target_tile.is_interactible():
+			return false
+		if not inventory.can_get_more_of_item(target_tile.interaction_item_produced):
 			return false
 	
 	return true

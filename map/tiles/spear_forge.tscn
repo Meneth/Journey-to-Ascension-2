@@ -4,6 +4,7 @@
 
 [node name="Tile" unique_id=2005301643 instance=ExtResource("1_28o8a")]
 display_name = "Spear Whittling Station"
+description = "Note that a Pawn can only wield a single piece of equipment per type"
 enter_cost = 1
 opaque = false
 interaction_item = 2

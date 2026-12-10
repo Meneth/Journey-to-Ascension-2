@@ -70,6 +70,7 @@ func _ready() -> void:
 	play_area.map.tile_interacted_with.connect(_on_tile_interacted_with)
 	play_area.map.entered_tile.connect(inventory._on_entered_tile)
 	play_area.pawn_manager.toggled_pause.connect(_on_toggled_pause)
+	inventory.pawn_manager = play_area.pawn_manager
 
 	energy_background = energy_bar.get_theme_stylebox("background").duplicate()
 	energy_bar.add_theme_stylebox_override("background", energy_background)

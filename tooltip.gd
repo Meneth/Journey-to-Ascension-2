@@ -18,22 +18,22 @@ var main: Main = null
 var ticking: Main.Ticking
 
 const ACTION_HEADERS := {
-    UiAction.UP: "Move up",
-    UiAction.DOWN: "Move down",
-    UiAction.LEFT: "Move left",
-    UiAction.RIGHT: "Move right",
-    UiAction.INTERACT: "Interact with current tile",
-    UiAction.PATHFIND: "Pathfind to selected tile",
-    UiAction.SYNC: "Wait until all other pawns are also doing a Sync action",
-    UiAction.SAVE: "Save game",
-    UiAction.LOAD: "Load game",
-    UiAction.SPEED_1: "Speed 1",
-    UiAction.SPEED_2: "Speed 2",
-    UiAction.SPEED_3: "Speed 3",
-    UiAction.PAUSE: "Pause schedule execution",
-    UiAction.UNPAUSE: "Unpause schedule execution",
-    UiAction.RESTART: "Restart loop",
-    UiAction.WAIT_WHEN_DONE: "Wait when any Pawn is out of actions",
+	UiAction.UP: "Move up",
+	UiAction.DOWN: "Move down",
+	UiAction.LEFT: "Move left",
+	UiAction.RIGHT: "Move right",
+	UiAction.INTERACT: "Interact with current tile",
+	UiAction.PATHFIND: "Pathfind to selected tile",
+	UiAction.SYNC: "Wait until all other pawns are also doing a Sync action",
+	UiAction.SAVE: "Save game",
+	UiAction.LOAD: "Load game",
+	UiAction.SPEED_1: "Speed 1",
+	UiAction.SPEED_2: "Speed 2",
+	UiAction.SPEED_3: "Speed 3",
+	UiAction.PAUSE: "Pause schedule execution",
+	UiAction.UNPAUSE: "Unpause schedule execution",
+	UiAction.RESTART: "Restart loop",
+	UiAction.WAIT_WHEN_DONE: "Wait when any Pawn is out of actions",
 }
 
 static func _create_panel() -> Tooltip:

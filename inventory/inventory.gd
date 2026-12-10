@@ -26,6 +26,8 @@ const ItemDescriptions: Dictionary[Item, String] = {
 
 const ENTRY_SCENE := preload("res://inventory/inventory_entry.tscn")
 
+@export var pawn_manager = PawnManager
+
 var items: Dictionary[Item, int] = {}
 
 func is_equipment(item: Item) -> bool:
@@ -102,6 +104,12 @@ func calc_strength() -> int:
 
 func calc_max_health() -> int:
 	return 100
+
+func can_get_more_of_item(item: Item) -> bool:
+	if not is_equipment(item):
+		return true
+	
+	return get_item_count(item) < pawn_manager.pawn_count
 
 func to_json_data() -> Dictionary:
 	return {
