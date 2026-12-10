@@ -71,7 +71,7 @@ func get_tooltip_name() -> String:
 	return NAMES[data.action]
 
 func _on_mouse_entered() -> void:
-	schedule.map.play_area.set_destination(data, schedule, amount)
+	schedule.map.play_area.set_destination(data, schedule)
 
 func _make_custom_tooltip(_for_text: String) -> Object:
 	return Tooltip.create_schedule_entry_tooltip(self)

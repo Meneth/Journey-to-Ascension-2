@@ -268,7 +268,7 @@ func restart(new_map: MapManager) -> void:
 	action_log.clear()
 	log_updated.emit()
 
-func find_destination(destination_entry: ScheduleEntryData, entry_action_count: int) -> MapTile:
+func find_destination(destination_entry: ScheduleEntryData) -> MapTile:
 	var tile := map.spawn_location
 
 	for entry in actions:
@@ -277,8 +277,6 @@ func find_destination(destination_entry: ScheduleEntryData, entry_action_count: 
 		tile = get_final_target_tile(tile, entry)
 
 		if entry == destination_entry:
-			for i in range(entry_action_count - 1):
-				tile = get_final_target_tile(tile, entry)
 			break
 
 		if map.is_tile_in_fow(tile):

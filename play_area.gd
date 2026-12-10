@@ -60,8 +60,8 @@ func select_tile(tile: MapTile) -> void:
 	tile_selected.emit(tile)
 	
 
-func set_destination(entry: ScheduleEntryData, schedule: Schedule, entry_action_count = 1) -> void:
-	var destination = schedule.find_destination(entry, entry_action_count)
+func set_destination(entry: ScheduleEntryData, schedule: Schedule) -> void:
+	var destination = schedule.find_destination(entry)
 	if destination:
 		set_destination_tile(destination)
 
