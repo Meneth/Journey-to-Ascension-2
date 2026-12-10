@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://cqx7smr3rea1b"]
+
+[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_mvl3w"]
+[ext_resource type="PackedScene" uid="uid://q2hxec31tq0d" path="res://map/tiles/trail_tile.tscn" id="2_fkeeg"]
+[ext_resource type="Texture2D" uid="uid://bx4sb0id0l3jw" path="res://icons/difficulty_1.png" id="3_fkeeg"]
+
+[node name="Tile2" unique_id=2005301643 instance=ExtResource("1_mvl3w")]
+display_name = "Pine Tree"
+replacement_on_entering = ExtResource("2_fkeeg")
+enter_cost = 50
+granted_item = 2
+opaque = false
+log_entry = 5
+
+[node name="ColorRect" parent="." index="0" unique_id=602336443]
+color = Color(0.5176471, 0.14117648, 0.047058824, 1)
+
+[node name="TextureRect" type="TextureRect" parent="ColorRect" index="0" unique_id=516365772]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("3_fkeeg")
+expand_mode = 3
