@@ -9,7 +9,6 @@ const ScheduleEntryData = Schedule.ScheduleEntryData
 @export var map: MapManager
 @export var main: Main
 
-signal action_added(entry: ScheduleEntryData)
 signal tile_selected(tile: MapTile)
 
 var ticking: Main.Ticking = null
@@ -21,6 +20,7 @@ func finish_game_startup() -> void:
 
 	map.finish_game_startup()
 	pawn_manager.finish_game_startup()
+	_hide_destination()
 	start_loop()
 
 func tick(energy_per_tick: int) -> void:
@@ -29,7 +29,6 @@ func tick(energy_per_tick: int) -> void:
 func start_loop() -> void:
 	selected_tile = null
 	$SelectionIndicator.visible = false
-	$DestinationIndicator.visible = false
 	pawn_manager.start_loop()
 
 func restart_loop() -> void:
@@ -38,10 +37,18 @@ func restart_loop() -> void:
 
 func _on_action_added(entry: ScheduleEntryData, _index: int, schedule: Schedule) -> void:
 	set_destination(entry, schedule)
-	action_added.emit(entry)
+
+func _on_action_removed(_index: int, schedule: Schedule) -> void:
+	var new_index := schedule.selected_index - 1 # -1 since we want the one before the cursor
+	if new_index >= 0:
+		var entry := schedule.actions[new_index]
+		set_destination(entry, schedule)
+	else:
+		_hide_destination()
 
 func _on_pawn_created(pawn: Pawn, _index: int) -> void:
 	pawn.schedule.action_added.connect(_on_action_added.bind(pawn.schedule))
+	pawn.schedule.action_removed.connect(_on_action_removed.bind(pawn.schedule))
 
 func select_tile(tile: MapTile) -> void:
 	selected_tile = tile
@@ -61,6 +68,9 @@ func set_destination(entry: ScheduleEntryData, schedule: Schedule, entry_action_
 func set_destination_tile(tile: MapTile) -> void:
 	$DestinationIndicator.visible = true
 	$DestinationIndicator.position = tile.position - map.get_half_tile_size()
+
+func _hide_destination() -> void:
+	$DestinationIndicator.visible = false
 
 func _on_replaced_tile(old_tile: MapTile, new_tile: MapTile) -> void:
 	if old_tile == selected_tile:
