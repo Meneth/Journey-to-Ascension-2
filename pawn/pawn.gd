@@ -63,9 +63,7 @@ func _on_action_completed(entry: ScheduleEntryData) -> void:
 	elif entry.action == Schedule.Action.INTERACT:
 		pawn_manager.map.interact_with(self, target_tile)
 
-func calc_action_cost(entry: ScheduleEntryData) -> int:
-	var target_tile: MapTile = schedule.get_next_target_tile(tile, entry)
-	
+func calc_action_cost(entry: ScheduleEntryData, target_tile: MapTile) -> int:
 	if !target_tile:
 		push_error("No target tile")
 		return 0

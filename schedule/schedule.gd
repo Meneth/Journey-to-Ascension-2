@@ -85,7 +85,7 @@ func tick(energy_per_tick: int) -> void:
 	var progress := get_progress()
 	progress += energy_per_tick
 	
-	var cost: int = pawn.calc_action_cost(action_entry)
+	var cost: int = pawn.calc_action_cost(action_entry, tile)
 	var finished := progress >= cost
 	set_progress(progress)
 
@@ -116,8 +116,8 @@ func _skip_illegal_actions() -> void:
 
 func complete_action(tile: MapTile):
 	var action_entry := actions[next_action]
-	_complete_action_affect_only_schedule(action_entry, tile)
 	action_completed.emit(action_entry)
+	_complete_action_affect_only_schedule(action_entry, tile)
 	if is_shared_task(action_entry, tile):
 		shared_action_completed.emit(action_entry, tile, pawn)
 
@@ -134,7 +134,7 @@ func _complete_action_affect_only_schedule(entry: ScheduleEntryData, tile: MapTi
 		next_action += 1
 	
 	if _should_subtract_progress_on_task_finish(entry, tile):
-		progress_towards_next_solo_action -= pawn.calc_action_cost(entry)
+		progress_towards_next_solo_action -= pawn.calc_action_cost(entry, tile)
 
 func has_pending_action() -> bool:
 	for i in range(next_action, actions.size()):
@@ -165,7 +165,7 @@ func _get_target_tile_internal(from_tile: MapTile, entry: ScheduleEntryData, fin
 		Action.PATHFIND:
 			var path := map.get_path_between(from_tile, map.get_tile(entry.target_tile))
 			if final_destination:
-				var target = path[path.size() - 1] if not path.is_empty() else from_tile.position
+				var target = path[-1] if not path.is_empty() else from_tile.tile_pos
 				target_tile = map.get_tile(target)
 			elif path.size() > 1:
 				target_tile = map.get_tile(path[1])
