@@ -14,6 +14,7 @@ extends Control
 @export_group("Interaction")
 @export var interaction_item: Inventory.Item
 @export var interaction_item_exponent: float = 1.0
+@export var interaction_item_cost_mult_after_first: int = 1
 @export var interaction_cost: int = 0
 @export var interaction_cost_exponent: float = 1.0
 @export var interaction_item_produced: Inventory.Item
@@ -48,7 +49,11 @@ func _calc_interaction_item_count(num_interactions: int) -> int:
 	assert(num_interactions >= 0, "Negative interaction count")
 	if interaction_item == Inventory.Item.NONE:
 		return 0
-	return floor(pow(interaction_item_exponent, num_interactions))
+	
+	var ret: int = floor(pow(interaction_item_exponent, num_interactions))
+	if num_interactions >= 1:
+		ret *= interaction_item_cost_mult_after_first
+	return ret
 
 func calc_interaction_item_count() -> int:
 	return _calc_interaction_item_count(interaction_count)
