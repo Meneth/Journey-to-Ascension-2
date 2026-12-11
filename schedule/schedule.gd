@@ -356,3 +356,10 @@ func from_json_data(data: Dictionary) -> void:
 
 func is_selected() -> bool:
 	return selected_index >= 0
+
+func calc_log_total_cost() -> int:
+	var cost := 0
+	for entry in action_log:
+		cost += entry.energy_use
+	
+	return cost

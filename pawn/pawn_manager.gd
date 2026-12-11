@@ -37,11 +37,17 @@ func start_loop() -> void:
 		pawn.restart(map, play_area.inventory.calc_max_health())
 
 func tick(energy_per_tick: int) -> void:
+	if not is_active:
+		return
+
 	handle_sync_actions()
-	if is_active:
-		for pawn in pawns:
-			pawn.tick(energy_per_tick)
+	for pawn in pawns:
+		pawn.tick(energy_per_tick)
 	handle_combat()
+
+	var log_cost := pawns[0].schedule.calc_log_total_cost()
+	for pawn in pawns:
+		assert(pawn.schedule.calc_log_total_cost() == log_cost, "Logs out of sync")
 
 func handle_combat() -> void:
 	for tile_pos in _combat_ticks.keys():
