@@ -76,6 +76,7 @@ func finish_game_startup():
 	energy_background = energy_bar.get_theme_stylebox("background").duplicate()
 	energy_bar.add_theme_stylebox_override("background", energy_background)
 	ui_action_triggered.connect(_on_ui_action_triggered)
+	save_loaded.connect(_on_save_loaded)
 	sync_action.visible = false
 	wait_when_done_action.visible = false
 
@@ -109,6 +110,7 @@ func restart_loop() -> void:
 	inventory.restart_loop()
 	for schedule in schedules:
 		schedule.restart()
+	update_energy_bar()
 
 func get_speed_setting() -> int:
 	if ticking.time_per_tick == SPEED_1_TIME_PER_TICK:
@@ -234,6 +236,9 @@ func load_game() -> void:
 	if parse_result == OK:
 		from_json_data(json.data)
 	
+	
+	save_loaded.emit()
+
+func _on_save_loaded():
 	# For now we don't support mid-loop progress
 	restart_loop()
-	save_loaded.emit()
