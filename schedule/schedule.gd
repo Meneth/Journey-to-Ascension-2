@@ -329,7 +329,6 @@ func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, other
 	
 	_add_to_log_helper(our_action, tile)
 	_complete_action_affect_only_schedule(our_action, tile)
-	action_completed.emit(our_action)
 	skip_tick = true
 
 	# All other actions will have had their effects applied from the first pawn
