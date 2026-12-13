@@ -14,6 +14,7 @@ var play_area: PlayArea = null
 var spawn_location: MapTile = null
 var map: Control = null
 var tiles: TileMapLayer = null
+var tile_lookup: Dictionary[Vector2i, MapTile] = {}
 var astar_grid: AStarGrid2D = null
 
 var tile_interact_counts: Dictionary[Vector2i, int] = {}
@@ -30,9 +31,9 @@ func finalize_map() -> void:
 	var spawn = map.get_node("SpawnLocation")
 	spawn.visible = false
 	tiles.update_internals() # Ensure the map is fully instantiated
-	spawn_location = get_tile(tiles.local_to_map(spawn.position))
 	setup_astar_grid()
 	assign_tile_datas()
+	spawn_location = get_tile(tiles.local_to_map(spawn.position))
 	uncover_tiles_around(spawn_location, false) # After assign_tile_data as we don't have tile_pos yet
 	
 func setup_astar_grid() -> void:
@@ -47,6 +48,9 @@ func setup_astar_grid() -> void:
 	astar_grid.fill_solid_region(astar_grid.region)
 
 func get_tile(tile_pos: Vector2i) -> MapTile:
+	return tile_lookup.get(tile_pos, null)
+
+func _get_tile_from_map_layer(tile_pos: Vector2i) -> MapTile:
 	var source_id = tiles.get_cell_source_id(tile_pos)
 	if source_id < 0:
 		return null
@@ -80,6 +84,7 @@ func assign_tile_data(tile: MapTile) -> void:
 	tile.map_manager = self
 	tile.interaction_count = tile_interact_counts.get(tile.tile_pos, 0)
 	astar_grid.set_point_weight_scale(tile.tile_pos, tile.calc_enter_cost())
+	tile_lookup[tile.tile_pos] = tile
 	
 func find_tile_data_for_scene(scene: PackedScene) -> Dictionary:
 	var tile_set = tiles.tile_set
@@ -114,7 +119,7 @@ func replace_tile(tile: MapTile, replacement: PackedScene) -> MapTile:
 		tile_info["alternative_tile"]
 	)
 	tiles.update_internals()
-	var return_tile = get_tile(tile.tile_pos)
+	var return_tile = _get_tile_from_map_layer(tile.tile_pos)
 	assign_tile_data(return_tile)
 	return_tile.visible = tile.visible
 	replaced_tile.emit(tile, return_tile)

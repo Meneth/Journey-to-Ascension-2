@@ -126,9 +126,11 @@ func _process(delta: float) -> void:
 	ticking.progress_towards_next_tick += delta
 	while ticking.progress_towards_next_tick > ticking.time_per_tick:
 		ticking.progress_towards_next_tick -= ticking.time_per_tick
-		var time_start = Time.get_ticks_msec()
+		var time_start = Time.get_ticks_usec()
 		tick()
-		print(Time.get_ticks_msec() - time_start)
+		var elapsed = time_start - Time.get_ticks_usec() - time_start
+		if elapsed > 100:
+			print(elapsed)
 
 func update_energy_bar() -> void:
 	energy_bar.value = remaining_energy
