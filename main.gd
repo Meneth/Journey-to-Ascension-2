@@ -30,6 +30,8 @@ var remaining_energy := max_energy
 var schedules: Array[ScheduleView] = []
 var energy_background: StyleBoxFlat = null
 var ticking = Ticking.new()
+var tick_times: Array[int] = []
+var tick_times_enabled = false
 
 func default_from_json_data(object: Object, data: Dictionary) -> void:
 	for key in data:
@@ -128,9 +130,29 @@ func _process(delta: float) -> void:
 		ticking.progress_towards_next_tick -= ticking.time_per_tick
 		var time_start = Time.get_ticks_usec()
 		tick()
-		var elapsed = time_start - Time.get_ticks_usec() - time_start
-		if elapsed > 100:
-			print(elapsed)
+		var elapsed = Time.get_ticks_usec() - time_start
+		tick_times.push_back(elapsed)
+
+	_print_tick_times_if_relevant()
+	
+func _print_tick_times_if_relevant() -> void:
+	if not tick_times_enabled:
+		tick_times.clear()
+		return
+
+	var print_interval = 1.0 / ticking.time_per_tick
+	if tick_times.size() < print_interval:
+		return
+	
+	var total_time = 0
+	var longest_tick = 0
+	for tick_time in tick_times:
+		total_time += tick_time
+		longest_tick = max(tick_time, longest_tick)
+	
+	print("Did %d ticks in %d us" % [tick_times.size(), total_time])
+	print("Longest tick was %d us" % longest_tick)
+	tick_times.clear()
 
 func update_energy_bar() -> void:
 	energy_bar.value = remaining_energy
