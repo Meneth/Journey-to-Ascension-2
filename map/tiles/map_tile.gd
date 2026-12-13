@@ -70,7 +70,7 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-			map_manager.play_area.select_tile(self)
+			map_manager.click_tile(self)
 
 func is_move_progress_shared() -> bool:
 	return replacement_on_entering != null

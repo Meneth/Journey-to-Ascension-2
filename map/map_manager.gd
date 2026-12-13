@@ -222,6 +222,9 @@ func get_tile_size() -> Vector2i:
 func get_half_tile_size() -> Vector2:
 	return tiles.tile_set.tile_size / 2.0
 
+func click_tile(tile: MapTile) -> void:
+	play_area.select_tile(tile)
+
 func to_json_data() -> Dictionary:
 	var dict = {
 		"tile_interact_counts": tile_interact_counts,

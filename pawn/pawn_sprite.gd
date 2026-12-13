@@ -38,3 +38,11 @@ func hide_if_only_one_pawn() -> void:
 func _on_mouse_entered() -> void:
 	if not is_on_map(): # Cuz why would we need to highlight the tile you're literally hovering?
 		pawn.schedule.map.play_area.set_destination_tile(pawn.tile)
+
+func _gui_input(event: InputEvent) -> void:
+	if not is_on_map():
+		return
+	
+	if event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			pawn.map.click_tile(pawn.tile)
