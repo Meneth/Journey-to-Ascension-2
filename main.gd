@@ -124,6 +124,9 @@ func get_speed_setting() -> int:
 func _process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
+
+	# Avoid the framerate tanking if ticks get slow. Or execution is paused by debugging or similar
+	delta = min(delta, SPEED_1_TIME_PER_TICK * 1.1) 
 	
 	ticking.progress_towards_next_tick += delta
 	while ticking.progress_towards_next_tick > ticking.time_per_tick:
