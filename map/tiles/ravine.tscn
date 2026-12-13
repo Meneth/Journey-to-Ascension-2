@@ -7,7 +7,7 @@
 display_name = "Ravine"
 description = "Impassable, but with some planks you could build a bridge over it"
 replacement_on_entering = ExtResource("2_fg8t2")
-enter_cost = 20
+enter_cost = 100
 enter_item_cost = 3
 opaque = false
 log_entry = 6

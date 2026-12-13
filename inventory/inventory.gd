@@ -103,7 +103,7 @@ func calc_strength() -> int:
 	return get_item_count(Item.WOODEN_SPEAR) * 1
 
 func calc_max_health() -> int:
-	return 100
+	return 500
 
 func can_get_more_of_item(item: Item) -> bool:
 	if not is_equipment(item):

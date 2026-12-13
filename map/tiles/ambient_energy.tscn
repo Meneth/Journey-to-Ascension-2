@@ -6,7 +6,7 @@
 [node name="AmbientEnergyTile" unique_id=2005301643 instance=ExtResource("1_u00kj")]
 display_name = "Ambient Energy"
 replacement_on_entering = ExtResource("2_u00kj")
-enter_cost = 1
+enter_cost = 5
 granted_item = 1
 opaque = false
 log_entry = 4

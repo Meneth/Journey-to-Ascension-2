@@ -8,7 +8,7 @@
 display_name = "Magical Bush"
 description = "Some day this will magically grow. For now it is just excessively expensive"
 replacement_on_entering = ExtResource("2_hxdp4")
-enter_cost = 500
+enter_cost = 2500
 log_entry = 2
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]

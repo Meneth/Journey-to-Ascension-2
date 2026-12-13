@@ -137,6 +137,9 @@ func _complete_action_affect_only_schedule(entry: ScheduleEntryData, tile: MapTi
 		progress_towards_next_solo_action -= pawn.calc_action_cost(entry, tile)
 
 func has_pending_action() -> bool:
+	if skip_tick:
+		return true
+	
 	for i in range(next_action, actions.size()):
 		var action := actions[i]
 		if pawn.is_action_legal(pawn.tile, action):

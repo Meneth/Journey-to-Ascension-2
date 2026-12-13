@@ -7,7 +7,7 @@
 [node name="Tile" unique_id=2005301643 instance=ExtResource("1_erfp7")]
 display_name = "Metal Door"
 replacement_on_entering = ExtResource("2_wwosn")
-enter_cost = 500
+enter_cost = 2500
 log_entry = 1
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]

@@ -7,7 +7,7 @@
 [node name="Tile" unique_id=2005301643 instance=ExtResource("1_jijre")]
 display_name = "Sturdy Door"
 replacement_on_entering = ExtResource("2_bhyly")
-enter_cost = 15
+enter_cost = 75
 log_entry = 1
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]

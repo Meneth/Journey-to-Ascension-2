@@ -7,7 +7,7 @@
 [node name="Tile2" unique_id=2005301643 instance=ExtResource("1_mvl3w")]
 display_name = "Pine Tree"
 replacement_on_entering = ExtResource("2_fkeeg")
-enter_cost = 50
+enter_cost = 250
 granted_item = 2
 opaque = false
 log_entry = 5

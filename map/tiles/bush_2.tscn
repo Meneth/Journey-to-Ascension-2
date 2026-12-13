@@ -7,7 +7,7 @@
 [node name="Tile" unique_id=2005301643 instance=ExtResource("1_l6e0l")]
 display_name = "Thick Bush"
 replacement_on_entering = ExtResource("2_muqv3")
-enter_cost = 40
+enter_cost = 200
 log_entry = 2
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]

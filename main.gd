@@ -5,9 +5,9 @@ extends Control
 
 const BORDER_PLAY := Color.TRANSPARENT
 const BORDER_PAUSE := Color.ORANGE
-const SPEED_1_TIME_PER_TICK: float = 0.1
-const SPEED_2_TIME_PER_TICK: float = 0.05
-const SPEED_3_TIME_PER_TICK: float = 0.03
+const SPEED_1_TIME_PER_TICK: float = 1.0 / 60.0
+const SPEED_2_TIME_PER_TICK: float = SPEED_1_TIME_PER_TICK / 2.0
+const SPEED_3_TIME_PER_TICK: float = SPEED_2_TIME_PER_TICK / 2.0
 const UiAction = ActionButton.UiAction
 
 @export var SCHEDULE_VIEW_SCENE: PackedScene
@@ -25,7 +25,7 @@ signal ui_action_triggered(action: UiAction)
 signal changed_speed()
 signal save_loaded()
 
-var max_energy := 30
+var max_energy := 150
 var remaining_energy := max_energy
 var schedules: Array[ScheduleView] = []
 var energy_background: StyleBoxFlat = null
@@ -126,7 +126,9 @@ func _process(delta: float) -> void:
 	ticking.progress_towards_next_tick += delta
 	while ticking.progress_towards_next_tick > ticking.time_per_tick:
 		ticking.progress_towards_next_tick -= ticking.time_per_tick
+		var time_start = Time.get_ticks_msec()
 		tick()
+		print(Time.get_ticks_msec() - time_start)
 
 func update_energy_bar() -> void:
 	energy_bar.value = remaining_energy
