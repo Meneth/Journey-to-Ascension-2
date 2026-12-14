@@ -24,6 +24,7 @@ class MapData:
 		_read_tile_dict(data["tile_interact_counts"], tile_interact_counts)
 		_read_tile_dict(data["uncovered_tiles"], uncovered_tiles)
 
+const MAP_COUNT = 1
 const ORIGINAL_MAP_FILE = preload("res://map/map_1.tscn")
 
 @export var selection_indicator: Control
@@ -38,13 +39,17 @@ var map: Control = null
 var tiles: TileMapLayer = null
 var tile_lookup: Dictionary[Vector2i, MapTile] = {}
 var astar_grid: AStarGrid2D = null
-var map_data: MapData = MapData.new()
+var map_datas: Array[MapData] = []
+var active_map: int = 0
 
 @onready var _viewport_rect: Rect2 = get_viewport_rect()
 
 func finish_game_startup() -> void:
 	map = $Map
 	play_area = $".."
+	for i in range(MAP_COUNT):
+		map_datas.push_back(MapData.new())
+
 	finalize_map()
 	
 func finalize_map() -> void:
@@ -69,7 +74,7 @@ func setup_astar_grid() -> void:
 	astar_grid.fill_solid_region(astar_grid.region)
 
 func _get_active_map_data() -> MapData:
-	return map_data
+	return map_datas[active_map]
 
 func get_tile(tile_pos: Vector2i) -> MapTile:
 	return tile_lookup.get(tile_pos, null)
@@ -251,7 +256,16 @@ func click_tile(tile: MapTile) -> void:
 	play_area.select_tile(tile)
 
 func to_json_data() -> Dictionary:
-	return map_data.to_json_data()
+	var serialized_maps: Array[Dictionary] = []
+	for data in map_datas:
+		serialized_maps.push_back(data.to_json_data())
+
+	var dict := {
+		"map_datas": serialized_maps,
+		"active_map": active_map,
+	}
+
+	return dict
 
 static func _read_tile_dict(data: Dictionary, out: Dictionary) -> void:
 	out.clear()
@@ -260,4 +274,9 @@ static func _read_tile_dict(data: Dictionary, out: Dictionary) -> void:
 		out[tile_key] = data[key]
 
 func from_json_data(data: Dictionary) -> void:
-	map_data.from_json_data(data)
+	map_datas.clear()
+	active_map = data["active_map"]
+	for dict in data["map_datas"]:
+		var map_data := MapData.new()
+		map_data.from_json_data(dict)
+		map_datas.push_back(map_data)
