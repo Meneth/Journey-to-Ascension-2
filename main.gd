@@ -24,6 +24,7 @@ const UiAction = ActionButton.UiAction
 signal ui_action_triggered(action: UiAction)
 signal changed_speed()
 signal save_loaded()
+signal loop_restarted()
 
 var max_energy := 150
 var remaining_energy := max_energy
@@ -113,6 +114,7 @@ func restart_loop() -> void:
 	for schedule in schedules:
 		schedule.restart()
 	update_energy_bar()
+	loop_restarted.emit()
 
 func get_speed_setting() -> int:
 	if ticking.time_per_tick == SPEED_1_TIME_PER_TICK:
@@ -211,6 +213,7 @@ func _on_pawn_created(pawn: Pawn, index: int) -> void:
 	schedules.append(schedule_view)
 	schedule_view.set_schedule(pawn.schedule)
 	schedule_view.schedule_clicked.connect(_on_schedule_clicked)
+	
 	pawn.pawn_died.connect(schedule_view._on_pawn_died)
 
 	var log_view := SCHEDULE_LOG_VIEW_SCENE.instantiate() as ScheduleLogView

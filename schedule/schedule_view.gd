@@ -30,6 +30,7 @@ func set_schedule(new_schedule: Schedule) -> void:
 	schedule = new_schedule
 	schedule.action_added.connect(_on_schedule_action_added)
 	schedule.action_removed.connect(_on_schedule_action_removed)
+	schedule.main.loop_restarted.connect(_recreate_entries)
 	call_deferred("_update_input_indicator")
 
 func _on_schedule_action_added(_entry: ScheduleEntryData, _index: int) -> void:
@@ -45,7 +46,7 @@ func _recreate_entries() -> void:
 	entries.clear()
 
 	var run_length: int = 0
-	var data := schedule.actions
+	var data := schedule.get_actions()
 	for i in range(data.size()):
 		var entry := data[i]
 		run_length += 1
@@ -90,7 +91,7 @@ func _update_input_indicator() -> void:
 	if entries.is_empty():
 		return
 
-	if schedule.selected_index == schedule.actions.size():
+	if schedule.selected_index == schedule.get_actions().size():
 		input_indicator.position += entries[-1].position
 		input_indicator.position.x += entries[-1].get_rect().size.x
 		input_indicator.position.x += schedule_hbox.get("theme_override_constants/separation")

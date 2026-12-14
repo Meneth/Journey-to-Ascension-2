@@ -41,7 +41,7 @@ func _on_action_added(entry: ScheduleEntryData, _index: int, schedule: Schedule)
 func _on_action_removed(_index: int, schedule: Schedule) -> void:
 	var new_index := schedule.selected_index - 1 # -1 since we want the one before the cursor
 	if new_index >= 0:
-		var entry := schedule.actions[new_index]
+		var entry := schedule.get_actions()[new_index]
 		set_destination(entry, schedule)
 	else:
 		_hide_destination()

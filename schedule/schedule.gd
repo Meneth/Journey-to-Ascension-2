@@ -42,7 +42,28 @@ class ScheduleEntryData:
 	var action: Action = Action.UP
 	var target_tile: Vector2i = Vector2i.MIN
 
-var actions: Array[ScheduleEntryData] = []
+class MapData:
+	var actions: Array[ScheduleEntryData] = []
+
+	func to_json_data() -> Dictionary:
+		var serialized_entries: Array[Dictionary] = []
+		for entry in actions:
+			serialized_entries.push_back({"action": entry.action, "target_tile": entry.target_tile})
+
+		var dict = {
+			"actions": serialized_entries
+		}
+
+		return dict
+	
+	func from_json_data(data: Dictionary) -> void:
+		for entry in data["actions"]:
+			var action := ScheduleEntryData.new()
+			action.action = entry["action"]
+			action.target_tile = str_to_var("Vector2i" + entry["target_tile"])
+			actions.push_back(action)
+
+var map_datas: Array[MapData] = []
 var action_log: Array[ScheduleLogEntryData] = []
 var next_action: int = 0
 var progress_towards_next_solo_action: int = 0
@@ -60,6 +81,8 @@ signal combat_tick(tile: MapTile, pawn: Pawn)
 signal log_updated()
 
 func _ready() -> void:
+	for i in range(MapManager.MAP_COUNT):
+		map_datas.push_back(MapData.new())
 	pawn.pawn_manager.shared_action_completed.connect(_on_shared_action_completed)
 	main.ui_action_triggered.connect(_on_ui_action_triggered)
 
@@ -74,7 +97,7 @@ func tick(energy_per_tick: int) -> void:
 		_add_to_log(ScheduleLogEntryType.WAIT, energy_per_tick)
 		return
 
-	var action_entry := actions[next_action]
+	var action_entry := get_actions()[next_action]
 	var tile := get_next_target_tile(pawn.tile, action_entry)
 	_add_to_log_helper(action_entry, tile)
 
@@ -91,6 +114,12 @@ func tick(energy_per_tick: int) -> void:
 
 	if finished:
 		complete_action(tile)
+
+func _get_active_map_data() -> MapData:
+	return map_datas[map.active_map]
+
+func get_actions() -> Array[ScheduleEntryData]:
+	return _get_active_map_data().actions
 
 func _add_to_log_helper(entry: ScheduleEntryData, tile: MapTile) -> void:
 	if entry.action == Action.INTERACT:
@@ -111,11 +140,11 @@ func _skip_illegal_actions() -> void:
 	if not has_actions_left():
 		return
 
-	while next_action < actions.size() and not pawn.is_action_legal(pawn.tile, actions[next_action]):
+	while next_action < get_actions().size() and not pawn.is_action_legal(pawn.tile, get_actions()[next_action]):
 		next_action += 1
 
 func complete_action(tile: MapTile):
-	var action_entry := actions[next_action]
+	var action_entry := get_actions()[next_action]
 	action_completed.emit(action_entry)
 	_complete_action_affect_only_schedule(action_entry, tile)
 	if is_shared_task(action_entry, tile):
@@ -140,8 +169,8 @@ func has_pending_action() -> bool:
 	if skip_tick:
 		return true
 	
-	for i in range(next_action, actions.size()):
-		var action := actions[i]
+	for i in range(next_action, get_actions().size()):
+		var action := get_actions()[i]
 		if pawn.is_action_legal(pawn.tile, action):
 			return pawn.is_action_executable(pawn.tile, action) or action.action == Action.SYNC
 
@@ -149,10 +178,10 @@ func has_pending_action() -> bool:
 
 func get_next_action() -> ScheduleEntryData:
 	assert(has_actions_left(), "Trying to get action when there's no next one")
-	return actions[next_action]
+	return get_actions()[next_action]
 
 func has_actions_left() -> bool:
-	return next_action < actions.size()
+	return next_action < get_actions().size()
 
 func _get_target_tile_internal(from_tile: MapTile, entry: ScheduleEntryData, final_destination: bool) -> MapTile:
 	var target_tile: MapTile = null
@@ -194,10 +223,10 @@ func should_repeat_action(entry: ScheduleEntryData) -> bool:
 	return false
 
 func _erase_at(index: int) -> void:
-	if index < 0 or index >= actions.size():
+	if index < 0 or index >= get_actions().size():
 		return
 
-	actions.remove_at(index)
+	get_actions().remove_at(index)
 	if next_action > index:
 		next_action -= 1
 	if selected_index > index:
@@ -236,7 +265,7 @@ func _add_action(action: Action, tile_pos: Vector2i) -> void:
 	entry.action = action
 	entry.target_tile = tile_pos
 
-	actions.insert(selected_index, entry)
+	get_actions().insert(selected_index, entry)
 
 	var old_selection = selected_index
 	if selected_index < next_action:
@@ -262,7 +291,7 @@ func is_active() -> bool:
 	return has_pending_action() or is_syncing()
 
 func is_syncing() -> bool:
-	return next_action < actions.size() and actions[next_action].action == Action.SYNC
+	return next_action < get_actions().size() and get_actions()[next_action].action == Action.SYNC
 
 func restart(new_map: MapManager) -> void:
 	next_action = 0
@@ -274,7 +303,7 @@ func restart(new_map: MapManager) -> void:
 func find_destination(destination_entry: ScheduleEntryData) -> MapTile:
 	var tile := map.spawn_location
 
-	for entry in actions:
+	for entry in get_actions():
 		if not pawn.is_action_legal(tile, entry):
 			continue
 		tile = get_final_target_tile(tile, entry)
@@ -297,7 +326,7 @@ func is_shared_task(entry: ScheduleEntryData, tile: MapTile) -> bool:
 	return true
 
 func set_progress(progress: int) -> void:
-	var entry := actions[next_action]
+	var entry := get_actions()[next_action]
 	var tile := get_next_target_tile(pawn.tile, entry)
 	var shared_task := is_shared_task(entry, tile)
 	if shared_task:
@@ -306,7 +335,7 @@ func set_progress(progress: int) -> void:
 		progress_towards_next_solo_action = progress
 
 func get_progress() -> int:
-	var entry := actions[next_action]
+	var entry := get_actions()[next_action]
 	var tile := get_next_target_tile(pawn.tile, entry)
 	var shared_task := is_shared_task(entry, tile)
 	var progress: int = tile.action_progress if shared_task else progress_towards_next_solo_action
@@ -319,7 +348,7 @@ func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, other
 	if not has_actions_left():
 		return
 
-	var our_action := actions[next_action]
+	var our_action := get_actions()[next_action]
 	var our_target_tile := get_next_target_tile(pawn.tile, our_action)
 	if not our_target_tile:
 		return
@@ -340,22 +369,22 @@ func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, other
 		action_completed.emit(our_action)
 
 func to_json_data() -> Dictionary:
-	var serialized_entries: Array[Dictionary] = []
-	for entry in actions:
-		serialized_entries.push_back({"action": entry.action, "target_tile": entry.target_tile})
+	var serialized_schedules: Array[Dictionary] = []
+	for data in map_datas:
+		serialized_schedules.push_back(data.to_json_data())
 
-	var dict = {
-		"actions": serialized_entries
+	var dict := {
+		"map_datas": serialized_schedules,
 	}
 
 	return dict
 
 func from_json_data(data: Dictionary) -> void:
-	selected_index = 0 # Ensure adding actions doesn't error
-	for entry in data["actions"]:
-		_add_action(entry["action"], str_to_var("Vector2i" + entry["target_tile"]))
-	
-	selected_index = -1
+	map_datas.clear()
+	for dict in data["map_datas"]:
+		var map_data := MapData.new()
+		map_data.from_json_data(dict)
+		map_datas.push_back(map_data)
 
 func is_selected() -> bool:
 	return selected_index >= 0
