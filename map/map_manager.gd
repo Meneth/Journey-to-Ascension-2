@@ -2,14 +2,22 @@ class_name MapManager
 
 extends Control
 
+const ScheduleEntryData = Schedule.ScheduleEntryData
+
 class MapData:
 	var tile_interact_counts: Dictionary[Vector2i, int] = {}
 	var uncovered_tiles: Dictionary[Vector2i, bool] = {}
+	var best_paths: Dictionary[Vector2i, StoredSchedules] = {}
 
 	func to_json_data() -> Dictionary:
+		var serialized_paths : Dictionary = {}
+		for tile_id in best_paths.keys():
+			serialized_paths[tile_id] = best_paths[tile_id].to_json_data()
+
 		var dict = {
 			"tile_interact_counts": tile_interact_counts,
 			"uncovered_tiles": uncovered_tiles,
+			"best_paths": serialized_paths,
 		}
 
 		return dict
@@ -24,12 +32,49 @@ class MapData:
 		_read_tile_dict(data["tile_interact_counts"], tile_interact_counts)
 		_read_tile_dict(data["uncovered_tiles"], uncovered_tiles)
 
+		best_paths.clear()
+		var best_paths_dict := {}
+		_read_tile_dict(data["best_paths"], best_paths_dict)
+		for tile_id in best_paths_dict.keys():
+			var schedules = StoredSchedules.new()
+			schedules.from_json_data(best_paths_dict[tile_id])
+			best_paths[tile_id] = schedules
+
+
+class StoredSchedules:
+	var schedules: Array[Schedule] = []
+	var total_cost: int = 0
+	var num_pawns: int = 0
+
+	func to_json_data() -> Dictionary:
+		var serialized_schedules: Array[Dictionary] = []
+		for schedule in schedules:
+			serialized_schedules.push_back(schedule.to_json_data())
+
+		var dict = {
+			"total_cost": total_cost,
+			"num_pawns": num_pawns,
+			"schedules": serialized_schedules,
+		}
+		return dict
+
+	func from_json_data(data: Dictionary) -> void:
+		total_cost = data["total_cost"]
+		num_pawns = data["num_pawns"]
+		schedules.clear()
+
+		for schedule_json in data["schedules"]:
+			var schedule = Schedule.new()
+			schedule.from_json_data(schedule_json)
+			schedules.push_back(schedule)
+
 const MAPS: Array[PackedScene] = [
 	preload("res://map/map_1.tscn"),
 	preload("res://map/map_2.tscn"),
 ]
 
 @export var selection_indicator: Control
+@export var pawn_manager: PawnManager
 
 signal entered_tile(tile: MapTile)
 signal tile_interacted_with(tile: MapTile)
@@ -50,6 +95,7 @@ var active_map: int = 0
 
 func _ready() -> void:
 	tile_interacted_with.connect(_on_tile_interacted_with)
+	entered_tile.connect(_on_entered_tile)
 
 func finish_game_startup() -> void:
 	map = $Map
@@ -278,6 +324,30 @@ func _go_to_next_map():
 	_load_map()
 	went_to_next_map.emit()
 
+func _get_best_schedules_to_tile(tile: MapTile) -> StoredSchedules:
+	return _get_active_map_data().best_paths.get(tile.tile_pos, null)
+
+func _on_entered_tile(tile: MapTile):
+	if tile.max_energy_granted <= 0:
+		return
+
+	var pawns_in_tile := pawn_manager.get_pawns_in_tile(tile).size()
+	var cost := play_area.main.max_energy - play_area.main.remaining_energy
+	cost *= pawn_manager.pawn_count
+	cost -= tile.action_progress
+	var existing_schedules := _get_best_schedules_to_tile(tile)
+	if existing_schedules:
+		if pawns_in_tile < existing_schedules.num_pawns:
+			return
+		elif pawns_in_tile == existing_schedules.num_pawns and cost <= existing_schedules.total_cost:
+			return
+	
+	var new_schedules = StoredSchedules.new()
+	new_schedules.total_cost = cost
+	new_schedules.num_pawns = pawns_in_tile
+	for pawn in pawn_manager.pawns:
+		new_schedules.schedules.push_back(pawn.schedule)
+	_get_active_map_data().best_paths[tile.tile_pos] = new_schedules
 
 func to_json_data() -> Dictionary:
 	var serialized_maps: Array[Dictionary] = []
