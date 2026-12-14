@@ -153,4 +153,4 @@ func _on_tile_selected(tile: MapTile) -> void:
 		disabled = tile == null or not tile.is_traverisble()
 	elif action == UiAction.LOAD_BEST_PATH:
 		var map := main.play_area.map
-		disabled = tile == null or map._get_best_schedules_to_tile(tile) == null
+		disabled = tile == null or map.get_best_schedules_to_tile(tile) == null

@@ -178,6 +178,19 @@ func _add_pathfinding_tooltip() -> void:
 		_add_blank_line()
 		_add_paragraph("Energy needed for Pawn %d to get here: %d" % [pawn_.index + 1, path_cost])
 
+func _add_best_path_tooltip() -> void:
+	var path := main.play_area.map.get_best_schedules_to_tile(tile)
+	if not path:
+		return
+	
+	var cost_per_pawn : int = ceil(float(path.total_cost) / path.num_pawns_available)
+	var remaining_energy = main.max_energy - cost_per_pawn
+	if main.play_area.pawn_manager.pawn_count == 1:
+		_add_paragraph("Stored path gets to this tile with %d energy remaining" % remaining_energy)
+	else:
+		_add_paragraph("Stored path gets %d Pawns to this tile with %d energy remaining" % [path.num_pawns, remaining_energy])
+	_add_paragraph("You can load that path by selecting the path then using the 'Load best path to tile' button")
+
 func _add_tile_tooltip() -> void:
 	_add_header(tile.display_name)
 	if !tile.description.is_empty():
@@ -200,6 +213,7 @@ func _add_tile_tooltip() -> void:
 
 	_add_interaction_rewards_tooltip()
 	_add_pathfinding_tooltip()
+	_add_best_path_tooltip()
 
 	for pawn_ in main.play_area.pawn_manager.get_pawns_in_tile(tile):
 		_add_blank_line()

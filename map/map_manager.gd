@@ -45,6 +45,7 @@ class StoredSchedules:
 	var schedules: Array[Schedule] = []
 	var total_cost: int = 0
 	var num_pawns: int = 0
+	var num_pawns_available: int = 1
 
 	func to_json_data() -> Dictionary:
 		var serialized_schedules: Array[Dictionary] = []
@@ -54,6 +55,7 @@ class StoredSchedules:
 		var dict = {
 			"total_cost": total_cost,
 			"num_pawns": num_pawns,
+			"num_pawns_available": num_pawns,
 			"schedules": serialized_schedules,
 		}
 		return dict
@@ -61,6 +63,7 @@ class StoredSchedules:
 	func from_json_data(data: Dictionary) -> void:
 		total_cost = data["total_cost"]
 		num_pawns = data["num_pawns"]
+		num_pawns = data["num_pawns_available"]
 		schedules.clear()
 
 		for schedule_json in data["schedules"]:
@@ -324,7 +327,7 @@ func _go_to_next_map():
 	_load_map()
 	went_to_next_map.emit()
 
-func _get_best_schedules_to_tile(tile: MapTile) -> StoredSchedules:
+func get_best_schedules_to_tile(tile: MapTile) -> StoredSchedules:
 	return _get_active_map_data().best_paths.get(tile.tile_pos, null)
 
 func _on_entered_tile(tile: MapTile):
@@ -335,7 +338,7 @@ func _on_entered_tile(tile: MapTile):
 	var cost := play_area.main.max_energy - play_area.main.remaining_energy
 	cost *= pawn_manager.pawn_count
 	cost -= tile.action_progress
-	var existing_schedules := _get_best_schedules_to_tile(tile)
+	var existing_schedules := get_best_schedules_to_tile(tile)
 	if existing_schedules:
 		if pawns_in_tile < existing_schedules.num_pawns:
 			return
@@ -345,6 +348,7 @@ func _on_entered_tile(tile: MapTile):
 	var new_schedules = StoredSchedules.new()
 	new_schedules.total_cost = cost
 	new_schedules.num_pawns = pawns_in_tile
+	new_schedules.num_pawns_available = pawn_manager.pawn_count
 	for pawn in pawn_manager.pawns:
 		new_schedules.schedules.push_back(pawn.schedule)
 	_get_active_map_data().best_paths[tile.tile_pos] = new_schedules

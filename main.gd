@@ -231,7 +231,7 @@ func trigger_action(action: UiAction) -> void:
 	ui_action_triggered.emit(action)
 
 func load_best_path() -> void:
-	var path = play_area.map._get_best_schedules_to_tile(play_area.selected_tile)
+	var path = play_area.map.get_best_schedules_to_tile(play_area.selected_tile)
 	var pawns = play_area.pawn_manager.pawns
 	assert(path != null, "No path found")
 	for i in range(path.schedules.size()):
