@@ -20,6 +20,7 @@ enum UiAction {
 	UNPAUSE,
 	RESTART,
 	WAIT_WHEN_DONE,
+	LOAD_BEST_PATH,
 	NONE
 }
 
@@ -62,6 +63,7 @@ const ICONS := {
 	UiAction.UNPAUSE: preload("res://icons/unpause.png"),
 	UiAction.RESTART: preload("res://icons/restart.png"),
 	UiAction.WAIT_WHEN_DONE: preload("res://icons/wait_when_done.png"),
+	UiAction.LOAD_BEST_PATH: preload("res://icons/load.png"),
 }
 
 const LABELS := {
@@ -96,6 +98,9 @@ func _update_action() -> void:
 	if LABELS.has(action):
 		text = LABELS[action]
 
+	if not EVENTS.has(action):
+		return
+	
 	var keys = InputMap.action_get_events(EVENTS[action])
 	var new_shortcut := Shortcut.new()
 	for key in keys:
@@ -117,7 +122,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	
-	if action == UiAction.PATHFIND:
+	if action == UiAction.PATHFIND or action == UiAction.LOAD_BEST_PATH:
 		main.play_area.tile_selected.connect(_on_tile_selected)
 		disabled = true
 	
@@ -140,4 +145,12 @@ func _on_changed_speed() -> void:
 	_update_action()
 
 func _on_tile_selected(tile: MapTile) -> void:
-	disabled = tile == null or not tile.is_traverisble()
+	if not tile:
+		disabled = true
+		return
+
+	if action == UiAction.PATHFIND:
+		disabled = tile == null or not tile.is_traverisble()
+	elif action == UiAction.LOAD_BEST_PATH:
+		var map := main.play_area.map
+		disabled = tile == null or map._get_best_schedules_to_tile(tile) == null

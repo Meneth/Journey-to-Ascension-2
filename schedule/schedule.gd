@@ -404,3 +404,9 @@ func _on_went_to_next_map() -> void:
 	restart()
 	selected_index = get_actions().size() if pawn.index == 0 else -1
 	actions_replaced.emit()
+
+func copy_from_schedule(other: Schedule) -> void:
+	map_datas = other.map_datas
+	restart()
+	selected_index = get_actions().size() if pawn.index == 0 else -1
+	actions_replaced.emit()

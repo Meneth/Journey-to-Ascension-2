@@ -196,6 +196,8 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 			restart_loop()
 		UiAction.WAIT_WHEN_DONE:
 			ticking.wait_when_any_done = not ticking.wait_when_any_done
+		UiAction.LOAD_BEST_PATH:
+			load_best_path()
 
 func _on_schedule_clicked(clicked_schedule: ScheduleView) -> void:
 	if Input.is_action_pressed("multi_select_schedules"):
@@ -227,6 +229,18 @@ func _on_pawn_count_increased() -> void:
 
 func trigger_action(action: UiAction) -> void:
 	ui_action_triggered.emit(action)
+
+func load_best_path() -> void:
+	var path = play_area.map._get_best_schedules_to_tile(play_area.selected_tile)
+	var pawns = play_area.pawn_manager.pawns
+	assert(path != null, "No path found")
+	for i in range(path.schedules.size()):
+		pawns[i].schedule.copy_from_schedule(path.schedules[i])
+	
+	for i in range(path.schedules.size(), pawns.size()):
+		pawns[i].schedule.copy_from_schedule(path.schedules[-1])
+	
+	restart_loop()
 
 func to_json_data() -> Dictionary:
 	var dict = {
@@ -267,7 +281,6 @@ func load_game() -> void:
 	var parse_result := json.parse(json_string)
 	if parse_result == OK:
 		from_json_data(json.data)
-	
 	
 	save_loaded.emit()
 

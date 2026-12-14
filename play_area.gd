@@ -28,6 +28,7 @@ func tick(energy_per_tick: int) -> void:
 
 func start_loop() -> void:
 	selected_tile = null
+	tile_selected.emit()
 	$SelectionIndicator.visible = false
 	pawn_manager.start_loop()
 

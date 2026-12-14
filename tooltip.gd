@@ -34,6 +34,7 @@ const ACTION_HEADERS := {
 	UiAction.UNPAUSE: "Unpause schedule execution",
 	UiAction.RESTART: "Restart loop",
 	UiAction.WAIT_WHEN_DONE: "Wait when any Pawn is out of actions",
+	UiAction.LOAD_BEST_PATH: "Load best path to tile",
 }
 
 static func _create_panel() -> Tooltip:
@@ -238,10 +239,15 @@ func _add_action_button_tooltip() -> void:
 
 	match action_button.action:
 		UiAction.PATHFIND:
-			_add_paragraph("Disabled - No traversible tile selected")
+			if action_button.disabled:
+				_add_paragraph("Disabled - No traversible tile selected")
 		UiAction.WAIT_WHEN_DONE:
 			_add_paragraph("When enabled, schedule execution pauses if any pawn has nothing to do, thus no Energy is used until you give the finished Pawn(s) more actions")
 			_add_paragraph("Currently enabled" if action_button.selected else "Currently disabled")
+		UiAction.LOAD_BEST_PATH:
+			_add_paragraph("Loads the best path to the selected Mana tile, and restarts the loop")
+			if action_button.disabled:
+				_add_paragraph("Disabled - No Mana tile selected, or said Mana tile has no recorded path")
 
 func _generate_tooltip() -> void:
 	text.clear()
