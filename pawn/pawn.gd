@@ -21,7 +21,9 @@ func _ready() -> void:
 	schedule = SCHEDULE_SCENE.instantiate()
 	schedule.pawn = self
 	schedule.main = main
+	schedule.map = map
 	schedule.action_completed.connect(_on_action_completed)
+	map.went_to_next_map.connect(_on_went_to_next_map)
 	add_child(schedule)
 
 func tick(energy_per_tick: int) -> void:
@@ -36,12 +38,11 @@ func set_tile(new_tile: MapTile) -> void:
 	tile = new_tile
 	position = tile.position - map.get_half_tile_size()
 
-func restart(new_map: MapManager, max_health: int) -> void:
-	map = new_map
+func restart(max_health: int) -> void:
 	health = max_health
 	set_tile(map.spawn_location)
 	sprite.set_alive(true)
-	schedule.restart(new_map)
+	schedule.restart()
 
 func _is_syncing() -> bool:
 	return schedule.is_syncing()
@@ -105,6 +106,8 @@ func take_damage(damage: float) -> void:
 		sprite.set_alive(false)
 		pawn_died.emit(self)
 
+func _on_went_to_next_map() -> void:
+	set_tile(map.spawn_location)
 
 func to_json_data() -> Dictionary:
 	var dict = {

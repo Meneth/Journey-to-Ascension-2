@@ -24,14 +24,18 @@ class MapData:
 		_read_tile_dict(data["tile_interact_counts"], tile_interact_counts)
 		_read_tile_dict(data["uncovered_tiles"], uncovered_tiles)
 
-const MAP_COUNT = 1
-const ORIGINAL_MAP_FILE = preload("res://map/map_1.tscn")
+const MAPS: Array[PackedScene] = [
+	preload("res://map/map_1.tscn"),
+	preload("res://map/map_2.tscn"),
+]
 
 @export var selection_indicator: Control
 
 signal entered_tile(tile: MapTile)
-signal tile_interacted_with()
+signal tile_interacted_with(tile: MapTile)
 signal replaced_tile(old_tile: MapTile, new_tile: MapTile)
+signal went_to_next_map()
+signal loaded_map()
 
 var play_area: PlayArea = null
 var spawn_location: MapTile = null
@@ -44,15 +48,19 @@ var active_map: int = 0
 
 @onready var _viewport_rect: Rect2 = get_viewport_rect()
 
+func _ready() -> void:
+	tile_interacted_with.connect(_on_tile_interacted_with)
+
 func finish_game_startup() -> void:
 	map = $Map
 	play_area = $".."
-	for i in range(MAP_COUNT):
+	for i in range(MAPS.size()):
 		map_datas.push_back(MapData.new())
 
 	finalize_map()
 	
 func finalize_map() -> void:
+	tile_lookup.clear()
 	tiles = map.get_node("TileMapLayer")
 	var spawn = map.get_node("SpawnLocation")
 	spawn.visible = false
@@ -61,6 +69,7 @@ func finalize_map() -> void:
 	assign_tile_datas()
 	spawn_location = get_tile(tiles.local_to_map(spawn.position))
 	uncover_tiles_around(spawn_location, false) # After assign_tile_data as we don't have tile_pos yet
+	loaded_map.emit()
 	
 func setup_astar_grid() -> void:
 	astar_grid = AStarGrid2D.new()
@@ -154,13 +163,17 @@ func replace_tile(tile: MapTile, replacement: PackedScene) -> MapTile:
 	replaced_tile.emit(tile, return_tile)
 	return return_tile
 
-func restart_loop() -> void:
-	var fresh_map = ORIGINAL_MAP_FILE.instantiate()
+func _load_map() -> void:
+	var fresh_map = MAPS[active_map].instantiate()
 	add_child(fresh_map)
 	move_child(fresh_map, map.get_index())
 	map.queue_free()
 	map = fresh_map
 	finalize_map()
+
+func restart_loop() -> void:
+	active_map = 0
+	_load_map()
 
 func try_move_to(pawn: Pawn, tile: MapTile) -> void:
 	if !tile or !tile.is_traverisble():
@@ -255,6 +268,17 @@ func get_half_tile_size() -> Vector2:
 func click_tile(tile: MapTile) -> void:
 	play_area.select_tile(tile)
 
+func _on_tile_interacted_with(tile: MapTile) -> void:
+	if tile.go_to_next_map:
+		_go_to_next_map()
+
+func _go_to_next_map():
+	assert(active_map < MAPS.size())
+	active_map += 1
+	_load_map()
+	went_to_next_map.emit()
+
+
 func to_json_data() -> Dictionary:
 	var serialized_maps: Array[Dictionary] = []
 	for data in map_datas:
@@ -280,3 +304,6 @@ func from_json_data(data: Dictionary) -> void:
 		var map_data := MapData.new()
 		map_data.from_json_data(dict)
 		map_datas.push_back(map_data)
+	
+	for i in range(map_datas.size(), MapManager.MAPS.size()):
+		map_datas.push_back(MapData.new())

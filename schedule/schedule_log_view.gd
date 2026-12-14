@@ -40,7 +40,4 @@ func _on_log_updated() -> void:
 	# Ensure that tooltips update as the log moves around
 	var mouse := get_global_mouse_position()
 	if get_global_rect().has_point(mouse):
-		var ev := InputEventMouseMotion.new()
-		ev.position = get_viewport().get_mouse_position()
-		ev.global_position = ev.position
-		Input.parse_input_event(ev)
+		Tooltip.cause_tooltip_refresh(get_viewport())

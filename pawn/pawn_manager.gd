@@ -34,7 +34,7 @@ func finish_game_startup() -> void:
 
 func start_loop() -> void:
 	for pawn in pawns:
-		pawn.restart(map, play_area.inventory.calc_max_health())
+		pawn.restart(play_area.inventory.calc_max_health())
 
 func tick(energy_per_tick: int) -> void:
 	if not is_active:
@@ -79,8 +79,9 @@ func create_pawn() -> void:
 	pawn.pawn_manager = self
 	pawn.main = play_area.main
 	pawns.push_back(pawn)
+	pawn.map = map
 	add_child(pawn)
-	pawn.restart(map, play_area.inventory.calc_max_health())
+	pawn.restart(play_area.inventory.calc_max_health())
 	pawn.set_index(pawns.size() - 1)
 	pawn.schedule.shared_action_completed.connect(_on_shared_action_completed)
 	pawn.schedule.combat_tick.connect(_on_combat_tick)

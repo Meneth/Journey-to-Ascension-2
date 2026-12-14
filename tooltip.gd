@@ -77,6 +77,7 @@ func _ready() -> void:
 	main = get_node("/root/Main")
 	ticking = main.ticking
 	_generate_tooltip()
+	main.play_area.map.loaded_map.connect(_on_loaded_map)
 
 func _add_paragraph(string: String) -> void:
 	text.push_paragraph(HORIZONTAL_ALIGNMENT_LEFT)
@@ -141,6 +142,8 @@ func _add_interaction_rewards_tooltip() -> void:
 		lines.append("Increases Energy by %d" % tile.energy_granted)
 	if tile.spawn_pawn:
 		lines.append("Creates another Pawn")
+	if tile.go_to_next_map:
+		lines.append("Takes you to the next map")
 
 	if lines.is_empty():
 		return
@@ -257,3 +260,14 @@ func _generate_tooltip() -> void:
 
 func _process(_delta: float) -> void:
 	_generate_tooltip()
+
+static func cause_tooltip_refresh(viewport: Viewport) -> void:
+	var ev := InputEventMouseMotion.new()
+	ev.position = viewport.get_mouse_position()
+	ev.global_position = ev.position
+	Input.parse_input_event(ev)
+
+func _on_loaded_map() -> void:
+	print("Reloading")
+	process_mode = Node.PROCESS_MODE_DISABLED
+	cause_tooltip_refresh(get_viewport())

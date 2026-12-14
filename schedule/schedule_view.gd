@@ -31,6 +31,7 @@ func set_schedule(new_schedule: Schedule) -> void:
 	schedule.action_added.connect(_on_schedule_action_added)
 	schedule.action_removed.connect(_on_schedule_action_removed)
 	schedule.main.loop_restarted.connect(_recreate_entries)
+	schedule.actions_replaced.connect(_recreate_entries)
 	call_deferred("_update_input_indicator")
 
 func _on_schedule_action_added(_entry: ScheduleEntryData, _index: int) -> void:

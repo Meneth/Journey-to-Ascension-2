@@ -76,15 +76,17 @@ var skip_tick: bool = false
 signal action_added(action: ScheduleEntryData, index: int)
 signal action_removed(index: int)
 signal action_completed(action: ScheduleEntryData)
+signal actions_replaced()
 signal shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn)
 signal combat_tick(tile: MapTile, pawn: Pawn)
 signal log_updated()
 
 func _ready() -> void:
-	for i in range(MapManager.MAP_COUNT):
+	for i in range(MapManager.MAPS.size()):
 		map_datas.push_back(MapData.new())
 	pawn.pawn_manager.shared_action_completed.connect(_on_shared_action_completed)
 	main.ui_action_triggered.connect(_on_ui_action_triggered)
+	map.went_to_next_map.connect(_on_went_to_next_map)
 
 func tick(energy_per_tick: int) -> void:
 	if skip_tick:
@@ -293,10 +295,9 @@ func is_active() -> bool:
 func is_syncing() -> bool:
 	return next_action < get_actions().size() and get_actions()[next_action].action == Action.SYNC
 
-func restart(new_map: MapManager) -> void:
+func restart() -> void:
 	next_action = 0
 	progress_towards_next_solo_action = 0
-	map = new_map
 	action_log.clear()
 	log_updated.emit()
 
@@ -386,6 +387,9 @@ func from_json_data(data: Dictionary) -> void:
 		map_data.from_json_data(dict)
 		map_datas.push_back(map_data)
 
+	for i in range(map_datas.size(), MapManager.MAPS.size()):
+		map_datas.push_back(MapData.new())
+
 func is_selected() -> bool:
 	return selected_index >= 0
 
@@ -395,3 +399,8 @@ func calc_log_total_cost() -> int:
 		cost += entry.energy_use
 	
 	return cost
+
+func _on_went_to_next_map() -> void:
+	restart()
+	selected_index = get_actions().size() if pawn.index == 0 else -1
+	actions_replaced.emit()
