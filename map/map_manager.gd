@@ -2,6 +2,28 @@ class_name MapManager
 
 extends Control
 
+class MapData:
+	var tile_interact_counts: Dictionary[Vector2i, int] = {}
+	var uncovered_tiles: Dictionary[Vector2i, bool] = {}
+
+	func to_json_data() -> Dictionary:
+		var dict = {
+			"tile_interact_counts": tile_interact_counts,
+			"uncovered_tiles": uncovered_tiles,
+		}
+
+		return dict
+
+	static func _read_tile_dict(data: Dictionary, out: Dictionary) -> void:
+		out.clear()
+		for key in data:
+			var tile_key: Vector2i = str_to_var("Vector2i" + key)
+			out[tile_key] = data[key]
+
+	func from_json_data(data: Dictionary) -> void:
+		_read_tile_dict(data["tile_interact_counts"], tile_interact_counts)
+		_read_tile_dict(data["uncovered_tiles"], uncovered_tiles)
+
 const ORIGINAL_MAP_FILE = preload("res://map/map_1.tscn")
 
 @export var selection_indicator: Control
@@ -16,9 +38,8 @@ var map: Control = null
 var tiles: TileMapLayer = null
 var tile_lookup: Dictionary[Vector2i, MapTile] = {}
 var astar_grid: AStarGrid2D = null
+var map_data: MapData = MapData.new()
 
-var tile_interact_counts: Dictionary[Vector2i, int] = {}
-var uncovered_tiles: Dictionary[Vector2i, bool] = {}
 @onready var _viewport_rect: Rect2 = get_viewport_rect()
 
 func finish_game_startup() -> void:
@@ -46,6 +67,9 @@ func setup_astar_grid() -> void:
 	astar_grid.update()
 
 	astar_grid.fill_solid_region(astar_grid.region)
+
+func _get_active_map_data() -> MapData:
+	return map_data
 
 func get_tile(tile_pos: Vector2i) -> MapTile:
 	return tile_lookup.get(tile_pos, null)
@@ -75,14 +99,14 @@ func assign_tile_datas() -> void:
 		var tile = child as MapTile
 		assign_tile_data(tile)
 	
-	for tile in uncovered_tiles.keys():
+	for tile in _get_active_map_data().uncovered_tiles.keys():
 		uncover_tile(get_tile(tile))
 
 func assign_tile_data(tile: MapTile) -> void:
 	tile.tile_pos = tiles.local_to_map(tile.position)
 	tile.visible = false
 	tile.map_manager = self
-	tile.interaction_count = tile_interact_counts.get(tile.tile_pos, 0)
+	tile.interaction_count = _get_active_map_data().tile_interact_counts.get(tile.tile_pos, 0)
 	astar_grid.set_point_weight_scale(tile.tile_pos, tile.calc_enter_cost())
 	tile_lookup[tile.tile_pos] = tile
 	
@@ -147,6 +171,7 @@ func try_move_to(pawn: Pawn, tile: MapTile) -> void:
 	entered_tile.emit(tile)
 
 func interact_with(_pawn: Pawn, tile: MapTile) -> void:
+	var tile_interact_counts := _get_active_map_data().tile_interact_counts
 	tile_interact_counts[tile.tile_pos] = tile_interact_counts.get(tile.tile_pos, 0) + 1
 	tile.interaction_count += 1
 
@@ -171,7 +196,7 @@ func uncover_tiles_around(tile: MapTile, is_repeat: bool) -> void:
 	apply_fit_transform(get_uncovered_bounds())
 
 func uncover_tile(tile: MapTile) -> void:
-	uncovered_tiles[tile.tile_pos] = true
+	_get_active_map_data().uncovered_tiles[tile.tile_pos] = true
 	tile.visible = true
 	if tile.is_traverisble():
 		astar_grid.set_point_solid(tile.tile_pos, false)
@@ -181,7 +206,7 @@ func get_uncovered_bounds() -> Rect2i:
 	var max_c := Vector2i.ZERO
 	var found := false
 
-	for tile in uncovered_tiles:
+	for tile in _get_active_map_data().uncovered_tiles:
 		if not found:
 			min_c = tile
 			max_c = tile
@@ -214,7 +239,7 @@ func get_path_between(tile_a: MapTile, tile_b: MapTile) -> Array[Vector2i]:
 	return astar_grid.get_id_path(tile_a.tile_pos, tile_b.tile_pos)
 
 func is_tile_in_fow(tile: MapTile) -> bool:
-	return !uncovered_tiles.get(tile.tile_pos, false)
+	return !_get_active_map_data().uncovered_tiles.get(tile.tile_pos, false)
 
 func get_tile_size() -> Vector2i:
 	return tiles.tile_set.tile_size
@@ -226,12 +251,7 @@ func click_tile(tile: MapTile) -> void:
 	play_area.select_tile(tile)
 
 func to_json_data() -> Dictionary:
-	var dict = {
-		"tile_interact_counts": tile_interact_counts,
-		"uncovered_tiles": uncovered_tiles,
-	}
-
-	return dict
+	return map_data.to_json_data()
 
 static func _read_tile_dict(data: Dictionary, out: Dictionary) -> void:
 	out.clear()
@@ -240,7 +260,4 @@ static func _read_tile_dict(data: Dictionary, out: Dictionary) -> void:
 		out[tile_key] = data[key]
 
 func from_json_data(data: Dictionary) -> void:
-	_read_tile_dict(data["tile_interact_counts"], tile_interact_counts)
-	_read_tile_dict(data["uncovered_tiles"], uncovered_tiles)
-
-	restart_loop()
+	map_data.from_json_data(data)
