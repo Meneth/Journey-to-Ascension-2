@@ -71,7 +71,7 @@ func finish_game_startup():
 	play_area.inventory = inventory
 	play_area.ticking = ticking
 	update_energy_bar()
-	play_area.map.tile_interacted_with.connect(_on_tile_interacted_with)
+	play_area.map.tile_interaction_completed.connect(_on_tile_interacted_with)
 	play_area.map.entered_tile.connect(inventory._on_entered_tile)
 	play_area.pawn_manager.toggled_pause.connect(_on_toggled_pause)
 	inventory.pawn_manager = play_area.pawn_manager
@@ -94,8 +94,8 @@ func tick() -> void:
 	if not _should_tick():
 		return
 
-	remaining_energy -= ticking.energy_per_tick
 	play_area.tick(ticking.energy_per_tick)
+	remaining_energy -= ticking.energy_per_tick
 	if remaining_energy <= 0:
 		restart_loop()
 

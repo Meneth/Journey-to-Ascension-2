@@ -79,7 +79,8 @@ const MAPS: Array[PackedScene] = [
 @export var pawn_manager: PawnManager
 
 signal entered_tile(tile: MapTile)
-signal tile_interacted_with(tile: MapTile)
+signal tile_interaction_completed(tile: MapTile)
+signal tile_interaction_started(tile: MapTile)
 signal replaced_tile(old_tile: MapTile, new_tile: MapTile)
 signal went_to_next_map()
 signal loaded_map()
@@ -96,8 +97,9 @@ var active_map: int = 0
 @onready var _viewport_rect: Rect2 = get_viewport_rect()
 
 func _ready() -> void:
-	tile_interacted_with.connect(_on_tile_interacted_with)
-	entered_tile.connect(_on_entered_tile)
+	tile_interaction_completed.connect(_on_tile_interaction_completed)
+	tile_interaction_started.connect(_try_store_best_mana_path.bind(false))
+	entered_tile.connect(_try_store_best_mana_path.bind(true))
 
 func finish_game_startup() -> void:
 	map = $Map
@@ -244,7 +246,10 @@ func interact_with(_pawn: Pawn, tile: MapTile) -> void:
 	if not tile.keep_progress_on_interaction_repeat:
 		tile.action_progress = 0
 	
-	tile_interacted_with.emit(tile)
+	tile_interaction_completed.emit(tile)
+
+func start_interaction_with(tile: MapTile) -> void:
+	tile_interaction_started.emit(tile)
 
 func uncover_tiles_around(tile: MapTile, is_repeat: bool) -> void:
 	for x in range(-1, 2):
@@ -316,7 +321,7 @@ func get_half_tile_size() -> Vector2:
 func click_tile(tile: MapTile) -> void:
 	play_area.select_tile(tile)
 
-func _on_tile_interacted_with(tile: MapTile) -> void:
+func _on_tile_interaction_completed(tile: MapTile) -> void:
 	if tile.go_to_next_map:
 		_go_to_next_map()
 
@@ -329,12 +334,14 @@ func _go_to_next_map():
 func get_best_schedules_to_tile(tile: MapTile) -> StoredSchedules:
 	return _get_active_map_data().best_paths.get(tile.tile_pos, null)
 
-func _on_entered_tile(tile: MapTile):
+func _try_store_best_mana_path(tile: MapTile, add_tick_to_cost: bool):
 	if tile.max_energy_granted <= 0:
 		return
 
 	var pawns_in_tile := pawn_manager.get_pawns_in_tile(tile).size()
 	var cost := play_area.main.max_energy - play_area.main.remaining_energy
+	if add_tick_to_cost:
+		cost += play_area.main.ticking.energy_per_tick
 	cost *= pawn_manager.pawn_count
 	cost -= tile.action_progress
 	var existing_schedules := get_best_schedules_to_tile(tile)

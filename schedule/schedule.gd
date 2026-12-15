@@ -78,6 +78,7 @@ class MapData:
 var map_datas: Array[MapData] = []
 var action_log: Array[ScheduleLogEntryData] = []
 var next_action: int = 0
+var last_action_started: int = -1
 var progress_towards_next_solo_action: int = 0
 var pawn: Pawn = null
 var map: MapManager = null
@@ -88,6 +89,7 @@ var skip_tick: bool = false
 signal action_added(action: ScheduleEntryData, index: int)
 signal action_removed(index: int)
 signal action_completed(action: ScheduleEntryData)
+signal action_started(action: ScheduleEntryData)
 signal actions_replaced()
 signal shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn)
 signal combat_tick(tile: MapTile, pawn: Pawn)
@@ -114,6 +116,10 @@ func tick(energy_per_tick: int) -> void:
 	var action_entry := get_actions()[next_action]
 	var tile := get_next_target_tile(pawn.tile, action_entry)
 	_add_to_log_helper(action_entry, tile)
+
+	if last_action_started != next_action:
+		last_action_started = next_action
+		action_started.emit(action_entry)
 
 	if tile.is_combat():
 		combat_tick.emit(tile, pawn)
@@ -243,6 +249,8 @@ func _erase_at(index: int) -> void:
 	get_actions().remove_at(index)
 	if next_action > index:
 		next_action -= 1
+	if last_action_started > index:
+		last_action_started -= 1
 	if selected_index > index:
 		selected_index -= 1
 	action_removed.emit(index)
@@ -284,6 +292,8 @@ func _add_action(action: Action, tile_pos: Vector2i) -> void:
 	var old_selection = selected_index
 	if selected_index < next_action:
 		next_action += 1
+	if selected_index < last_action_started:
+		last_action_started += 1
 	selected_index += 1
 	action_added.emit(entry, old_selection)
 
@@ -309,6 +319,7 @@ func is_syncing() -> bool:
 
 func restart() -> void:
 	next_action = 0
+	last_action_started = -1
 	progress_towards_next_solo_action = 0
 	action_log.clear()
 	log_updated.emit()

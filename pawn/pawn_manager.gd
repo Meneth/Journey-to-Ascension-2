@@ -26,7 +26,7 @@ class PawnArray:
 
 func finish_game_startup() -> void:
 	inventory = play_area.inventory
-	map.tile_interacted_with.connect(_on_tile_interacted_with)
+	map.tile_interaction_completed.connect(_on_tile_interacted_with)
 	for _i in pawn_count:
 		create_pawn()
 	pawns[0].schedule.selected_index = 0

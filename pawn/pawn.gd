@@ -23,6 +23,7 @@ func _ready() -> void:
 	schedule.main = main
 	schedule.map = map
 	schedule.action_completed.connect(_on_action_completed)
+	schedule.action_started.connect(_on_action_started)
 	map.went_to_next_map.connect(_on_went_to_next_map)
 	add_child(schedule)
 
@@ -63,6 +64,15 @@ func _on_action_completed(entry: ScheduleEntryData) -> void:
 		pawn_manager.map.try_move_to(self, target_tile)
 	elif entry.action == Schedule.Action.INTERACT:
 		pawn_manager.map.interact_with(self, target_tile)
+
+func _on_action_started(entry: ScheduleEntryData) -> void:
+	var target_tile: MapTile = schedule.get_next_target_tile(tile, entry)
+	if not target_tile:
+		push_error("No target tile")
+		return
+	
+	if entry.action == Schedule.Action.INTERACT:
+		pawn_manager.map.start_interaction_with(target_tile)
 
 func calc_action_cost(entry: ScheduleEntryData, target_tile: MapTile) -> int:
 	if !target_tile:
