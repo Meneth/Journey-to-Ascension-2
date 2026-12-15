@@ -7,7 +7,7 @@ display_name = "Lumber Mill"
 enter_cost = 5
 opaque = false
 interaction_item = 2
-interaction_cost = 50
+interaction_cost = 100
 interaction_item_produced = 3
 interaction_log_entry = 9
 
