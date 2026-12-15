@@ -41,6 +41,12 @@ class ScheduleLogEntryData:
 class ScheduleEntryData:
 	var action: Action = Action.UP
 	var target_tile: Vector2i = Vector2i.MIN
+	
+	func copy() -> ScheduleEntryData:
+		var ret := ScheduleEntryData.new()
+		ret.action = action
+		ret.target_tile = target_tile
+		return ret
 
 class MapData:
 	var actions: Array[ScheduleEntryData] = []
@@ -62,6 +68,12 @@ class MapData:
 			action.action = entry["action"]
 			action.target_tile = str_to_var("Vector2i" + entry["target_tile"])
 			actions.push_back(action)
+	
+	func copy_actions() -> MapData:
+		var res = MapData.new()
+		for action in actions:
+			res.actions.push_back(action.copy())
+		return res
 
 var map_datas: Array[MapData] = []
 var action_log: Array[ScheduleLogEntryData] = []
@@ -405,8 +417,11 @@ func _on_went_to_next_map() -> void:
 	selected_index = get_actions().size() if pawn.index == 0 else -1
 	actions_replaced.emit()
 
-func copy_from_schedule(other: Schedule) -> void:
-	map_datas = other.map_datas
+func copy_actions_from_schedule(other: Schedule) -> void:
+	map_datas.clear()
+	for map_data in other.map_datas:
+		map_datas.push_back(map_data.copy_actions())
 	restart()
-	selected_index = get_actions().size() if pawn.index == 0 else -1
+	if pawn:
+		selected_index = get_actions().size() if pawn.index == 0 else -1
 	actions_replaced.emit()

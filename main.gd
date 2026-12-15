@@ -235,10 +235,10 @@ func load_best_path() -> void:
 	var pawns = play_area.pawn_manager.pawns
 	assert(path != null, "No path found")
 	for i in range(path.schedules.size()):
-		pawns[i].schedule.copy_from_schedule(path.schedules[i])
+		pawns[i].schedule.copy_actions_from_schedule(path.schedules[i])
 	
 	for i in range(path.schedules.size(), pawns.size()):
-		pawns[i].schedule.copy_from_schedule(path.schedules[-1])
+		pawns[i].schedule.copy_actions_from_schedule(path.schedules[-1])
 	
 	restart_loop()
 

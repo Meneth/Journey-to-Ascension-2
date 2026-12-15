@@ -40,7 +40,6 @@ class MapData:
 			schedules.from_json_data(best_paths_dict[tile_id])
 			best_paths[tile_id] = schedules
 
-
 class StoredSchedules:
 	var schedules: Array[Schedule] = []
 	var total_cost: int = 0
@@ -342,7 +341,7 @@ func _on_entered_tile(tile: MapTile):
 	if existing_schedules:
 		if pawns_in_tile < existing_schedules.num_pawns:
 			return
-		elif pawns_in_tile == existing_schedules.num_pawns and cost <= existing_schedules.total_cost:
+		elif pawns_in_tile == existing_schedules.num_pawns and cost > existing_schedules.total_cost:
 			return
 	
 	var new_schedules = StoredSchedules.new()
@@ -350,7 +349,9 @@ func _on_entered_tile(tile: MapTile):
 	new_schedules.num_pawns = pawns_in_tile
 	new_schedules.num_pawns_available = pawn_manager.pawn_count
 	for pawn in pawn_manager.pawns:
-		new_schedules.schedules.push_back(pawn.schedule)
+		var new_schedule = Schedule.new()
+		new_schedule.copy_actions_from_schedule(pawn.schedule)
+		new_schedules.schedules.push_back(new_schedule)
 	_get_active_map_data().best_paths[tile.tile_pos] = new_schedules
 
 func to_json_data() -> Dictionary:
