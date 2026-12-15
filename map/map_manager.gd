@@ -54,7 +54,7 @@ class StoredSchedules:
 		var dict = {
 			"total_cost": total_cost,
 			"num_pawns": num_pawns,
-			"num_pawns_available": num_pawns,
+			"num_pawns_available": num_pawns_available,
 			"schedules": serialized_schedules,
 		}
 		return dict

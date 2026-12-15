@@ -8,10 +8,10 @@
 display_name = "Goblin"
 description = "You're gonna need a weapon to fight this guy. And probably a friend to help out"
 replacement_on_entering = ExtResource("2_208qs")
-enter_cost = 600
+enter_cost = 3000
 opaque = false
 log_entry = 7
-strength = 3
+strength = 1
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.8992584, 0.8992584, 0.8992584, 1)
