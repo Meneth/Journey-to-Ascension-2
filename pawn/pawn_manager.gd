@@ -31,6 +31,8 @@ func finish_game_startup() -> void:
 		create_pawn()
 	pawns[0].schedule.selected_index = 0
 	play_area.main.ui_action_triggered.connect(_on_ui_action_triggered)
+	play_area.main.loop_restarted.connect(_on_loop_restarted)
+	map.went_to_next_map.connect(_on_went_to_next_map)
 
 func start_loop() -> void:
 	for pawn in pawns:
@@ -109,8 +111,11 @@ func is_every_pawn_acting() -> bool:
 
 func _on_ui_action_triggered(action: UiAction) -> void:
 	if action == UiAction.PAUSE || action == UiAction.UNPAUSE:
-		is_active = !is_active
-		toggled_pause.emit(!is_active)
+		_set_paused(is_active)
+
+func _set_paused(value: bool) -> void:
+	is_active = !value
+	toggled_pause.emit(value)
 
 func _on_tile_interacted_with(tile: MapTile) -> void:
 	if tile.spawn_pawn:
@@ -188,3 +193,9 @@ func get_pawns_in_tile(tile: MapTile) -> Array[Pawn]:
 			ret.append(pawn)
 
 	return ret
+
+func _on_loop_restarted() -> void:
+	_set_paused(true)
+
+func _on_went_to_next_map() -> void:
+	_set_paused(true)
