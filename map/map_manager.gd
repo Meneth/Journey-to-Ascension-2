@@ -62,7 +62,7 @@ class StoredSchedules:
 	func from_json_data(data: Dictionary) -> void:
 		total_cost = data["total_cost"]
 		num_pawns = data["num_pawns"]
-		num_pawns = data["num_pawns_available"]
+		num_pawns_available = data["num_pawns_available"]
 		schedules.clear()
 
 		for schedule_json in data["schedules"]:
@@ -268,6 +268,8 @@ func uncover_tiles_around(tile: MapTile, is_repeat: bool) -> void:
 	apply_fit_transform(get_uncovered_bounds())
 
 func uncover_tile(tile: MapTile) -> void:
+	if not tile:
+		return
 	_get_active_map_data().uncovered_tiles[tile.tile_pos] = true
 	tile.visible = true
 	if tile.is_traverisble():
@@ -337,7 +339,7 @@ func get_best_schedules_to_tile(tile: MapTile) -> StoredSchedules:
 	return _get_active_map_data().best_paths.get(tile.tile_pos, null)
 
 func _try_store_best_mana_path(tile: MapTile, add_tick_to_cost: bool):
-	if tile.max_energy_granted <= 0:
+	if tile.max_energy_granted <= 0 and not tile.go_to_next_map:
 		return
 
 	var pawns_in_tile := pawn_manager.get_pawns_in_tile(tile).size()

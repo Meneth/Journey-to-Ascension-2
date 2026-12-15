@@ -6,7 +6,7 @@
 display_name = "Portal"
 enter_cost = 5
 opaque = false
-interaction_cost = 10
+interaction_cost = 100
 go_to_next_map = true
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
