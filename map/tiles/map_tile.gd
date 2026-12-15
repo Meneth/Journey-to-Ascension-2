@@ -51,9 +51,13 @@ func _calc_interaction_item_count(num_interactions: int) -> int:
 	assert(num_interactions >= 0, "Negative interaction count")
 	if interaction_item == Inventory.Item.NONE:
 		return 0
+
+	var interactions := num_interactions
+	if spawn_pawn:
+		interactions = map_manager.pawn_manager.pawn_count - 1
 	
-	var ret: int = floor(pow(interaction_item_exponent, num_interactions))
-	if num_interactions >= 1:
+	var ret: int = floor(pow(interaction_item_exponent, interactions))
+	if interactions >= 1:
 		ret *= interaction_item_cost_mult_after_first
 	return ret
 
