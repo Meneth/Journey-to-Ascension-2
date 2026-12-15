@@ -24,6 +24,7 @@ func _ready() -> void:
 	schedule.map = map
 	schedule.action_completed.connect(_on_action_completed)
 	schedule.action_started.connect(_on_action_started)
+	schedule.healing_tick.connect(_on_healing_tick)
 	map.went_to_next_map.connect(_on_went_to_next_map)
 	add_child(schedule)
 
@@ -92,6 +93,10 @@ func is_action_legal(from_tile: MapTile, entry: ScheduleEntryData) -> bool:
 		if entry.action != Schedule.Action.PATHFIND:
 			push_error("No target tile")
 		return false
+	
+	if entry.action == Schedule.Action.INTERACT and from_tile.healing > 0:
+		if health >= main.inventory.calc_max_health():
+			return false
 
 	return pawn_manager.is_action_legal(target_tile, entry)
 
@@ -118,6 +123,10 @@ func take_damage(damage: float) -> void:
 
 func _on_went_to_next_map() -> void:
 	set_tile(map.spawn_location)
+
+func _on_healing_tick(amount: int) -> void:
+	health += amount
+	health = min(health, main.inventory.calc_max_health())
 
 func to_json_data() -> Dictionary:
 	var dict = {

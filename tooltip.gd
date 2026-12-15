@@ -145,6 +145,8 @@ func _add_interaction_rewards_tooltip() -> void:
 		lines.append("Creates another Pawn")
 	if tile.go_to_next_map:
 		lines.append("Takes you to the next map")
+	if tile.healing > 0:
+		lines.append("Heals %d every tick" % tile.healing)
 
 	if lines.is_empty():
 		return

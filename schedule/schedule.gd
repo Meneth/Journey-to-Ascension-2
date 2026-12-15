@@ -32,6 +32,7 @@ enum ScheduleLogEntryType {
 	INTERACT,
 	WAIT,
 	DEAD,
+	HEALING,
 }
 
 class ScheduleLogEntryData:
@@ -93,6 +94,7 @@ signal action_started(action: ScheduleEntryData)
 signal actions_replaced()
 signal shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn)
 signal combat_tick(tile: MapTile, pawn: Pawn)
+signal healing_tick(amount: int)
 signal log_updated()
 
 func _ready() -> void:
@@ -123,6 +125,10 @@ func tick(energy_per_tick: int) -> void:
 
 	if tile.is_combat():
 		combat_tick.emit(tile, pawn)
+		return
+	
+	if action_entry.action == Action.INTERACT and tile.healing > 0:
+		healing_tick.emit(tile.healing)
 		return
 
 	var progress := get_progress()
@@ -346,6 +352,8 @@ func is_shared_task(entry: ScheduleEntryData, tile: MapTile) -> bool:
 	if ScheduleEntry.is_move_action(entry.action):
 		return tile.is_move_progress_shared()
 	if entry.action == Schedule.Action.SYNC:
+		return false
+	if tile.healing > 0:
 		return false
 	return true
 

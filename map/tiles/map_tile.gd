@@ -24,6 +24,7 @@ extends Control
 @export var keep_progress_on_interaction_repeat: bool = false
 @export var spawn_pawn: bool = false
 @export var go_to_next_map: bool = false
+@export var healing: int = 0
 @export var interaction_log_entry = Schedule.ScheduleLogEntryType.INTERACT
 
 @export_group("Combat")
