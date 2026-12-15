@@ -100,11 +100,14 @@ func is_any_pawn_acting() -> bool:
 	return false
 
 func is_every_pawn_acting() -> bool:
+	if not is_any_pawn_acting():
+		return false
+
 	if not is_active:
 		return false
 
 	for pawn in pawns:
-		if not pawn.is_acting():
+		if pawn.is_alive() and not pawn.is_acting():
 			return false
 	
 	return true
