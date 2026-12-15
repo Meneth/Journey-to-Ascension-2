@@ -93,6 +93,7 @@ var tile_lookup: Dictionary[Vector2i, MapTile] = {}
 var astar_grid: AStarGrid2D = null
 var map_datas: Array[MapData] = []
 var active_map: int = 0
+var advance_map_next_frame: bool = false
 
 @onready var _viewport_rect: Rect2 = get_viewport_rect()
 
@@ -323,12 +324,13 @@ func click_tile(tile: MapTile) -> void:
 
 func _on_tile_interaction_completed(tile: MapTile) -> void:
 	if tile.go_to_next_map:
-		_go_to_next_map()
+		advance_map_next_frame = true
 
-func _go_to_next_map():
+func go_to_next_map():
 	assert(active_map < MAPS.size())
 	active_map += 1
 	_load_map()
+	advance_map_next_frame = false
 	went_to_next_map.emit()
 
 func get_best_schedules_to_tile(tile: MapTile) -> StoredSchedules:
@@ -369,6 +371,7 @@ func to_json_data() -> Dictionary:
 	var dict := {
 		"map_datas": serialized_maps,
 		"active_map": active_map,
+		"advance_map_next_frame": advance_map_next_frame,
 	}
 
 	return dict
@@ -382,6 +385,7 @@ static func _read_tile_dict(data: Dictionary, out: Dictionary) -> void:
 func from_json_data(data: Dictionary) -> void:
 	map_datas.clear()
 	active_map = data["active_map"]
+	advance_map_next_frame = data.get("advance_map_next_frame", false)
 	for dict in data["map_datas"]:
 		var map_data := MapData.new()
 		map_data.from_json_data(dict)

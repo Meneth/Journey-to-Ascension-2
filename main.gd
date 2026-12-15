@@ -43,7 +43,8 @@ class Ticking:
 	var time_per_tick = SPEED_1_TIME_PER_TICK
 	var energy_per_tick = 1
 	var wait_when_any_done = true
-	var restart_next_tick = false
+	var restart_next_frame = false
+	var advance_map_next_frame = false
 
 	func calc_ticks(energy: int) -> int:
 		return ceil(float(energy) / energy_per_tick)
@@ -55,7 +56,8 @@ class Ticking:
 		return {
 			"time_per_tick": time_per_tick,
 			"wait_when_any_done": wait_when_any_done,
-			"restart_next_tick": wait_when_any_done,
+			"restart_next_frame": restart_next_frame,
+			"advance_map_next_frame": advance_map_next_frame,
 		}
 
 func _ready() -> void:
@@ -93,9 +95,6 @@ func _should_tick() -> bool:
 	return play_area.pawn_manager.is_any_pawn_acting()
 
 func tick() -> void:
-	if ticking.restart_next_tick:
-		restart_loop()
-
 	if not _should_tick():
 		return
 
@@ -119,7 +118,7 @@ func restart_loop() -> void:
 	for schedule in schedules:
 		schedule.restart()
 	update_energy_bar()
-	ticking.restart_next_tick = false
+	ticking.restart_next_frame = false
 	loop_restarted.emit()
 
 func get_speed_setting() -> int:
@@ -135,6 +134,12 @@ func _process(delta: float) -> void:
 
 	# Avoid the framerate tanking if ticks get slow. Or execution is paused by debugging or similar
 	delta = min(delta, SPEED_1_TIME_PER_TICK * 1.1) 
+
+	if ticking.restart_next_frame:
+		restart_loop()
+
+	if play_area.map.advance_map_next_frame:
+		play_area.map.go_to_next_map()
 	
 	ticking.progress_towards_next_tick += delta
 	while ticking.progress_towards_next_tick > ticking.time_per_tick:
@@ -231,7 +236,7 @@ func _on_pawn_created(pawn: Pawn, index: int) -> void:
 	wait_when_done_action.visible = index > 0
 
 func _on_pawn_count_increased() -> void:
-	ticking.restart_next_tick = true
+	ticking.restart_next_frame = true
 
 func trigger_action(action: UiAction) -> void:
 	ui_action_triggered.emit(action)
