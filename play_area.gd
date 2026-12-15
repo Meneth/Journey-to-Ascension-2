@@ -18,6 +18,7 @@ func finish_game_startup() -> void:
 	map.replaced_tile.connect(_on_replaced_tile)
 	pawn_manager.pawn_created.connect(_on_pawn_created)
 
+	map.inventory = inventory
 	map.finish_game_startup()
 	pawn_manager.finish_game_startup()
 	_hide_destination()

@@ -20,6 +20,7 @@ extends Control
 @export var interaction_item_produced: Inventory.Item
 @export var max_energy_granted: int = 0
 @export var energy_granted: int = 0
+@export var energy_granted_boost: float = 0
 @export var repeat_interaction: bool = false
 @export var keep_progress_on_interaction_repeat: bool = false
 @export var spawn_pawn: bool = false
@@ -47,10 +48,19 @@ func calc_enter_cost() -> int:
 func calc_interaction_cost() -> int:
 	return floor(interaction_cost * pow(interaction_cost_exponent, interaction_count))
 
+func _interaction_item_count_scales_linearly() -> bool:
+	return energy_granted_boost > 0
+
+func interaction_rerun_if_affordable() -> bool:
+	return energy_granted_boost > 0
+
 func _calc_interaction_item_count(num_interactions: int) -> int:
 	assert(num_interactions >= 0, "Negative interaction count")
 	if interaction_item == Inventory.Item.NONE:
 		return 0
+
+	if _interaction_item_count_scales_linearly():
+		return num_interactions + 1
 
 	var interactions := num_interactions
 	if spawn_pawn:

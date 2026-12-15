@@ -28,6 +28,7 @@ signal loop_restarted()
 
 var max_energy := 150
 var remaining_energy := max_energy
+var energy_granted_mult := 1.0
 var schedules: Array[ScheduleView] = []
 var energy_background: StyleBoxFlat = null
 var ticking = Ticking.new()
@@ -177,10 +178,19 @@ func update_energy_bar() -> void:
 	energy_label.text = "%s%d/%d" % [paused_text, remaining_energy, max_energy]
 
 func _on_tile_interacted_with(tile: MapTile) -> void:
-	max_energy += tile.max_energy_granted
-	remaining_energy += tile.max_energy_granted + tile.energy_granted
+	var interaction_mult := 1
+	var item_cost := tile.calc_last_interaction_item_count()
+	if tile.interaction_rerun_if_affordable():
+		var extra_items := inventory.get_item_count(tile.interaction_item) - item_cost
+		interaction_mult += extra_items
+		item_cost += extra_items
+		play_area.map.add_tile_interactions(tile, extra_items)
+
+	max_energy += tile.max_energy_granted * interaction_mult
+	remaining_energy += (tile.max_energy_granted + ceil(tile.energy_granted * energy_granted_mult)) * interaction_mult
+	energy_granted_mult += tile.energy_granted_boost * interaction_mult
 	update_energy_bar()
-	inventory.use_item(tile.interaction_item, tile.calc_last_interaction_item_count())
+	inventory.use_item(tile.interaction_item, item_cost)
 	inventory.add_item(tile.interaction_item_produced)
 
 func _on_toggled_pause(paused: bool) -> void:
@@ -258,6 +268,7 @@ func to_json_data() -> Dictionary:
 		"ticking": ticking.to_json_data(),
 		"max_energy": max_energy,
 		"remaining_energy": remaining_energy,
+		"energy_granted_mult": energy_granted_mult,
 		"inventory": inventory.to_json_data(),
 		"play_area": play_area.to_json_data(),
 	}
@@ -276,6 +287,7 @@ func from_json_data(data: Dictionary) -> void:
 	play_area.from_json_data(data["play_area"])
 	max_energy = data["max_energy"]
 	remaining_energy = data["remaining_energy"]
+	energy_granted_mult = data.get("energy_granted_mult", 1.0)
 
 func save_game() -> void:
 	var save_file = FileAccess.open("user://savegame.save", FileAccess.WRITE)

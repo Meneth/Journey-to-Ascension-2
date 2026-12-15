@@ -86,6 +86,8 @@ signal went_to_next_map()
 signal loaded_map()
 
 var play_area: PlayArea = null
+var inventory: Inventory = null
+
 var spawn_location: MapTile = null
 var map: Control = null
 var tiles: TileMapLayer = null
@@ -240,14 +242,18 @@ func try_move_to(pawn: Pawn, tile: MapTile) -> void:
 	entered_tile.emit(tile)
 
 func interact_with(_pawn: Pawn, tile: MapTile) -> void:
-	var tile_interact_counts := _get_active_map_data().tile_interact_counts
-	tile_interact_counts[tile.tile_pos] = tile_interact_counts.get(tile.tile_pos, 0) + 1
-	tile.interaction_count += 1
+	add_tile_interactions(tile, 1)
 
 	if not tile.keep_progress_on_interaction_repeat:
 		tile.action_progress = 0
 	
 	tile_interaction_completed.emit(tile)
+
+func add_tile_interactions(tile: MapTile, amount: int) -> void:
+	var tile_interact_counts := _get_active_map_data().tile_interact_counts
+	tile_interact_counts[tile.tile_pos] = tile_interact_counts.get(tile.tile_pos, 0) + amount
+	
+	tile.interaction_count += amount
 
 func start_interaction_with(tile: MapTile) -> void:
 	tile_interaction_started.emit(tile)

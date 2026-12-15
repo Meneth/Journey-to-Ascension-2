@@ -140,13 +140,17 @@ func _add_interaction_rewards_tooltip() -> void:
 	if tile.max_energy_granted > 0:
 		lines.append("Permanently increases Max Energy by %d" % tile.max_energy_granted)
 	if tile.energy_granted > 0:
-		lines.append("Increases Energy by %d" % tile.energy_granted)
+		lines.append("Increases Energy by %d" % ceil(tile.energy_granted * main.energy_granted_mult))
 	if tile.spawn_pawn:
 		lines.append("Creates another Pawn")
 	if tile.go_to_next_map:
 		lines.append("Takes you to the next map")
 	if tile.healing > 0:
 		lines.append("Heals %d every tick" % tile.healing)
+	if tile.energy_granted_boost > 0:
+		var boost := tile.energy_granted_boost * 100
+		lines.append("Permanently boosts Energy gained from Meditation by %d%% per Ambient Energy used" % boost)
+		lines.append("Uses the highest amount you've managed to sacrifice in one loop. One interaction will use all your Ambient Energy")
 
 	if lines.is_empty():
 		return
