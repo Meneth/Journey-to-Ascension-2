@@ -19,7 +19,7 @@ var inventory: Inventory
 var pawns: Array[Pawn] = []
 var pawn_count: int = 1
 var is_active := true
-var _combat_ticks: Dictionary[Vector2i, PawnArray] = {}
+var _combat_ticks: Dictionary[MapTile, PawnArray] = {}
 
 class PawnArray:
 	var pawns: Array[Pawn] = []
@@ -52,9 +52,8 @@ func tick(energy_per_tick: int) -> void:
 		assert(pawn.schedule.calc_log_total_cost() == log_cost, "Logs out of sync")
 
 func handle_combat() -> void:
-	for tile_pos in _combat_ticks.keys():
-		var fighters := _combat_ticks[tile_pos]
-		var tile = map.get_tile(tile_pos)
+	for tile in _combat_ticks.keys():
+		var fighters := _combat_ticks[tile]
 		var total_strength := play_area.inventory.calc_strength() * fighters.pawns.size()
 		tile.action_progress += total_strength
 		if tile.action_progress >= tile.enter_cost:
@@ -130,9 +129,9 @@ func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn:
 	shared_action_completed.emit(action, tile, pawn)
 
 func _on_combat_tick(tile: MapTile, pawn: Pawn) -> void:
-	var fighters: PawnArray = _combat_ticks.get(tile.tile_pos, PawnArray.new())
+	var fighters: PawnArray = _combat_ticks.get(tile, PawnArray.new())
 	fighters.pawns.append(pawn)
-	_combat_ticks[tile.tile_pos] = fighters
+	_combat_ticks[tile] = fighters
 
 func to_json_data() -> Dictionary:
 	var serialized_pawns: Array[Dictionary] = []

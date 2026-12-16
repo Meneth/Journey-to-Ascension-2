@@ -211,22 +211,23 @@ func has_actions_left() -> bool:
 
 func _get_target_tile_internal(from_tile: MapTile, entry: ScheduleEntryData, final_destination: bool) -> MapTile:
 	var target_tile: MapTile = null
+	var map_data := from_tile.map_data
 	match entry.action:
 		Action.LEFT:
-			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(-1, 0))
+			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(-1, 0), map_data)
 		Action.RIGHT:
-			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(1, 0))
+			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(1, 0), map_data)
 		Action.UP:
-			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(0, -1))
+			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(0, -1), map_data)
 		Action.DOWN:
-			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(0, 1))
+			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(0, 1), map_data)
 		Action.PATHFIND:
-			var path := map.get_path_between(from_tile, map.get_tile(entry.target_tile))
+			var path := map.get_path_between(from_tile, map.get_tile(entry.target_tile, map_data))
 			if final_destination:
 				var target = path[-1] if not path.is_empty() else from_tile.tile_pos
-				target_tile = map.get_tile(target)
+				target_tile = map.get_tile(target, map_data)
 			elif path.size() > 1:
-				target_tile = map.get_tile(path[1])
+				target_tile = map.get_tile(path[1], map_data)
 		_:
 			target_tile = from_tile
 	
@@ -331,7 +332,8 @@ func restart() -> void:
 	log_updated.emit()
 
 func find_destination(destination_entry: ScheduleEntryData) -> MapTile:
-	var tile := map.spawn_location
+	# MAGNE TODO - Assert that this is on the active map
+	var tile := map._get_active_map_data().spawn_location
 
 	for entry in get_actions():
 		if not pawn.is_action_legal(tile, entry):

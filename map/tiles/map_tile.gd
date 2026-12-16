@@ -33,6 +33,7 @@ extends Control
 
 var map_manager: MapManager = null
 var tile_pos: Vector2i
+var map_data: MapManager.MapData = null
 var interaction_count: int = 0
 var action_progress: int = 0
 

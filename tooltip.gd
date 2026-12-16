@@ -179,7 +179,7 @@ func _add_pathfinding_tooltip() -> void:
 		
 		var path_cost := 0
 		for tile_id in path:
-			path_cost += map.get_tile(tile_id).calc_enter_cost()
+			path_cost += map.get_tile(tile_id, tile.map_data).calc_enter_cost()
 		
 		_add_blank_line()
 		_add_paragraph("Energy needed for Pawn %d to get here: %d" % [pawn_.index + 1, path_cost])
@@ -240,7 +240,8 @@ func _add_schedule_entry_tooltip() -> void:
 	if schedule_entry.amount > 1:
 		_add_paragraph("Happening %d times" % schedule_entry.amount)
 	if schedule_entry.data.action == Schedule.Action.PATHFIND:
-		var target_tile := main.play_area.map.get_tile(schedule_entry.data.target_tile)
+		var map_data := main.play_area.map._get_active_map_data()
+		var target_tile := main.play_area.map.get_tile(schedule_entry.data.target_tile, map_data)
 		_add_paragraph("Pathfinding to a %s tile" % target_tile.display_name)
 
 func _add_inventory_entry_tooltip() -> void:
@@ -294,6 +295,5 @@ static func cause_tooltip_refresh(viewport: Viewport) -> void:
 	Input.parse_input_event(ev)
 
 func _on_active_map_set() -> void:
-	print("Reloading")
 	process_mode = Node.PROCESS_MODE_DISABLED
 	cause_tooltip_refresh(get_viewport())

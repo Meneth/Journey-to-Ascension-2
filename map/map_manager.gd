@@ -9,6 +9,13 @@ class MapData:
 	var uncovered_tiles: Dictionary[Vector2i, bool] = {}
 	var best_paths: Dictionary[Vector2i, StoredSchedules] = {}
 
+	# This is all calculated on demand
+	var spawn_location: MapTile = null
+	var tiles: TileMapLayer = null
+	var tile_lookup: Dictionary[Vector2i, MapTile] = {}
+	var astar_grid: AStarGrid2D = null
+	var index: int = 0
+
 	func to_json_data() -> Dictionary:
 		var serialized_paths : Dictionary = {}
 		for tile_id in best_paths.keys():
@@ -89,12 +96,8 @@ signal active_map_set()
 var play_area: PlayArea = null
 var inventory: Inventory = null
 
-var spawn_location: MapTile = null
 var map: Control = null
 var maps: Array[Control] = []
-var tiles: TileMapLayer = null
-var tile_lookup: Dictionary[Vector2i, MapTile] = {}
-var astar_grid: AStarGrid2D = null
 var map_datas: Array[MapData] = []
 var active_map: int = 0
 var highest_map: int = 0
@@ -111,28 +114,31 @@ func finish_game_startup() -> void:
 	play_area = $".."
 	for i in range(MAPS.size()):
 		map_datas.push_back(MapData.new())
+		map_datas[i].index = i
 
 	_reload_maps()
 	set_active_map(active_map)
 	
-func setup_astar_grid() -> void:
-	astar_grid = AStarGrid2D.new()
-	astar_grid.region = tiles.get_used_rect()
-	astar_grid.cell_size = tiles.tile_set.tile_size
+func setup_astar_grid(map_data: MapData) -> void:
+	var astar_grid := AStarGrid2D.new()
+	astar_grid.region = map_data.tiles.get_used_rect()
+	astar_grid.cell_size = map_data.tiles.tile_set.tile_size
 	astar_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 	astar_grid.default_estimate_heuristic = AStarGrid2D.HEURISTIC_MANHATTAN
 
 	astar_grid.update()
 
 	astar_grid.fill_solid_region(astar_grid.region)
+	map_data.astar_grid = astar_grid
 
 func _get_active_map_data() -> MapData:
 	return map_datas[active_map]
 
-func get_tile(tile_pos: Vector2i) -> MapTile:
-	return tile_lookup.get(tile_pos, null)
+func get_tile(tile_pos: Vector2i, map_data: MapData) -> MapTile:
+	return map_data.tile_lookup.get(tile_pos, null)
 
-func _get_tile_from_map_layer(tile_pos: Vector2i) -> MapTile:
+func _get_tile_from_map_layer(tile_pos: Vector2i, map_data: MapData) -> MapTile:
+	var tiles := map_data.tiles
 	var source_id = tiles.get_cell_source_id(tile_pos)
 	if source_id < 0:
 		return null
@@ -149,27 +155,28 @@ func _get_tile_from_map_layer(tile_pos: Vector2i) -> MapTile:
 	
 	return null
 
-func get_tile_from_local_pos(pos: Vector2) -> MapTile:
-	return get_tile(tiles.local_to_map(pos))
+func get_tile_from_local_pos(pos: Vector2, map_data: MapData) -> MapTile:
+	return get_tile(map_data.tiles.local_to_map(pos), map_data)
 
-func assign_tile_datas() -> void:
-	for child in tiles.get_children():
+func assign_tile_datas(map_data: MapData) -> void:
+	for child in map_data.tiles.get_children():
 		var tile = child as MapTile
-		assign_tile_data(tile)
+		assign_tile_data(tile, map_data)
 	
-	for tile in _get_active_map_data().uncovered_tiles.keys():
-		uncover_tile(get_tile(tile))
+	for tile in map_data.uncovered_tiles.keys():
+		uncover_tile(get_tile(tile, map_data))
 
-func assign_tile_data(tile: MapTile) -> void:
-	tile.tile_pos = tiles.local_to_map(tile.position)
+func assign_tile_data(tile: MapTile, map_data: MapData) -> void:
+	tile.tile_pos = map_data.tiles.local_to_map(tile.position)
 	tile.visible = false
 	tile.map_manager = self
-	tile.interaction_count = _get_active_map_data().tile_interact_counts.get(tile.tile_pos, 0)
-	astar_grid.set_point_weight_scale(tile.tile_pos, tile.calc_enter_cost())
-	tile_lookup[tile.tile_pos] = tile
+	tile.interaction_count = map_data.tile_interact_counts.get(tile.tile_pos, 0)
+	tile.map_data = map_data
+	map_data.astar_grid.set_point_weight_scale(tile.tile_pos, tile.calc_enter_cost())
+	map_data.tile_lookup[tile.tile_pos] = tile
 	
-func find_tile_data_for_scene(scene: PackedScene) -> Dictionary:
-	var tile_set = tiles.tile_set
+func _find_tile_data_for_scene(scene: PackedScene, map_data: MapData) -> Dictionary:
+	var tile_set = map_data.tiles.tile_set
 	
 	for source_index in tile_set.get_source_count():
 		var source_id: int = tile_set.get_source_id(source_index)
@@ -189,20 +196,21 @@ func find_tile_data_for_scene(scene: PackedScene) -> Dictionary:
 	return {}
 
 func replace_tile(tile: MapTile, replacement: PackedScene) -> MapTile:
-	var tile_info = find_tile_data_for_scene(replacement)
+	var map_data := tile.map_data
+	var tile_info = _find_tile_data_for_scene(replacement, map_data)
 	if tile_info.is_empty():
 		push_error("Couldn't find scene")
 		return null
 	
-	tiles.set_cell(
+	map_data.tiles.set_cell(
 		tile.tile_pos,
 		tile_info["source_id"],
 		tile_info["atlas_coords"],
 		tile_info["alternative_tile"]
 	)
-	tiles.update_internals()
-	var return_tile = _get_tile_from_map_layer(tile.tile_pos)
-	assign_tile_data(return_tile)
+	map_data.tiles.update_internals()
+	var return_tile = _get_tile_from_map_layer(tile.tile_pos, map_data)
+	assign_tile_data(return_tile, map_data)
 	return_tile.visible = tile.visible
 	replaced_tile.emit(tile, return_tile)
 	return return_tile
@@ -216,7 +224,18 @@ func _reload_maps() -> void:
 	for map_ in MAPS:
 		var fresh_map = map_.instantiate()
 		map_container.add_child(fresh_map)
+		var map_data := map_datas[maps.size()]
 		maps.push_back(fresh_map)
+
+		map_data.tile_lookup.clear()
+		map_data.tiles = fresh_map.get_node("TileMapLayer")
+		var spawn = fresh_map.get_node("SpawnLocation")
+		spawn.visible = false
+		map_data.tiles.update_internals() # Ensure the map is fully instantiated
+		setup_astar_grid(map_data)
+		assign_tile_datas(map_data)
+		map_data.spawn_location = get_tile_from_local_pos(spawn.position, map_data)
+		uncover_tiles_around(map_data.spawn_location, false) # After assign_tile_data as we don't have tile_pos yet
 
 func set_active_map(index: int) -> void:
 	active_map = index
@@ -225,15 +244,8 @@ func set_active_map(index: int) -> void:
 		map_.visible = false
 	map.visible = true
 
-	tile_lookup.clear()
-	tiles = map.get_node("TileMapLayer")
-	var spawn = map.get_node("SpawnLocation")
-	spawn.visible = false
-	tiles.update_internals() # Ensure the map is fully instantiated
-	setup_astar_grid()
-	assign_tile_datas()
-	spawn_location = get_tile(tiles.local_to_map(spawn.position))
-	uncover_tiles_around(spawn_location, false) # After assign_tile_data as we don't have tile_pos yet
+	apply_fit_transform(get_uncovered_bounds())
+
 	active_map_set.emit()
 
 func restart_loop() -> void:
@@ -247,8 +259,8 @@ func try_move_to(pawn: Pawn, tile: MapTile) -> void:
 	pawn.set_tile(tile)
 
 	if tile.replacement_on_entering:
-		replace_tile(tile, tile.replacement_on_entering)
-		pawn.set_tile(get_tile(tile.tile_pos))
+		var replacement := replace_tile(tile, tile.replacement_on_entering)
+		pawn.set_tile(replacement)
 	
 	uncover_tiles_around(tile, false)
 	entered_tile.emit(tile)
@@ -262,7 +274,7 @@ func interact_with(_pawn: Pawn, tile: MapTile) -> void:
 	tile_interaction_completed.emit(tile)
 
 func add_tile_interactions(tile: MapTile, amount: int) -> void:
-	var tile_interact_counts := _get_active_map_data().tile_interact_counts
+	var tile_interact_counts := tile.map_data.tile_interact_counts
 	tile_interact_counts[tile.tile_pos] = tile_interact_counts.get(tile.tile_pos, 0) + amount
 	
 	tile.interaction_count += amount
@@ -276,22 +288,23 @@ func uncover_tiles_around(tile: MapTile, is_repeat: bool) -> void:
 			if is_repeat and abs(x) + abs(y) >= 2:
 				continue # Get a +sign pattern
 
-			var adjacent_tile := get_tile(tile.tile_pos + Vector2i(x, y))
+			var adjacent_tile := get_tile(tile.tile_pos + Vector2i(x, y), tile.map_data)
 			if !adjacent_tile:
 				continue
 			uncover_tile(adjacent_tile)
 			if !is_repeat and tile != self and not adjacent_tile.opaque:
 				uncover_tiles_around(adjacent_tile, true)
 	
-	apply_fit_transform(get_uncovered_bounds())
+	if tile.map_data.index == active_map:
+		apply_fit_transform(get_uncovered_bounds())
 
 func uncover_tile(tile: MapTile) -> void:
 	if not tile:
 		return
-	_get_active_map_data().uncovered_tiles[tile.tile_pos] = true
+	tile.map_data.uncovered_tiles[tile.tile_pos] = true
 	tile.visible = true
 	if tile.is_traverisble():
-		astar_grid.set_point_solid(tile.tile_pos, false)
+		tile.map_data.astar_grid.set_point_solid(tile.tile_pos, false)
 
 func get_uncovered_bounds() -> Rect2i:
 	var min_c := Vector2i.ZERO
@@ -313,9 +326,10 @@ func get_uncovered_bounds() -> Rect2i:
 	return Rect2i(min_c, max_c - min_c + Vector2i.ONE)
 
 func apply_fit_transform(uncovered: Rect2i) -> void:
+	var map_data := _get_active_map_data()
 	var uncovered_rect := Rect2(
-		Vector2(uncovered.position * tiles.tile_set.tile_size),
-		Vector2(uncovered.size * tiles.tile_set.tile_size) 
+		Vector2(uncovered.position * map_data.tiles.tile_set.tile_size),
+		Vector2(uncovered.size * map_data.tiles.tile_set.tile_size) 
 	)
 
 	uncovered_rect = uncovered_rect.grow(2.0) # Leave room for our tile selection border
@@ -328,16 +342,17 @@ func apply_fit_transform(uncovered: Rect2i) -> void:
 	play_area.position = target_center - uncovered_rect.get_center() * scale_combined
 
 func get_path_between(tile_a: MapTile, tile_b: MapTile) -> Array[Vector2i]:
-	return astar_grid.get_id_path(tile_a.tile_pos, tile_b.tile_pos)
+	assert(tile_a.map_data == tile_b.map_data)
+	return tile_a.map_data.astar_grid.get_id_path(tile_a.tile_pos, tile_b.tile_pos)
 
 func is_tile_in_fow(tile: MapTile) -> bool:
-	return !_get_active_map_data().uncovered_tiles.get(tile.tile_pos, false)
+	return !tile.map_data.uncovered_tiles.get(tile.tile_pos, false)
 
 func get_tile_size() -> Vector2i:
-	return tiles.tile_set.tile_size
+	return _get_active_map_data().tiles.tile_set.tile_size
 
 func get_half_tile_size() -> Vector2:
-	return tiles.tile_set.tile_size / 2.0
+	return _get_active_map_data().tiles.tile_set.tile_size / 2.0
 
 func click_tile(tile: MapTile) -> void:
 	play_area.select_tile(tile)
@@ -354,7 +369,7 @@ func go_to_next_map():
 	went_to_next_map.emit()
 
 func get_best_schedules_to_tile(tile: MapTile) -> StoredSchedules:
-	return _get_active_map_data().best_paths.get(tile.tile_pos, null)
+	return tile.map_data.best_paths.get(tile.tile_pos, null)
 
 func _try_store_best_mana_path(tile: MapTile, add_tick_to_cost: bool):
 	if tile.max_energy_granted <= 0 and not tile.go_to_next_map:
@@ -381,7 +396,10 @@ func _try_store_best_mana_path(tile: MapTile, add_tick_to_cost: bool):
 		var new_schedule = Schedule.new()
 		new_schedule.copy_actions_from_schedule(pawn.schedule)
 		new_schedules.schedules.push_back(new_schedule)
-	_get_active_map_data().best_paths[tile.tile_pos] = new_schedules
+	tile.map_data.best_paths[tile.tile_pos] = new_schedules
+
+func get_map_data(index: int) -> MapData:
+	return map_datas[index]
 
 func to_json_data() -> Dictionary:
 	var serialized_maps: Array[Dictionary] = []
@@ -411,7 +429,10 @@ func from_json_data(data: Dictionary) -> void:
 	for dict in data["map_datas"]:
 		var map_data := MapData.new()
 		map_data.from_json_data(dict)
+		map_data.index = map_datas.size()
 		map_datas.push_back(map_data)
 	
 	for i in range(map_datas.size(), MapManager.MAPS.size()):
 		map_datas.push_back(MapData.new())
+
+	_reload_maps()
