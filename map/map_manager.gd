@@ -240,6 +240,8 @@ func _reload_maps() -> void:
 		assign_tile_datas(map_data)
 		map_data.spawn_location = get_tile_from_local_pos(spawn.position, map_data)
 		uncover_tiles_around(map_data.spawn_location, false) # After assign_tile_data as we don't have tile_pos yet
+	
+	set_viewed_map(viewed_map)
 
 func set_active_map(index: int) -> void:
 	if active_map == viewed_map:
