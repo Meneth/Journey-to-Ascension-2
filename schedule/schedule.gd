@@ -103,6 +103,7 @@ func _ready() -> void:
 	pawn.pawn_manager.shared_action_completed.connect(_on_shared_action_completed)
 	main.ui_action_triggered.connect(_on_ui_action_triggered)
 	map.went_to_next_map.connect(_on_went_to_next_map)
+	map.viewed_map_set.connect(_on_viewed_map_set)
 
 func tick(energy_per_tick: int) -> void:
 	if skip_tick:
@@ -115,7 +116,7 @@ func tick(energy_per_tick: int) -> void:
 		_add_to_log(ScheduleLogEntryType.WAIT, energy_per_tick)
 		return
 
-	var action_entry := get_actions()[next_action]
+	var action_entry := get_active_actions()[next_action]
 	var tile := get_next_target_tile(pawn.tile, action_entry)
 	_add_to_log_helper(action_entry, tile)
 
@@ -144,8 +145,14 @@ func tick(energy_per_tick: int) -> void:
 func _get_active_map_data() -> MapData:
 	return map_datas[map.active_map]
 
-func get_actions() -> Array[ScheduleEntryData]:
+func _get_viewed_map_data() -> MapData:
+	return map_datas[map.viewed_map]
+
+func get_active_actions() -> Array[ScheduleEntryData]:
 	return _get_active_map_data().actions
+
+func get_viewed_actions() -> Array[ScheduleEntryData]:
+	return _get_viewed_map_data().actions
 
 func _add_to_log_helper(entry: ScheduleEntryData, tile: MapTile) -> void:
 	if entry.action == Action.INTERACT:
@@ -166,11 +173,11 @@ func _skip_illegal_actions() -> void:
 	if not has_actions_left():
 		return
 
-	while next_action < get_actions().size() and not pawn.is_action_legal(pawn.tile, get_actions()[next_action]):
+	while next_action < get_active_actions().size() and not pawn.is_action_legal(pawn.tile, get_active_actions()[next_action]):
 		next_action += 1
 
 func complete_action(tile: MapTile):
-	var action_entry := get_actions()[next_action]
+	var action_entry := get_active_actions()[next_action]
 	action_completed.emit(action_entry)
 	_complete_action_affect_only_schedule(action_entry, tile)
 	if is_shared_task(action_entry, tile):
@@ -195,8 +202,8 @@ func has_pending_action() -> bool:
 	if skip_tick:
 		return true
 	
-	for i in range(next_action, get_actions().size()):
-		var action := get_actions()[i]
+	for i in range(next_action, get_active_actions().size()):
+		var action := get_active_actions()[i]
 		if pawn.is_action_legal(pawn.tile, action):
 			return pawn.is_action_executable(pawn.tile, action) or action.action == Action.SYNC
 
@@ -204,10 +211,10 @@ func has_pending_action() -> bool:
 
 func get_next_action() -> ScheduleEntryData:
 	assert(has_actions_left(), "Trying to get action when there's no next one")
-	return get_actions()[next_action]
+	return get_active_actions()[next_action]
 
 func has_actions_left() -> bool:
-	return next_action < get_actions().size()
+	return next_action < get_active_actions().size()
 
 func _get_target_tile_internal(from_tile: MapTile, entry: ScheduleEntryData, final_destination: bool) -> MapTile:
 	var target_tile: MapTile = null
@@ -250,10 +257,10 @@ func should_repeat_action(entry: ScheduleEntryData) -> bool:
 	return false
 
 func _erase_at(index: int) -> void:
-	if index < 0 or index >= get_actions().size():
+	if index < 0 or index >= get_viewed_actions().size():
 		return
 
-	get_actions().remove_at(index)
+	get_viewed_actions().remove_at(index)
 	if next_action > index:
 		next_action -= 1
 	if last_action_started > index:
@@ -294,7 +301,7 @@ func _add_action(action: Action, tile_pos: Vector2i) -> void:
 	entry.action = action
 	entry.target_tile = tile_pos
 
-	get_actions().insert(selected_index, entry)
+	get_viewed_actions().insert(selected_index, entry)
 
 	var old_selection = selected_index
 	if selected_index < next_action:
@@ -322,7 +329,7 @@ func is_active() -> bool:
 	return has_pending_action() or is_syncing()
 
 func is_syncing() -> bool:
-	return next_action < get_actions().size() and get_actions()[next_action].action == Action.SYNC
+	return next_action < get_active_actions().size() and get_active_actions()[next_action].action == Action.SYNC
 
 func restart() -> void:
 	next_action = 0
@@ -332,10 +339,10 @@ func restart() -> void:
 	log_updated.emit()
 
 func find_destination(destination_entry: ScheduleEntryData) -> MapTile:
-	# MAGNE TODO - Assert that this is on the viewed map
+	assert(get_viewed_actions().has(destination_entry))
 	var tile := map.get_viewed_map_data().spawn_location
 
-	for entry in get_actions():
+	for entry in get_viewed_actions():
 		if not pawn.is_action_legal(tile, entry):
 			continue
 		tile = get_final_target_tile(tile, entry)
@@ -360,7 +367,7 @@ func is_shared_task(entry: ScheduleEntryData, tile: MapTile) -> bool:
 	return true
 
 func set_progress(progress: int) -> void:
-	var entry := get_actions()[next_action]
+	var entry := get_active_actions()[next_action]
 	var tile := get_next_target_tile(pawn.tile, entry)
 	var shared_task := is_shared_task(entry, tile)
 	if shared_task:
@@ -369,7 +376,7 @@ func set_progress(progress: int) -> void:
 		progress_towards_next_solo_action = progress
 
 func get_progress() -> int:
-	var entry := get_actions()[next_action]
+	var entry := get_active_actions()[next_action]
 	var tile := get_next_target_tile(pawn.tile, entry)
 	var shared_task := is_shared_task(entry, tile)
 	var progress: int = tile.action_progress if shared_task else progress_towards_next_solo_action
@@ -382,7 +389,7 @@ func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, other
 	if not has_actions_left():
 		return
 
-	var our_action := get_actions()[next_action]
+	var our_action := get_active_actions()[next_action]
 	var our_target_tile := get_next_target_tile(pawn.tile, our_action)
 	if not our_target_tile:
 		return
@@ -435,7 +442,9 @@ func calc_log_total_cost() -> int:
 
 func _on_went_to_next_map() -> void:
 	restart()
-	selected_index = get_actions().size() if pawn.index == 0 else -1
+
+func _on_viewed_map_set() -> void:
+	selected_index = get_viewed_actions().size() if pawn.index == 0 else -1
 	actions_replaced.emit()
 
 func copy_actions_from_schedule(other: Schedule) -> void:
@@ -444,5 +453,5 @@ func copy_actions_from_schedule(other: Schedule) -> void:
 		map_datas.push_back(map_data.copy_actions())
 	restart()
 	if pawn:
-		selected_index = get_actions().size() if pawn.index == 0 else -1
+		selected_index = get_viewed_actions().size() if pawn.index == 0 else -1
 	actions_replaced.emit()

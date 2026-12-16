@@ -157,7 +157,7 @@ func from_json_data(data: Dictionary) -> void:
 	is_active = data["is_active"]
 
 	var first_schedule := pawns[0].schedule
-	first_schedule.selected_index = first_schedule.get_actions().size()
+	first_schedule.selected_index = first_schedule.get_viewed_actions().size()
 
 func is_action_legal(target_tile: MapTile, entry: ScheduleEntryData) -> bool:
 	if ScheduleEntry.is_move_action(entry.action):
