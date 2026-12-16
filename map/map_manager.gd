@@ -244,9 +244,9 @@ func _reload_maps() -> void:
 	set_viewed_map(viewed_map)
 
 func set_active_map(index: int) -> void:
+	active_map = index
 	if active_map == viewed_map:
 		set_viewed_map(index)
-	active_map = index
 
 	active_map_set.emit()
 

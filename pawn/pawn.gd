@@ -46,6 +46,7 @@ func restart(max_health: int) -> void:
 	set_tile(map.get_map_data(0).spawn_location)
 	sprite.set_alive(true)
 	schedule.restart()
+	_update_visibility()
 
 func _is_syncing() -> bool:
 	return schedule.is_syncing()

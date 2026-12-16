@@ -110,6 +110,7 @@ func _add_tile_combat_tooltip() -> void:
 
 	_add_paragraph("Health: %d/%d" % [remaining_health, total_health])
 	_add_paragraph("Strength: %d" % tile.strength)
+	_add_paragraph("Defense: %d" % tile.defense)
 
 func _add_tile_cost_tooltip() -> void:
 	if tile.enter_cost > 0:

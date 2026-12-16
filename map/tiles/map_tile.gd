@@ -30,6 +30,7 @@ extends Control
 
 @export_group("Combat")
 @export var strength: int = 0
+@export var defense: int = 0
 
 var map_manager: MapManager = null
 var tile_pos: Vector2i

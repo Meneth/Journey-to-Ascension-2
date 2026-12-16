@@ -54,6 +54,8 @@ func handle_combat() -> void:
 	for tile in _combat_ticks.keys():
 		var fighters := _combat_ticks[tile]
 		var total_strength := play_area.inventory.calc_strength() * fighters.pawns.size()
+		total_strength -= tile.defense
+		total_strength = max(0, total_strength)
 		tile.action_progress += total_strength
 		if tile.action_progress >= tile.enter_cost:
 			for pawn in fighters.pawns:

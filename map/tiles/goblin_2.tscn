@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://crs4qjcskimu8"]
+
+[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_u5hxa"]
+[ext_resource type="PackedScene" uid="uid://w86odp7p1ekf" path="res://map/tiles/path_tile.tscn" id="2_0b6o6"]
+[ext_resource type="Texture2D" uid="uid://dwxnk1gq0ygwc" path="res://icons/pawn.svg" id="3_018rw"]
+[ext_resource type="Texture2D" uid="uid://bx4sb0id0l3jw" path="res://icons/difficulty_1.png" id="4_0b6o6"]
+
+[node name="Tile" unique_id=253835656 instance=ExtResource("1_u5hxa")]
+display_name = "Strong Goblin"
+description = "He's armored for good measure!"
+replacement_on_entering = ExtResource("2_0b6o6")
+enter_cost = 3000
+opaque = false
+log_entry = 7
+strength = 2
+defense = 1
+
+[node name="ColorRect" parent="." index="0" unique_id=602336443]
+color = Color(0.8992584, 0.8992584, 0.8992584, 1)
+
+[node name="Sprite" type="Sprite2D" parent="ColorRect" index="0" unique_id=170968193]
+position = Vector2(64, 64)
+rotation = -3.1415925
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("3_018rw")
+
+[node name="TextureRect" type="TextureRect" parent="ColorRect" index="1" unique_id=818006344]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("4_0b6o6")
+expand_mode = 3
