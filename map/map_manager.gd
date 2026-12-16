@@ -113,7 +113,7 @@ func finish_game_startup() -> void:
 		map_datas.push_back(MapData.new())
 
 	_reload_maps()
-	_set_active_map(active_map)
+	set_active_map(active_map)
 	
 func setup_astar_grid() -> void:
 	astar_grid = AStarGrid2D.new()
@@ -218,7 +218,7 @@ func _reload_maps() -> void:
 		map_container.add_child(fresh_map)
 		maps.push_back(fresh_map)
 
-func _set_active_map(index: int) -> void:
+func set_active_map(index: int) -> void:
 	active_map = index
 	map = maps[index]
 	for map_ in maps:
@@ -238,7 +238,7 @@ func _set_active_map(index: int) -> void:
 
 func restart_loop() -> void:
 	_reload_maps()
-	_set_active_map(0) # MAGNE TODO - Skip?
+	set_active_map(0) # MAGNE TODO - Skip?
 
 func try_move_to(pawn: Pawn, tile: MapTile) -> void:
 	if !tile or !tile.is_traverisble():
@@ -348,7 +348,7 @@ func _on_tile_interaction_completed(tile: MapTile) -> void:
 
 func go_to_next_map():
 	assert(active_map < MAPS.size())
-	_set_active_map(active_map + 1)
+	set_active_map(active_map + 1)
 	highest_map = max(highest_map, active_map)
 	advance_map_next_frame = false
 	went_to_next_map.emit()

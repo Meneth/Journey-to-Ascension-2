@@ -79,6 +79,7 @@ func finish_game_startup():
 	update_energy_bar()
 	play_area.map.tile_interaction_completed.connect(_on_tile_interacted_with)
 	play_area.map.entered_tile.connect(inventory._on_entered_tile)
+	play_area.map.went_to_next_map.connect(_on_went_to_next_map)
 	play_area.pawn_manager.toggled_pause.connect(_on_toggled_pause)
 	inventory.pawn_manager = play_area.pawn_manager
 
@@ -88,6 +89,7 @@ func finish_game_startup():
 	save_loaded.connect(_on_save_loaded)
 	sync_action.visible = false
 	wait_when_done_action.visible = false
+	_setup_level_tabs()
 
 	play_area.finish_game_startup()
 
@@ -264,6 +266,20 @@ func load_best_path() -> void:
 	
 	restart_loop()
 
+func _setup_level_tabs() -> void:
+	for tab in level_selection_container.get_children():
+		tab.queue_free()
+
+	var num_levels = play_area.map.highest_map + 1
+	if num_levels == 1:
+		return
+
+	for i in range(num_levels):
+		var tab := Button.new()
+		tab.text = "Level %d" % (i + 1)
+		tab.pressed.connect(_on_level_tab_pressed.bind(i))
+		level_selection_container.add_child(tab)
+
 func to_json_data() -> Dictionary:
 	var dict = {
 		"ticking": ticking.to_json_data(),
@@ -308,6 +324,13 @@ func load_game() -> void:
 	
 	save_loaded.emit()
 
-func _on_save_loaded():
+func _on_save_loaded() -> void:
 	# For now we don't support mid-loop progress
 	restart_loop()
+	_setup_level_tabs()
+
+func _on_went_to_next_map() -> void:
+	_setup_level_tabs()
+
+func _on_level_tab_pressed(i: int) -> void:
+	play_area.map.set_active_map(i)
