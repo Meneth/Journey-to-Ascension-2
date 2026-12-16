@@ -92,14 +92,15 @@ signal tile_interaction_started(tile: MapTile)
 signal replaced_tile(old_tile: MapTile, new_tile: MapTile)
 signal went_to_next_map()
 signal active_map_set()
+signal viewed_map_set()
 
 var play_area: PlayArea = null
 var inventory: Inventory = null
 
-var map: Control = null
 var maps: Array[Control] = []
 var map_datas: Array[MapData] = []
 var active_map: int = 0
+var viewed_map: int = 0
 var highest_map: int = 0
 var advance_map_next_frame: bool = false
 
@@ -117,7 +118,7 @@ func finish_game_startup() -> void:
 		map_datas[i].index = i
 
 	_reload_maps()
-	set_active_map(active_map)
+	set_viewed_map(0)
 	
 func setup_astar_grid(map_data: MapData) -> void:
 	var astar_grid := AStarGrid2D.new()
@@ -131,8 +132,11 @@ func setup_astar_grid(map_data: MapData) -> void:
 	astar_grid.fill_solid_region(astar_grid.region)
 	map_data.astar_grid = astar_grid
 
-func _get_active_map_data() -> MapData:
+func get_active_map_data() -> MapData:
 	return map_datas[active_map]
+
+func get_viewed_map_data() -> MapData:
+	return map_datas[viewed_map]
 
 func get_tile(tile_pos: Vector2i, map_data: MapData) -> MapTile:
 	return map_data.tile_lookup.get(tile_pos, null)
@@ -238,19 +242,26 @@ func _reload_maps() -> void:
 		uncover_tiles_around(map_data.spawn_location, false) # After assign_tile_data as we don't have tile_pos yet
 
 func set_active_map(index: int) -> void:
+	if active_map == viewed_map:
+		set_viewed_map(index)
 	active_map = index
-	map = maps[index]
-	for map_ in maps:
-		map_.visible = false
-	map.visible = true
-
-	apply_fit_transform(get_uncovered_bounds())
 
 	active_map_set.emit()
 
+func set_viewed_map(index: int) -> void:
+	viewed_map = index
+
+	for map_ in maps:
+		map_.visible = false
+	maps[index].visible = true
+
+	apply_fit_transform(get_uncovered_bounds())
+
+	viewed_map_set.emit()
+
 func restart_loop() -> void:
 	_reload_maps()
-	set_active_map(0) # MAGNE TODO - Skip?
+	set_active_map(0)
 
 func try_move_to(pawn: Pawn, tile: MapTile) -> void:
 	if !tile or !tile.is_traverisble():
@@ -311,7 +322,7 @@ func get_uncovered_bounds() -> Rect2i:
 	var max_c := Vector2i.ZERO
 	var found := false
 
-	for tile in _get_active_map_data().uncovered_tiles:
+	for tile in get_viewed_map_data().uncovered_tiles:
 		if not found:
 			min_c = tile
 			max_c = tile
@@ -326,7 +337,7 @@ func get_uncovered_bounds() -> Rect2i:
 	return Rect2i(min_c, max_c - min_c + Vector2i.ONE)
 
 func apply_fit_transform(uncovered: Rect2i) -> void:
-	var map_data := _get_active_map_data()
+	var map_data := get_viewed_map_data()
 	var uncovered_rect := Rect2(
 		Vector2(uncovered.position * map_data.tiles.tile_set.tile_size),
 		Vector2(uncovered.size * map_data.tiles.tile_set.tile_size) 
@@ -349,10 +360,10 @@ func is_tile_in_fow(tile: MapTile) -> bool:
 	return !tile.map_data.uncovered_tiles.get(tile.tile_pos, false)
 
 func get_tile_size() -> Vector2i:
-	return _get_active_map_data().tiles.tile_set.tile_size
+	return get_viewed_map_data().tiles.tile_set.tile_size
 
 func get_half_tile_size() -> Vector2:
-	return _get_active_map_data().tiles.tile_set.tile_size / 2.0
+	return get_viewed_map_data().tiles.tile_set.tile_size / 2.0
 
 func click_tile(tile: MapTile) -> void:
 	play_area.select_tile(tile)
@@ -409,6 +420,7 @@ func to_json_data() -> Dictionary:
 	var dict := {
 		"map_datas": serialized_maps,
 		"active_map": active_map,
+		"viewed_map": viewed_map,
 		"highest_map": highest_map,
 		"advance_map_next_frame": advance_map_next_frame,
 	}
@@ -424,6 +436,7 @@ static func _read_tile_dict(data: Dictionary, out: Dictionary) -> void:
 func from_json_data(data: Dictionary) -> void:
 	map_datas.clear()
 	active_map = data["active_map"]
+	viewed_map = data.get("viewed_map", active_map)
 	advance_map_next_frame = data.get("advance_map_next_frame", false)
 	highest_map = data.get("highest_map", false)
 	for dict in data["map_datas"]:
@@ -436,3 +449,4 @@ func from_json_data(data: Dictionary) -> void:
 		map_datas.push_back(MapData.new())
 
 	_reload_maps()
+	set_viewed_map(viewed_map)

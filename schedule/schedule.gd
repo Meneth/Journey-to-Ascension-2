@@ -332,8 +332,8 @@ func restart() -> void:
 	log_updated.emit()
 
 func find_destination(destination_entry: ScheduleEntryData) -> MapTile:
-	# MAGNE TODO - Assert that this is on the active map
-	var tile := map._get_active_map_data().spawn_location
+	# MAGNE TODO - Assert that this is on the viewed map
+	var tile := map.get_viewed_map_data().spawn_location
 
 	for entry in get_actions():
 		if not pawn.is_action_legal(tile, entry):

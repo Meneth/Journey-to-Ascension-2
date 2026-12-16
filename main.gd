@@ -333,4 +333,4 @@ func _on_went_to_next_map() -> void:
 	_setup_level_tabs()
 
 func _on_level_tab_pressed(i: int) -> void:
-	play_area.map.set_active_map(i)
+	play_area.map.set_viewed_map(i)

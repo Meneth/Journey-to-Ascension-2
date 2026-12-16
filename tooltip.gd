@@ -78,7 +78,7 @@ func _ready() -> void:
 	main = get_node("/root/Main")
 	ticking = main.ticking
 	_generate_tooltip()
-	main.play_area.map.active_map_set.connect(_on_active_map_set)
+	main.play_area.map.viewed_map_set.connect(_on_viewed_map_set)
 
 func _add_paragraph(string: String) -> void:
 	text.push_paragraph(HORIZONTAL_ALIGNMENT_LEFT)
@@ -168,6 +168,8 @@ func _add_pathfinding_tooltip() -> void:
 	for pawn_ in main.play_area.pawn_manager.pawns:
 		if not pawn_.schedule.is_selected():
 			continue
+		if tile.map_data != pawn_.tile.map_data:
+			continue
 		var path := map.get_path_between(pawn_.tile, tile)
 		if path.is_empty():
 			continue
@@ -240,7 +242,7 @@ func _add_schedule_entry_tooltip() -> void:
 	if schedule_entry.amount > 1:
 		_add_paragraph("Happening %d times" % schedule_entry.amount)
 	if schedule_entry.data.action == Schedule.Action.PATHFIND:
-		var map_data := main.play_area.map._get_active_map_data()
+		var map_data := main.play_area.map.get_viewed_map_data()
 		var target_tile := main.play_area.map.get_tile(schedule_entry.data.target_tile, map_data)
 		_add_paragraph("Pathfinding to a %s tile" % target_tile.display_name)
 
@@ -294,6 +296,6 @@ static func cause_tooltip_refresh(viewport: Viewport) -> void:
 	ev.global_position = ev.position
 	Input.parse_input_event(ev)
 
-func _on_active_map_set() -> void:
+func _on_viewed_map_set() -> void:
 	process_mode = Node.PROCESS_MODE_DISABLED
 	cause_tooltip_refresh(get_viewport())

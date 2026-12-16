@@ -122,7 +122,7 @@ func take_damage(damage: float) -> void:
 		pawn_died.emit(self)
 
 func _on_went_to_next_map() -> void:
-	set_tile(map._get_active_map_data().spawn_location)
+	set_tile(map.get_active_map_data().spawn_location)
 
 func _on_healing_tick(amount: int) -> void:
 	health += amount
