@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://bfrpmcn62dssv" path="res://map/map_manager.gd" id="1_b4adm"]
 [ext_resource type="PackedScene" uid="uid://dk2jr81xreseh" path="res://map/map_1.tscn" id="1_k8m7k"]
 
-[node name="MapManager" type="Control" unique_id=1801155826]
+[node name="MapManager" type="Control" unique_id=1801155826 node_paths=PackedStringArray("map_container")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,6 +11,12 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_b4adm")
+map_container = NodePath("MapContainer")
 
-[node name="Map" parent="." unique_id=888292794 instance=ExtResource("1_k8m7k")]
+[node name="MapContainer" type="Control" parent="." unique_id=169516483]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="Map" parent="MapContainer" unique_id=888292794 instance=ExtResource("1_k8m7k")]
 layout_mode = 1

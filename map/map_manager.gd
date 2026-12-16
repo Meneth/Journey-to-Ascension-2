@@ -77,24 +77,27 @@ const MAPS: Array[PackedScene] = [
 
 @export var selection_indicator: Control
 @export var pawn_manager: PawnManager
+@export var map_container: Control
 
 signal entered_tile(tile: MapTile)
 signal tile_interaction_completed(tile: MapTile)
 signal tile_interaction_started(tile: MapTile)
 signal replaced_tile(old_tile: MapTile, new_tile: MapTile)
 signal went_to_next_map()
-signal loaded_map()
+signal active_map_set()
 
 var play_area: PlayArea = null
 var inventory: Inventory = null
 
 var spawn_location: MapTile = null
 var map: Control = null
+var maps: Array[Control] = []
 var tiles: TileMapLayer = null
 var tile_lookup: Dictionary[Vector2i, MapTile] = {}
 var astar_grid: AStarGrid2D = null
 var map_datas: Array[MapData] = []
 var active_map: int = 0
+var highest_map: int = 0
 var advance_map_next_frame: bool = false
 
 @onready var _viewport_rect: Rect2 = get_viewport_rect()
@@ -105,24 +108,12 @@ func _ready() -> void:
 	entered_tile.connect(_try_store_best_mana_path.bind(true))
 
 func finish_game_startup() -> void:
-	map = $Map
 	play_area = $".."
 	for i in range(MAPS.size()):
 		map_datas.push_back(MapData.new())
 
-	finalize_map()
-	
-func finalize_map() -> void:
-	tile_lookup.clear()
-	tiles = map.get_node("TileMapLayer")
-	var spawn = map.get_node("SpawnLocation")
-	spawn.visible = false
-	tiles.update_internals() # Ensure the map is fully instantiated
-	setup_astar_grid()
-	assign_tile_datas()
-	spawn_location = get_tile(tiles.local_to_map(spawn.position))
-	uncover_tiles_around(spawn_location, false) # After assign_tile_data as we don't have tile_pos yet
-	loaded_map.emit()
+	_reload_maps()
+	_set_active_map(active_map)
 	
 func setup_astar_grid() -> void:
 	astar_grid = AStarGrid2D.new()
@@ -216,17 +207,38 @@ func replace_tile(tile: MapTile, replacement: PackedScene) -> MapTile:
 	replaced_tile.emit(tile, return_tile)
 	return return_tile
 
-func _load_map() -> void:
-	var fresh_map = MAPS[active_map].instantiate()
-	add_child(fresh_map)
-	move_child(fresh_map, map.get_index())
-	map.queue_free()
-	map = fresh_map
-	finalize_map()
+func _reload_maps() -> void:
+	for map_ in map_container.get_children():
+		map_.queue_free()
+	
+	maps.clear()
+
+	for map_ in MAPS:
+		var fresh_map = map_.instantiate()
+		map_container.add_child(fresh_map)
+		maps.push_back(fresh_map)
+
+func _set_active_map(index: int) -> void:
+	active_map = index
+	map = maps[index]
+	for map_ in maps:
+		map_.visible = false
+	map.visible = true
+
+	tile_lookup.clear()
+	tiles = map.get_node("TileMapLayer")
+	var spawn = map.get_node("SpawnLocation")
+	spawn.visible = false
+	tiles.update_internals() # Ensure the map is fully instantiated
+	setup_astar_grid()
+	assign_tile_datas()
+	spawn_location = get_tile(tiles.local_to_map(spawn.position))
+	uncover_tiles_around(spawn_location, false) # After assign_tile_data as we don't have tile_pos yet
+	active_map_set.emit()
 
 func restart_loop() -> void:
-	active_map = 0
-	_load_map()
+	_reload_maps()
+	_set_active_map(0) # MAGNE TODO - Skip?
 
 func try_move_to(pawn: Pawn, tile: MapTile) -> void:
 	if !tile or !tile.is_traverisble():
@@ -336,8 +348,8 @@ func _on_tile_interaction_completed(tile: MapTile) -> void:
 
 func go_to_next_map():
 	assert(active_map < MAPS.size())
-	active_map += 1
-	_load_map()
+	_set_active_map(active_map + 1)
+	highest_map = max(highest_map, active_map)
 	advance_map_next_frame = false
 	went_to_next_map.emit()
 
@@ -379,6 +391,7 @@ func to_json_data() -> Dictionary:
 	var dict := {
 		"map_datas": serialized_maps,
 		"active_map": active_map,
+		"highest_map": highest_map,
 		"advance_map_next_frame": advance_map_next_frame,
 	}
 
@@ -394,6 +407,7 @@ func from_json_data(data: Dictionary) -> void:
 	map_datas.clear()
 	active_map = data["active_map"]
 	advance_map_next_frame = data.get("advance_map_next_frame", false)
+	highest_map = data.get("highest_map", false)
 	for dict in data["map_datas"]:
 		var map_data := MapData.new()
 		map_data.from_json_data(dict)

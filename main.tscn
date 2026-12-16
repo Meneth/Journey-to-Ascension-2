@@ -263,7 +263,7 @@ corner_detail = 5
 
 [sub_resource type="Shortcut" id="Shortcut_f6a44"]
 
-[node name="Main" type="Control" unique_id=1511030784 node_paths=PackedStringArray("play_area", "inventory", "schedules_container", "schedule_logs_container", "energy_bar", "energy_label", "sync_action", "wait_when_done_action")]
+[node name="Main" type="Control" unique_id=1511030784 node_paths=PackedStringArray("play_area", "inventory", "schedules_container", "schedule_logs_container", "level_selection_container", "energy_bar", "energy_label", "sync_action", "wait_when_done_action")]
 texture_filter = 5
 layout_mode = 3
 anchors_preset = 15
@@ -274,10 +274,11 @@ grow_vertical = 2
 script = ExtResource("1_0xm2m")
 SCHEDULE_VIEW_SCENE = ExtResource("3_1bvp3")
 SCHEDULE_LOG_VIEW_SCENE = ExtResource("3_vivmo")
-play_area = NodePath("VBoxContainer/HBoxContainer/SubViewportContainer/SubViewport/PlayArea")
+play_area = NodePath("VBoxContainer/HBoxContainer/Maps/SubViewportContainer/SubViewport/PlayArea")
 inventory = NodePath("VBoxContainer/HBoxContainer/Inventory")
 schedules_container = NodePath("VBoxContainer/Schedules")
 schedule_logs_container = NodePath("VBoxContainer/ActionLogs")
+level_selection_container = NodePath("VBoxContainer/HBoxContainer/Maps/LevelSelection")
 energy_bar = NodePath("VBoxContainer/PanelContainer/HBoxContainer/EnergyBar")
 energy_label = NodePath("VBoxContainer/PanelContainer/HBoxContainer/EnergyBar/Label")
 sync_action = NodePath("VBoxContainer/HBoxContainer/Actions/HBoxContainer2/Sync")
@@ -390,15 +391,30 @@ vertical_alignment = 1
 [node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer" unique_id=530127556]
 layout_mode = 2
 
-[node name="SubViewportContainer" type="SubViewportContainer" parent="VBoxContainer/HBoxContainer" unique_id=1517988866]
+[node name="Maps" type="VBoxContainer" parent="VBoxContainer/HBoxContainer" unique_id=1148279766]
 layout_mode = 2
 
-[node name="SubViewport" type="SubViewport" parent="VBoxContainer/HBoxContainer/SubViewportContainer" unique_id=457957902]
+[node name="LevelSelection" type="HBoxContainer" parent="VBoxContainer/HBoxContainer/Maps" unique_id=695146733]
+layout_mode = 2
+
+[node name="Level1Placeholder" type="Button" parent="VBoxContainer/HBoxContainer/Maps/LevelSelection" unique_id=809298895]
+layout_mode = 2
+text = "Level 1"
+
+[node name="Level1Placeholder2" type="Button" parent="VBoxContainer/HBoxContainer/Maps/LevelSelection" unique_id=1854845012]
+layout_mode = 2
+text = "Level 2
+"
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="VBoxContainer/HBoxContainer/Maps" unique_id=1517988866]
+layout_mode = 2
+
+[node name="SubViewport" type="SubViewport" parent="VBoxContainer/HBoxContainer/Maps/SubViewportContainer" unique_id=457957902]
 handle_input_locally = false
 size = Vector2i(1024, 512)
 render_target_update_mode = 4
 
-[node name="PlayArea" parent="VBoxContainer/HBoxContainer/SubViewportContainer/SubViewport" unique_id=1962010575 node_paths=PackedStringArray("inventory", "main") instance=ExtResource("1_ig7tw")]
+[node name="PlayArea" parent="VBoxContainer/HBoxContainer/Maps/SubViewportContainer/SubViewport" unique_id=1962010575 node_paths=PackedStringArray("inventory", "main") instance=ExtResource("1_ig7tw")]
 anchors_preset = 0
 anchor_right = 0.0
 anchor_bottom = 0.0
@@ -406,8 +422,8 @@ offset_top = 27.0
 offset_bottom = 27.0
 grow_horizontal = 1
 grow_vertical = 1
-inventory = NodePath("../../../Inventory")
-main = NodePath("../../../../..")
+inventory = NodePath("../../../../Inventory")
+main = NodePath("../../../../../..")
 
 [node name="Inventory" type="GridContainer" parent="VBoxContainer/HBoxContainer" unique_id=325075096]
 custom_minimum_size = Vector2(200, 0)

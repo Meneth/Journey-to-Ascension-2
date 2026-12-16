@@ -16,6 +16,7 @@ const UiAction = ActionButton.UiAction
 @export var inventory: Inventory
 @export var schedules_container: VBoxContainer
 @export var schedule_logs_container: VBoxContainer
+@export var level_selection_container: HBoxContainer
 @export var energy_bar: ProgressBar
 @export var energy_label: Label
 @export var sync_action: ActionButton

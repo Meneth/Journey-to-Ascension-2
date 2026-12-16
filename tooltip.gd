@@ -78,7 +78,7 @@ func _ready() -> void:
 	main = get_node("/root/Main")
 	ticking = main.ticking
 	_generate_tooltip()
-	main.play_area.map.loaded_map.connect(_on_loaded_map)
+	main.play_area.map.active_map_set.connect(_on_active_map_set)
 
 func _add_paragraph(string: String) -> void:
 	text.push_paragraph(HORIZONTAL_ALIGNMENT_LEFT)
@@ -293,7 +293,7 @@ static func cause_tooltip_refresh(viewport: Viewport) -> void:
 	ev.global_position = ev.position
 	Input.parse_input_event(ev)
 
-func _on_loaded_map() -> void:
+func _on_active_map_set() -> void:
 	print("Reloading")
 	process_mode = Node.PROCESS_MODE_DISABLED
 	cause_tooltip_refresh(get_viewport())
