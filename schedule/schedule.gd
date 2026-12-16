@@ -84,7 +84,7 @@ var progress_towards_next_solo_action: int = 0
 var pawn: Pawn = null
 var map: MapManager = null
 var main: Main = null
-var selected_index: int = -1
+var selected_index: int = -1: set = _set_selected_index
 var skip_tick: bool = false
 
 signal action_added(action: ScheduleEntryData, index: int)
@@ -455,3 +455,8 @@ func copy_actions_from_schedule(other: Schedule) -> void:
 	if pawn:
 		selected_index = get_viewed_actions().size() if pawn.index == 0 else -1
 	actions_replaced.emit()
+
+func _set_selected_index(index: int) -> void:
+	selected_index = index
+	if selected_index > 0:
+		map.play_area.set_destination(get_viewed_actions()[selected_index - 1], self)

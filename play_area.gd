@@ -20,6 +20,7 @@ func finish_game_startup() -> void:
 
 	map.inventory = inventory
 	map.finish_game_startup()
+	map.viewed_map_set.connect(_on_viewed_map_set)
 	pawn_manager.finish_game_startup()
 	_hide_destination()
 	start_loop()
@@ -77,6 +78,9 @@ func _hide_destination() -> void:
 func _on_replaced_tile(old_tile: MapTile, new_tile: MapTile) -> void:
 	if old_tile == selected_tile:
 		selected_tile = new_tile
+
+func _on_viewed_map_set() -> void:
+	select_tile(null)
 
 func to_json_data() -> Dictionary:
 	var dict = {
