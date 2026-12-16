@@ -34,6 +34,9 @@ func finish_game_startup() -> void:
 	play_area.main.loop_restarted.connect(_on_loop_restarted)
 
 func start_loop() -> void:
+	while pawns.size() < pawn_count:
+		create_pawn()
+
 	for pawn in pawns:
 		pawn.restart(play_area.inventory.calc_max_health())
 
@@ -123,7 +126,6 @@ func _set_paused(value: bool) -> void:
 func _on_tile_interacted_with(tile: MapTile) -> void:
 	if tile.spawn_pawn:
 		pawn_count += 1
-		create_pawn()
 		pawn_count_increased.emit()
 
 func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn) -> void:
