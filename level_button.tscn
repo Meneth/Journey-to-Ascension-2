@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://bspj1h31csnfb"]
+
+[ext_resource type="Script" uid="uid://dft4o30p1i0b" path="res://level_button.gd" id="2_j8bpn"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_shs6u"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="Shortcut" id="Shortcut_txyvr"]
+
+[node name="Button" type="Button" unique_id=1164686607]
+offset_right = 76.0
+offset_bottom = 36.0
+focus_mode = 0
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_shs6u")
+shortcut = SubResource("Shortcut_txyvr")
+text = "Level X"
+expand_icon = true
+script = ExtResource("2_j8bpn")
+metadata/_custom_type_script = "uid://d2nt0w1bp0yuf"

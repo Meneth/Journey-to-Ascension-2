@@ -12,6 +12,7 @@ const UiAction = ActionButton.UiAction
 
 @export var SCHEDULE_VIEW_SCENE: PackedScene
 @export var SCHEDULE_LOG_VIEW_SCENE: PackedScene
+@export var LEVEL_BUTTON_SCENE: PackedScene
 @export var play_area: PlayArea
 @export var inventory: Inventory
 @export var schedules_container: VBoxContainer
@@ -31,7 +32,7 @@ var max_energy := 150
 var remaining_energy := max_energy
 var energy_granted_mult := 1.0
 var schedules: Array[ScheduleView] = []
-var level_selection_tabs: Array[GenericButton] = []
+var level_selection_tabs: Array[LevelButton] = []
 var energy_background: StyleBoxFlat = null
 var ticking = Ticking.new()
 var tick_times: Array[int] = []
@@ -279,7 +280,7 @@ func _setup_level_tabs() -> void:
 		return
 
 	for i in range(num_levels):
-		var tab := GenericButton.new()
+		var tab := LEVEL_BUTTON_SCENE.instantiate()
 		tab.text = "Level %d" % (i + 1)
 		tab.pressed.connect(_on_level_tab_pressed.bind(i))
 		level_selection_container.add_child(tab)
