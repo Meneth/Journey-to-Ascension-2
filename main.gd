@@ -31,6 +31,7 @@ var max_energy := 150
 var remaining_energy := max_energy
 var energy_granted_mult := 1.0
 var schedules: Array[ScheduleView] = []
+var level_selection_tabs: Array[GenericButton] = []
 var energy_background: StyleBoxFlat = null
 var ticking = Ticking.new()
 var tick_times: Array[int] = []
@@ -80,6 +81,7 @@ func finish_game_startup():
 	play_area.map.tile_interaction_completed.connect(_on_tile_interacted_with)
 	play_area.map.entered_tile.connect(inventory._on_entered_tile)
 	play_area.map.went_to_next_map.connect(_on_went_to_next_map)
+	play_area.map.viewed_map_set.connect(_on_viewed_map_set)
 	play_area.pawn_manager.toggled_pause.connect(_on_toggled_pause)
 	inventory.pawn_manager = play_area.pawn_manager
 
@@ -269,16 +271,21 @@ func load_best_path() -> void:
 func _setup_level_tabs() -> void:
 	for tab in level_selection_container.get_children():
 		tab.queue_free()
+	
+	level_selection_tabs.clear()
 
 	var num_levels = play_area.map.highest_map + 1
 	if num_levels == 1:
 		return
 
 	for i in range(num_levels):
-		var tab := Button.new()
+		var tab := GenericButton.new()
 		tab.text = "Level %d" % (i + 1)
 		tab.pressed.connect(_on_level_tab_pressed.bind(i))
 		level_selection_container.add_child(tab)
+		level_selection_tabs.push_back(tab)
+	
+	_on_viewed_map_set(-1)
 
 func to_json_data() -> Dictionary:
 	var dict = {
@@ -334,3 +341,8 @@ func _on_went_to_next_map() -> void:
 
 func _on_level_tab_pressed(i: int) -> void:
 	play_area.map.set_viewed_map(i)
+
+func _on_viewed_map_set(_old_map: int) -> void:
+	for i in level_selection_tabs.size():
+		var button: GenericButton = level_selection_tabs[i]
+		button.set_selected(i == play_area.map.viewed_map)

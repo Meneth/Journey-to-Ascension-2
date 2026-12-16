@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://covxylf4ijco"]
+
+[ext_resource type="Script" uid="uid://d2nt0w1bp0yuf" path="res://generic_button.gd" id="1_smxun"]
+
+[node name="GenericButton" type="Button" unique_id=916344842]
+offset_right = 8.0
+offset_bottom = 8.0
+script = ExtResource("1_smxun")

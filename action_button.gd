@@ -1,5 +1,5 @@
 @tool
-extends Button
+extends GenericButton
 
 class_name ActionButton
 
@@ -26,9 +26,6 @@ enum UiAction {
 
 @export var action: UiAction = UiAction.UP: set = _set_action
 @export var main: Main
-
-var background: StyleBoxFlat = null
-var selected: bool = false
 
 const EVENTS := {
 	UiAction.UP: "up",
@@ -87,10 +84,10 @@ func _update_action() -> void:
 	
 	if background:
 		if _is_speed_setting(action):
-			var is_selected := (action - UiAction.SPEED_1 + 1) == main.get_speed_setting()
-			_set_selected(is_selected)
+			var is_selected: bool = (action - UiAction.SPEED_1 + 1) == main.get_speed_setting()
+			set_selected(is_selected)
 		elif action == UiAction.WAIT_WHEN_DONE:
-			_set_selected(main.ticking.wait_when_any_done)
+			set_selected(main.ticking.wait_when_any_done)
 	
 	if ICONS.has(action):
 		icon = ICONS[action]
@@ -107,7 +104,7 @@ func _update_action() -> void:
 		new_shortcut.events.append(key)
 	shortcut = new_shortcut
 
-func _set_selected(value: bool) -> void:
+func set_selected(value: bool) -> void:
 	background.set_border_width_all(2 if value else 0)
 	selected = value
 
