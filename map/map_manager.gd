@@ -92,7 +92,7 @@ signal tile_interaction_started(tile: MapTile)
 signal replaced_tile(old_tile: MapTile, new_tile: MapTile)
 signal went_to_next_map()
 signal active_map_set()
-signal viewed_map_set()
+signal viewed_map_set(old_map: int)
 
 var play_area: PlayArea = null
 var inventory: Inventory = null
@@ -251,6 +251,7 @@ func set_active_map(index: int) -> void:
 	active_map_set.emit()
 
 func set_viewed_map(index: int) -> void:
+	var old_map := viewed_map
 	viewed_map = index
 
 	for map_ in maps:
@@ -259,7 +260,7 @@ func set_viewed_map(index: int) -> void:
 
 	apply_fit_transform(get_uncovered_bounds())
 
-	viewed_map_set.emit()
+	viewed_map_set.emit(old_map)
 
 func restart_loop() -> void:
 	_reload_maps()

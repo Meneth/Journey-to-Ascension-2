@@ -79,7 +79,7 @@ func _on_replaced_tile(old_tile: MapTile, new_tile: MapTile) -> void:
 	if old_tile == selected_tile:
 		selected_tile = new_tile
 
-func _on_viewed_map_set() -> void:
+func _on_viewed_map_set(_old_map: int) -> void:
 	select_tile(null)
 
 func to_json_data() -> Dictionary:

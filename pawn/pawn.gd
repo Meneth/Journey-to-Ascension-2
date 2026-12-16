@@ -26,7 +26,7 @@ func _ready() -> void:
 	schedule.action_started.connect(_on_action_started)
 	schedule.healing_tick.connect(_on_healing_tick)
 	map.went_to_next_map.connect(_on_went_to_next_map)
-	map.viewed_map_set.connect(_update_visibility)
+	map.viewed_map_set.connect(_on_viewed_map_set)
 	add_child(schedule)
 
 func tick(energy_per_tick: int) -> void:
@@ -132,6 +132,9 @@ func _on_healing_tick(amount: int) -> void:
 
 func _update_visibility() -> void:
 	visible = tile.map_data == map.get_viewed_map_data()
+
+func _on_viewed_map_set(_old_map: int) -> void:
+	_update_visibility()
 
 func to_json_data() -> Dictionary:
 	var dict = {

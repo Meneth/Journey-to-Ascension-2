@@ -443,7 +443,9 @@ func calc_log_total_cost() -> int:
 func _on_went_to_next_map() -> void:
 	restart()
 
-func _on_viewed_map_set() -> void:
+func _on_viewed_map_set(old_map: int) -> void:
+	if old_map == map.viewed_map:
+		return
 	selected_index = get_viewed_actions().size() if pawn.index == 0 else -1
 	actions_replaced.emit()
 
