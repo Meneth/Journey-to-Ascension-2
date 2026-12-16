@@ -51,6 +51,7 @@ class ScheduleEntryData:
 
 class MapData:
 	var actions: Array[ScheduleEntryData] = []
+	var action_log: Array[ScheduleLogEntryData] = []
 
 	func to_json_data() -> Dictionary:
 		var serialized_entries: Array[Dictionary] = []
@@ -77,7 +78,6 @@ class MapData:
 		return res
 
 var map_datas: Array[MapData] = []
-var action_log: Array[ScheduleLogEntryData] = []
 var next_action: int = 0
 var last_action_started: int = -1
 var progress_towards_next_solo_action: int = 0
@@ -145,14 +145,14 @@ func tick(energy_per_tick: int) -> void:
 func _get_active_map_data() -> MapData:
 	return map_datas[map.active_map]
 
-func _get_viewed_map_data() -> MapData:
+func get_viewed_map_data() -> MapData:
 	return map_datas[map.viewed_map]
 
 func get_active_actions() -> Array[ScheduleEntryData]:
 	return _get_active_map_data().actions
 
 func get_viewed_actions() -> Array[ScheduleEntryData]:
-	return _get_viewed_map_data().actions
+	return get_viewed_map_data().actions
 
 func _add_to_log_helper(entry: ScheduleEntryData, tile: MapTile) -> void:
 	if entry.action == Action.INTERACT:
@@ -161,6 +161,7 @@ func _add_to_log_helper(entry: ScheduleEntryData, tile: MapTile) -> void:
 		_add_to_log(tile.log_entry, main.ticking.energy_per_tick)
 
 func _add_to_log(type: ScheduleLogEntryType, energy: int) -> void:
+	var action_log := _get_active_map_data().action_log
 	if action_log.is_empty() or action_log[-1].type != type:
 		action_log.push_back(ScheduleLogEntryData.new())
 		action_log[-1].type = type
@@ -332,11 +333,15 @@ func is_syncing() -> bool:
 	return next_action < get_active_actions().size() and get_active_actions()[next_action].action == Action.SYNC
 
 func restart() -> void:
+	_reset_for_new_map()
+	for map_data in map_datas:
+		map_data.action_log.clear()
+	log_updated.emit()
+
+func _reset_for_new_map() -> void:
 	next_action = 0
 	last_action_started = -1
 	progress_towards_next_solo_action = 0
-	action_log.clear()
-	log_updated.emit()
 
 func find_destination(destination_entry: ScheduleEntryData) -> MapTile:
 	assert(get_viewed_actions().has(destination_entry))
@@ -435,13 +440,13 @@ func is_selected() -> bool:
 
 func calc_log_total_cost() -> int:
 	var cost := 0
-	for entry in action_log:
+	for entry in _get_active_map_data().action_log:
 		cost += entry.energy_use
 	
 	return cost
 
 func _on_went_to_next_map() -> void:
-	restart()
+	_reset_for_new_map()
 
 func _on_viewed_map_set(old_map: int) -> void:
 	if old_map == map.viewed_map:
