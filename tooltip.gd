@@ -13,6 +13,7 @@ var schedule_log_entry: ScheduleLogEntry = null
 var schedule_entry: ScheduleEntry = null
 var inventory_entry: InventoryEntry = null
 var action_button: ActionButton = null
+var level_path: LevelPath = null
 
 var main: Main = null
 var ticking: Main.Ticking
@@ -70,9 +71,14 @@ static func create_action_button_tooltip(button: ActionButton) -> Tooltip:
 	panel.action_button = button
 	return panel
 
+static func create_level_path_tooltip(entry: LevelPath) -> Tooltip:
+	var panel := _create_panel()
+	panel.level_path = entry
+	return panel
+
 func _ready() -> void:
 	text.text = ""
-	if not tile and not pawn and not schedule_log_entry and not schedule_entry and not inventory_entry and not action_button:
+	if not tile and not pawn and not schedule_log_entry and not schedule_entry and not inventory_entry and not action_button and not level_path:
 		push_error("No source set for tooltip")
 		return
 	main = get_node("/root/Main")
@@ -273,6 +279,21 @@ func _add_action_button_tooltip() -> void:
 			if action_button.disabled:
 				_add_paragraph("Disabled - No Mana tile selected, or said Mana tile has no recorded path")
 
+func _add_level_path_tooltip() -> void:
+	var path := level_path.schedules
+	_add_header("Path to Level %d" % (path.schedules[0].map_datas.size() + 1))
+	_add_paragraph("Click to load")
+
+	if path.num_pawns_available < main.play_area.pawn_manager.pawn_count:
+		_add_paragraph("Path was recorded with %d Pawns. Re-running it will likely lower its cost")
+
+	if not path.items.is_empty():
+		_add_blank_line()
+		_add_paragraph("Items:")
+
+	for item in path.items.keys():
+		_add_paragraph("%s x%d" % [Inventory.ItemNames[item], path.items[item]])
+
 func _generate_tooltip() -> void:
 	text.clear()
 	if tile:
@@ -287,6 +308,8 @@ func _generate_tooltip() -> void:
 		_add_inventory_entry_tooltip()
 	elif action_button:
 		_add_action_button_tooltip()
+	elif level_path:
+		_add_level_path_tooltip()
 
 func _process(_delta: float) -> void:
 	_generate_tooltip()

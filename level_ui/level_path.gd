@@ -39,4 +39,5 @@ func setup(schedules_: StoredSchedules, main_: Main) -> void:
 func _on_pressed() -> void:
 	main.load_path(schedules)
 
-	# MAGNE TODO - Show if it was last run with less pawns than you've got
+func _make_custom_tooltip(_for_text: String) -> Object:
+	return Tooltip.create_level_path_tooltip(self)

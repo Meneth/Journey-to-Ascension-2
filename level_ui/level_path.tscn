@@ -23,6 +23,7 @@ button = NodePath("GenericButton")
 
 [node name="GenericButton" type="Button" parent="." unique_id=368175673]
 layout_mode = 2
+mouse_filter = 1
 script = ExtResource("1_e5l3l")
 metadata/_custom_type_script = "uid://d2nt0w1bp0yuf"
 
