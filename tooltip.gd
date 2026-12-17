@@ -36,8 +36,9 @@ const ACTION_HEADERS := {
 	UiAction.RESTART: "Restart loop",
 	UiAction.WAIT_WHEN_DONE: "Wait when any Pawn is out of actions",
 	UiAction.LOAD_BEST_PATH: "Load best path to tile",
-	UiAction.ERASE: "Erase Schedule entry prior to the selection indicator",
-	UiAction.ERASE_NEXT: "Erase Schedule entry after the selection indicator",
+	UiAction.ERASE: "Erase last",
+	UiAction.ERASE_NEXT: "Erase next",
+	UiAction.CLEAR_SCHEDULE: "Clear Schedule",
 }
 
 static func _create_panel() -> Tooltip:
@@ -281,6 +282,15 @@ func _add_action_button_tooltip() -> void:
 			_add_paragraph("Hold CTRL to only change the schedule on this level. Note that this might mean you'll lack Items you need")
 			if action_button.disabled:
 				_add_paragraph("Disabled - No Mana tile selected, or said Mana tile has no recorded path")
+		UiAction.ERASE:
+			_add_paragraph("Erase Schedule entry prior to the selection indicator")
+		UiAction.ERASE_NEXT:
+			_add_paragraph("Erase Schedule entry after the selection indicator")
+		UiAction.CLEAR_SCHEDULE:
+			if main.play_area.pawn_manager.pawn_count > 1:
+				_add_paragraph("Clear selected schedule(s)")
+			if main.play_area.map.highest_map > 0:
+				_add_paragraph("Only affects the viewed level")
 
 func _add_level_path_tooltip() -> void:
 	var path := level_path.schedules

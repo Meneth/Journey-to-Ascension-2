@@ -270,6 +270,12 @@ func _erase_at(index: int) -> void:
 		selected_index -= 1
 	action_removed.emit(index)
 
+func _clear_active_schedule() -> void:
+	get_viewed_actions().clear()
+	selected_index = 0
+	_reset_for_new_map()
+	actions_replaced.emit()
+
 func _on_ui_action_triggered(action: UiAction) -> void:
 	match action:
 		UiAction.LEFT:
@@ -290,6 +296,9 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 			_erase_at(selected_index - 1)
 		UiAction.ERASE_NEXT:
 			_erase_at(selected_index)
+		UiAction.CLEAR_SCHEDULE:
+			if selected_index >= 0:
+				_clear_active_schedule()
 
 func _add_action(action: Action, tile_pos: Vector2i) -> void:
 	var entry := ScheduleEntryData.new()

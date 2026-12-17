@@ -23,6 +23,7 @@ enum UiAction {
 	LOAD_BEST_PATH,
 	ERASE,
 	ERASE_NEXT,
+	CLEAR_SCHEDULE,
 	NONE
 }
 
@@ -73,6 +74,7 @@ const LABELS := {
 	UiAction.SPEED_1: "1",
 	UiAction.SPEED_2: "2",
 	UiAction.SPEED_3: "3",
+	UiAction.CLEAR_SCHEDULE: "X",
 }
 
 func _set_action(value: UiAction) -> void:

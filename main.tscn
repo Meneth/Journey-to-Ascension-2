@@ -253,6 +253,20 @@ corner_detail = 5
 
 [sub_resource type="Shortcut" id="Shortcut_lswn8"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_getpj"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="Shortcut" id="Shortcut_xuqvo"]
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f6a44"]
 content_margin_left = 4.0
 content_margin_top = 4.0
@@ -552,6 +566,16 @@ shortcut = SubResource("Shortcut_lswn8")
 shortcut_feedback = false
 icon = ExtResource("18_getpj")
 action = 18
+main = NodePath("../../../../..")
+
+[node name="Clear Schedule" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 3" unique_id=2003469174 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_getpj")
+shortcut = SubResource("Shortcut_xuqvo")
+shortcut_feedback = false
+text = "X"
+icon = null
+action = 19
 main = NodePath("../../../../..")
 
 [node name="LoadBestPath" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 3" unique_id=1213526511 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
