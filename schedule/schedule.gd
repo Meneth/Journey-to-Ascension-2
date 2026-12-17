@@ -257,18 +257,36 @@ func should_repeat_action(entry: ScheduleEntryData) -> bool:
 	
 	return false
 
-func _erase_at(index: int) -> void:
+func _erase_at(index: int, mass_erase: bool, erase_leftwards: bool) -> void:
 	if index < 0 or index >= get_viewed_actions().size():
 		return
+	
+	if mass_erase:
+		var actions := get_viewed_actions()
+		if erase_leftwards:
+			actions = actions.slice(index)
+			next_action = max(0, next_action - index)
+			selected_index = max(0, selected_index - index)
+			last_action_started = max(-1, last_action_started - index)
+		else:
+			actions = actions.slice(0, index)
+			next_action = min(actions.size(), next_action)
+			selected_index = min(actions.size(), selected_index)
+			last_action_started = min(actions.size() - 1, last_action_started)
+		get_viewed_map_data().actions = actions
+		actions_replaced.emit()
+	else:
+		if erase_leftwards:
+			index -= 1
 
-	get_viewed_actions().remove_at(index)
-	if next_action > index:
-		next_action -= 1
-	if last_action_started > index:
-		last_action_started -= 1
-	if selected_index > index:
-		selected_index -= 1
-	action_removed.emit(index)
+		get_viewed_actions().remove_at(index)
+		if next_action > index:
+			next_action -= 1
+		if last_action_started > index:
+			last_action_started -= 1
+		if selected_index > index:
+			selected_index -= 1
+		action_removed.emit(index)
 
 func _clear_active_schedule() -> void:
 	get_viewed_actions().clear()
@@ -293,9 +311,9 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 		UiAction.SYNC:
 			add_action(Action.SYNC)
 		UiAction.ERASE:
-			_erase_at(selected_index - 1)
+			_erase_at(selected_index, Input.is_action_pressed("mass_erase"), true)
 		UiAction.ERASE_NEXT:
-			_erase_at(selected_index)
+			_erase_at(selected_index, Input.is_action_pressed("mass_erase"), false)
 		UiAction.CLEAR_SCHEDULE:
 			if selected_index >= 0:
 				_clear_active_schedule()

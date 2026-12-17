@@ -284,8 +284,10 @@ func _add_action_button_tooltip() -> void:
 				_add_paragraph("Disabled - No Mana tile selected, or said Mana tile has no recorded path")
 		UiAction.ERASE:
 			_add_paragraph("Erase Schedule entry prior to the selection indicator")
+			_add_paragraph("Hold CTRL to erase *all* entries prior to the indicator")
 		UiAction.ERASE_NEXT:
 			_add_paragraph("Erase Schedule entry after the selection indicator")
+			_add_paragraph("Hold CTRL to erase *all* entries after the indicator")
 		UiAction.CLEAR_SCHEDULE:
 			if main.play_area.pawn_manager.pawn_count > 1:
 				_add_paragraph("Clear selected schedule(s)")
