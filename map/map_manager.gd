@@ -337,7 +337,7 @@ func uncover_tile(tile: MapTile) -> void:
 		return
 	tile.map_data.uncovered_tiles[tile.tile_pos] = true
 	tile.visible = true
-	if tile.is_traverisble():
+	if tile.is_traverisble() and not tile.is_combat():
 		tile.map_data.astar_grid.set_point_solid(tile.tile_pos, false)
 
 func get_uncovered_bounds() -> Rect2i:
