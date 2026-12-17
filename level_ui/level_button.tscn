@@ -8,10 +8,10 @@
 offset_right = 291.0
 offset_bottom = 68.0
 script = ExtResource("1_edyve")
-LEVEL_PATH_SCENE = ExtResource("2_gss4e")
 path_dropdown = NodePath("Tooltip/PathDropdown")
 button = NodePath("Button")
 tooltip = NodePath("Tooltip")
+LEVEL_PATH_SCENE = ExtResource("2_gss4e")
 
 [node name="Button" parent="." unique_id=916344842 instance=ExtResource("2_td5d0")]
 layout_mode = 2
@@ -19,6 +19,7 @@ size_flags_horizontal = 0
 text = "Level X"
 
 [node name="Tooltip" type="PanelContainer" parent="." unique_id=1132538604]
+visible = false
 layout_mode = 2
 
 [node name="PathDropdown" type="VBoxContainer" parent="Tooltip" unique_id=1482578233]
