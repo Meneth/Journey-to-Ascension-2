@@ -44,16 +44,17 @@ func tick(energy_per_tick: int) -> void:
 	if not is_active:
 		return
 
-	handle_sync_actions()
+	_handle_sync_actions()
+	_handle_pause_actions()
 	for pawn in pawns:
 		pawn.tick(energy_per_tick)
-	handle_combat()
+	_handle_combat()
 
 	var log_cost := pawns[0].schedule.calc_log_total_cost()
 	for pawn in pawns:
 		assert(pawn.schedule.calc_log_total_cost() == log_cost, "Logs out of sync")
 
-func handle_combat() -> void:
+func _handle_combat() -> void:
 	for tile in _combat_ticks.keys():
 		var fighters := _combat_ticks[tile]
 		var num_fighters := fighters.pawns.size()
@@ -70,7 +71,7 @@ func handle_combat() -> void:
 
 	_combat_ticks.clear()
 
-func handle_sync_actions() -> void:
+func _handle_sync_actions() -> void:
 	for pawn in pawns:
 		if not pawn.schedule.has_actions_left():
 			return
@@ -78,6 +79,14 @@ func handle_sync_actions() -> void:
 			return
 	
 	for pawn in pawns:
+		pawn.schedule.complete_action(pawn.tile)
+
+func _handle_pause_actions() -> void:
+	for pawn in pawns:
+		if not pawn.schedule.has_actions_left():
+			continue
+		if pawn.schedule.get_next_action().action != Schedule.Action.TRIGGER_PAUSE:
+			continue
 		pawn.schedule.complete_action(pawn.tile)
 
 func create_pawn() -> void:
@@ -90,6 +99,7 @@ func create_pawn() -> void:
 	pawn.restart(play_area.inventory.calc_max_health())
 	pawn.set_index(pawns.size() - 1)
 	pawn.schedule.shared_action_completed.connect(_on_shared_action_completed)
+	pawn.schedule.action_completed.connect(_on_action_completed)
 	pawn.schedule.combat_tick.connect(_on_combat_tick)
 	pawn_created.emit(pawn, pawns.size() - 1)
 
@@ -131,6 +141,10 @@ func _on_tile_interacted_with(tile: MapTile) -> void:
 
 func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn) -> void:
 	shared_action_completed.emit(action, tile, pawn)
+
+func _on_action_completed(action: ScheduleEntryData) -> void:
+	if action.action == Schedule.Action.TRIGGER_PAUSE:
+		_set_paused(true)
 
 func _on_combat_tick(tile: MapTile, pawn: Pawn) -> void:
 	var fighters: PawnArray = _combat_ticks.get(tile, PawnArray.new())

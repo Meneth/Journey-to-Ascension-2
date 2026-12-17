@@ -18,11 +18,12 @@
 [ext_resource type="Texture2D" uid="uid://hvn5h2i61558" path="res://icons/save.png" id="13_w48qg"]
 [ext_resource type="Texture2D" uid="uid://gknt4i6ylgdd" path="res://icons/load.png" id="14_w48qg"]
 [ext_resource type="Texture2D" uid="uid://caw384fmrxfix" path="res://icons/pathfind.png" id="14_yaehf"]
+[ext_resource type="Texture2D" uid="uid://px32vgvwh105" path="res://icons/pause.png" id="16_ryguw"]
 [ext_resource type="Texture2D" uid="uid://cxp0irus08ki" path="res://icons/erase.png" id="17_82xsv"]
 [ext_resource type="Texture2D" uid="uid://xuq40xthpnrt" path="res://icons/erase_next.png" id="18_getpj"]
 [ext_resource type="Texture2D" uid="uid://bp5m1bmsx4oha" path="res://icons/load_path.png" id="19_getpj"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_074og"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d13ii"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
@@ -34,9 +35,9 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 corner_detail = 5
 
-[sub_resource type="Shortcut" id="Shortcut_cegan"]
+[sub_resource type="Shortcut" id="Shortcut_1u8w0"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_82xsv"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0odxb"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
@@ -52,60 +53,14 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 corner_detail = 5
 
-[sub_resource type="Shortcut" id="Shortcut_getpj"]
+[sub_resource type="Shortcut" id="Shortcut_lswn8"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ryguw"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_a6jrf"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
 bg_color = Color(0.47007585, 0.47007585, 0.47007585, 0.6)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 5
-
-[sub_resource type="Shortcut" id="Shortcut_d13ii"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1u8w0"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.47007585, 0.47007585, 0.47007585, 0.6)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 5
-
-[sub_resource type="Shortcut" id="Shortcut_0odxb"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lswn8"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.47007585, 0.47007585, 0.47007585, 0.6)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 5
-
-[sub_resource type="Shortcut" id="Shortcut_a6jrf"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xuqvo"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.47007585, 0.47007585, 0.47007585, 0.6)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
@@ -114,25 +69,12 @@ corner_detail = 5
 
 [sub_resource type="Shortcut" id="Shortcut_qsp4k"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h2yge"]
-content_margin_left = 2.0
-content_margin_top = 2.0
-content_margin_right = 2.0
-content_margin_bottom = 2.0
-bg_color = Color(0.1, 0.1, 0.1, 0.3)
-border_color = Color(1, 1, 1, 0)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-corner_detail = 6
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kq58d"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.1, 0.1, 0.1, 0.6)
+bg_color = Color(0.47007585, 0.47007585, 0.47007585, 0.6)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
@@ -146,7 +88,7 @@ content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.1, 0.1, 0.1, 0.6)
+bg_color = Color(0.47007585, 0.47007585, 0.47007585, 0.6)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
@@ -160,7 +102,11 @@ content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
 content_margin_bottom = 4.0
-bg_color = Color(0.1, 0.1, 0.1, 0.6)
+bg_color = Color(0.47007585, 0.47007585, 0.47007585, 0.6)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
@@ -168,6 +114,19 @@ corner_radius_bottom_left = 3
 corner_detail = 5
 
 [sub_resource type="Shortcut" id="Shortcut_0rl1p"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_h2yge"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.1, 0.1, 0.1, 0.3)
+border_color = Color(1, 1, 1, 0)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+corner_detail = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ok6jj"]
 content_margin_left = 4.0
@@ -225,66 +184,6 @@ corner_detail = 5
 
 [sub_resource type="Shortcut" id="Shortcut_d2t1y"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d13ii"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.1, 0.1, 0.1, 0.6)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 5
-
-[sub_resource type="Shortcut" id="Shortcut_1u8w0"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0odxb"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.1, 0.1, 0.1, 0.6)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 5
-
-[sub_resource type="Shortcut" id="Shortcut_lswn8"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_getpj"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.1, 0.1, 0.1, 0.6)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 5
-
-[sub_resource type="Shortcut" id="Shortcut_xuqvo"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f6a44"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
-bg_color = Color(0.1, 0.1, 0.1, 0.6)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-corner_detail = 5
-
-[sub_resource type="Shortcut" id="Shortcut_ryguw"]
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gngh3"]
 content_margin_left = 4.0
 content_margin_top = 4.0
@@ -312,6 +211,122 @@ corner_radius_bottom_left = 3
 corner_detail = 5
 
 [sub_resource type="Shortcut" id="Shortcut_wnkbs"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f6a44"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="Shortcut" id="Shortcut_0cbny"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hrvbo"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="Shortcut" id="Shortcut_uypp3"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_blkrb"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="Shortcut" id="Shortcut_abqjc"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6iyjs"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="Shortcut" id="Shortcut_4w656"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_e71vb"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="Shortcut" id="Shortcut_xuqvo"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_rnkwl"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="Shortcut" id="Shortcut_ryguw"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vke2r"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="Shortcut" id="Shortcut_uit24"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ruth0"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="Shortcut" id="Shortcut_rm4vd"]
 
 [node name="Main" type="Control" unique_id=1511030784 node_paths=PackedStringArray("play_area", "inventory", "schedules_container", "schedule_logs_container", "level_selection_container", "energy_bar", "energy_label", "sync_action", "wait_when_done_action")]
 texture_filter = 5
@@ -350,8 +365,8 @@ layout_mode = 2
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-theme_override_styles/normal = SubResource("StyleBoxFlat_074og")
-shortcut = SubResource("Shortcut_cegan")
+theme_override_styles/normal = SubResource("StyleBoxFlat_d13ii")
+shortcut = SubResource("Shortcut_1u8w0")
 shortcut_feedback = false
 icon = ExtResource("5_yaehf")
 action = 13
@@ -361,8 +376,8 @@ main = NodePath("../../..")
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
-theme_override_styles/normal = SubResource("StyleBoxFlat_82xsv")
-shortcut = SubResource("Shortcut_getpj")
+theme_override_styles/normal = SubResource("StyleBoxFlat_0odxb")
+shortcut = SubResource("Shortcut_lswn8")
 shortcut_feedback = false
 text = "1"
 icon = null
@@ -373,8 +388,8 @@ main = NodePath("../../..")
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
-theme_override_styles/normal = SubResource("StyleBoxFlat_ryguw")
-shortcut = SubResource("Shortcut_d13ii")
+theme_override_styles/normal = SubResource("StyleBoxFlat_a6jrf")
+shortcut = SubResource("Shortcut_qsp4k")
 shortcut_feedback = false
 text = "2"
 icon = null
@@ -385,8 +400,8 @@ main = NodePath("../../..")
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
-theme_override_styles/normal = SubResource("StyleBoxFlat_1u8w0")
-shortcut = SubResource("Shortcut_0odxb")
+theme_override_styles/normal = SubResource("StyleBoxFlat_kq58d")
+shortcut = SubResource("Shortcut_seu75")
 shortcut_feedback = false
 text = "3"
 icon = null
@@ -397,8 +412,8 @@ main = NodePath("../../..")
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-theme_override_styles/normal = SubResource("StyleBoxFlat_lswn8")
-shortcut = SubResource("Shortcut_a6jrf")
+theme_override_styles/normal = SubResource("StyleBoxFlat_htxhm")
+shortcut = SubResource("Shortcut_jq2sk")
 shortcut_feedback = false
 icon = ExtResource("5_vivmo")
 action = 14
@@ -408,8 +423,8 @@ main = NodePath("../../..")
 custom_minimum_size = Vector2(32, 32)
 layout_mode = 2
 theme_override_font_sizes/font_size = 11
-theme_override_styles/normal = SubResource("StyleBoxFlat_xuqvo")
-shortcut = SubResource("Shortcut_qsp4k")
+theme_override_styles/normal = SubResource("StyleBoxFlat_4k2k6")
+shortcut = SubResource("Shortcut_0rl1p")
 shortcut_feedback = false
 icon = ExtResource("7_yaehf")
 action = 15
@@ -485,8 +500,8 @@ layout_mode = 2
 
 [node name="Left" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 1" unique_id=541094452 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_kq58d")
-shortcut = SubResource("Shortcut_seu75")
+theme_override_styles/normal = SubResource("StyleBoxFlat_ok6jj")
+shortcut = SubResource("Shortcut_facbu")
 shortcut_feedback = false
 icon = ExtResource("6_5vw27")
 action = 2
@@ -494,8 +509,8 @@ main = NodePath("../../../../..")
 
 [node name="Right" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 1" unique_id=1278741903 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_htxhm")
-shortcut = SubResource("Shortcut_jq2sk")
+theme_override_styles/normal = SubResource("StyleBoxFlat_b1qrp")
+shortcut = SubResource("Shortcut_come4")
 shortcut_feedback = false
 icon = ExtResource("7_kek77")
 action = 3
@@ -503,15 +518,15 @@ main = NodePath("../../../../..")
 
 [node name="Up" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 1" unique_id=656962005 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_4k2k6")
-shortcut = SubResource("Shortcut_0rl1p")
+theme_override_styles/normal = SubResource("StyleBoxFlat_h8e4i")
+shortcut = SubResource("Shortcut_4lmeg")
 shortcut_feedback = false
 main = NodePath("../../../../..")
 
 [node name="Down" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 1" unique_id=12050966 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_ok6jj")
-shortcut = SubResource("Shortcut_facbu")
+theme_override_styles/normal = SubResource("StyleBoxFlat_0cp0l")
+shortcut = SubResource("Shortcut_d2t1y")
 shortcut_feedback = false
 icon = ExtResource("11_vivmo")
 action = 1
@@ -522,8 +537,8 @@ layout_mode = 2
 
 [node name="Interact" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 2" unique_id=1198701176 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_b1qrp")
-shortcut = SubResource("Shortcut_come4")
+theme_override_styles/normal = SubResource("StyleBoxFlat_gngh3")
+shortcut = SubResource("Shortcut_0n3wm")
 shortcut_feedback = false
 icon = ExtResource("9_efxa6")
 action = 4
@@ -531,17 +546,26 @@ main = NodePath("../../../../..")
 
 [node name="Pathfind" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 2" unique_id=1362740983 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_h8e4i")
-shortcut = SubResource("Shortcut_4lmeg")
+theme_override_styles/normal = SubResource("StyleBoxFlat_qnost")
+shortcut = SubResource("Shortcut_wnkbs")
 shortcut_feedback = false
 icon = ExtResource("14_yaehf")
 action = 5
 main = NodePath("../../../../..")
 
+[node name="Pause" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 2" unique_id=766938150 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_f6a44")
+shortcut = SubResource("Shortcut_0cbny")
+shortcut_feedback = false
+icon = ExtResource("16_ryguw")
+action = 20
+main = NodePath("../../../../..")
+
 [node name="Sync" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 2" unique_id=1455021368 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_0cp0l")
-shortcut = SubResource("Shortcut_d2t1y")
+theme_override_styles/normal = SubResource("StyleBoxFlat_hrvbo")
+shortcut = SubResource("Shortcut_uypp3")
 shortcut_feedback = false
 icon = ExtResource("11_ycdy4")
 action = 6
@@ -552,8 +576,8 @@ layout_mode = 2
 
 [node name="Erase" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 3" unique_id=753116708 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_d13ii")
-shortcut = SubResource("Shortcut_1u8w0")
+theme_override_styles/normal = SubResource("StyleBoxFlat_blkrb")
+shortcut = SubResource("Shortcut_abqjc")
 shortcut_feedback = false
 icon = ExtResource("17_82xsv")
 action = 17
@@ -561,8 +585,8 @@ main = NodePath("../../../../..")
 
 [node name="Erase Next" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 3" unique_id=978275210 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_0odxb")
-shortcut = SubResource("Shortcut_lswn8")
+theme_override_styles/normal = SubResource("StyleBoxFlat_6iyjs")
+shortcut = SubResource("Shortcut_4w656")
 shortcut_feedback = false
 icon = ExtResource("18_getpj")
 action = 18
@@ -570,7 +594,7 @@ main = NodePath("../../../../..")
 
 [node name="Clear Schedule" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 3" unique_id=2003469174 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_getpj")
+theme_override_styles/normal = SubResource("StyleBoxFlat_e71vb")
 shortcut = SubResource("Shortcut_xuqvo")
 shortcut_feedback = false
 text = "X"
@@ -580,7 +604,7 @@ main = NodePath("../../../../..")
 
 [node name="LoadBestPath" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 3" unique_id=1213526511 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_f6a44")
+theme_override_styles/normal = SubResource("StyleBoxFlat_rnkwl")
 shortcut = SubResource("Shortcut_ryguw")
 shortcut_feedback = false
 icon = ExtResource("19_getpj")
@@ -592,8 +616,8 @@ layout_mode = 2
 
 [node name="Save" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 4" unique_id=533599511 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_gngh3")
-shortcut = SubResource("Shortcut_0n3wm")
+theme_override_styles/normal = SubResource("StyleBoxFlat_vke2r")
+shortcut = SubResource("Shortcut_uit24")
 shortcut_feedback = false
 icon = ExtResource("13_w48qg")
 action = 7
@@ -601,8 +625,8 @@ main = NodePath("../../../../..")
 
 [node name="Load" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 4" unique_id=491407990 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_qnost")
-shortcut = SubResource("Shortcut_wnkbs")
+theme_override_styles/normal = SubResource("StyleBoxFlat_ruth0")
+shortcut = SubResource("Shortcut_rm4vd")
 shortcut_feedback = false
 icon = ExtResource("14_w48qg")
 action = 8

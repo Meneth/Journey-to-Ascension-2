@@ -18,6 +18,7 @@ const ICONS := {
 	Action.INTERACT: preload("res://icons/interact.png"),
 	Action.PATHFIND: preload("res://icons/pathfind.png"),
 	Action.SYNC: preload("res://icons/sync.png"),
+	Action.TRIGGER_PAUSE: preload("res://icons/pause.png"),
 }
 
 const NAMES := {
@@ -28,6 +29,7 @@ const NAMES := {
 	Action.INTERACT: "Interact",
 	Action.PATHFIND: "Pathfind",
 	Action.SYNC: "Sync with other pawns",
+	Action.TRIGGER_PAUSE: "Trigger pause",
 }
 
 func setup(data_: Schedule.ScheduleEntryData, view: ScheduleView, amount_: int) -> void:

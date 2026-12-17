@@ -39,6 +39,7 @@ const ACTION_HEADERS := {
 	UiAction.ERASE: "Erase last",
 	UiAction.ERASE_NEXT: "Erase next",
 	UiAction.CLEAR_SCHEDULE: "Clear Schedule",
+	UiAction.TRIGGER_PAUSE: "Pause Action",
 }
 
 static func _create_panel() -> Tooltip:
@@ -293,6 +294,8 @@ func _add_action_button_tooltip() -> void:
 				_add_paragraph("Clear selected schedule(s)")
 			if main.play_area.map.highest_map > 0:
 				_add_paragraph("Only affects the viewed level")
+		UiAction.TRIGGER_PAUSE:
+			_add_paragraph("The game will pause when the Pawn reaches this point in the schedule")
 
 func _add_level_path_tooltip() -> void:
 	var path := level_path.schedules

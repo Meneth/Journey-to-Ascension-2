@@ -14,6 +14,7 @@ enum Action {
 	INTERACT,
 	PATHFIND,
 	SYNC,
+	TRIGGER_PAUSE,
 	NONE
 }
 
@@ -258,6 +259,9 @@ func should_repeat_action(entry: ScheduleEntryData) -> bool:
 	return false
 
 func _erase_at(index: int, mass_erase: bool, erase_leftwards: bool) -> void:
+	if erase_leftwards and not mass_erase:
+		index -= 1
+	
 	if index < 0 or index >= get_viewed_actions().size():
 		return
 	
@@ -276,9 +280,6 @@ func _erase_at(index: int, mass_erase: bool, erase_leftwards: bool) -> void:
 		get_viewed_map_data().actions = actions
 		actions_replaced.emit()
 	else:
-		if erase_leftwards:
-			index -= 1
-
 		get_viewed_actions().remove_at(index)
 		if next_action > index:
 			next_action -= 1
@@ -310,6 +311,8 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 			add_action(Action.PATHFIND)
 		UiAction.SYNC:
 			add_action(Action.SYNC)
+		UiAction.TRIGGER_PAUSE:
+			add_action(Action.TRIGGER_PAUSE)
 		UiAction.ERASE:
 			_erase_at(selected_index, Input.is_action_pressed("mass_erase"), true)
 		UiAction.ERASE_NEXT:

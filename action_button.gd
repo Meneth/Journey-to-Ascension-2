@@ -24,6 +24,7 @@ enum UiAction {
 	ERASE,
 	ERASE_NEXT,
 	CLEAR_SCHEDULE,
+	TRIGGER_PAUSE,
 	NONE
 }
 
@@ -68,6 +69,7 @@ const ICONS := {
 	UiAction.LOAD_BEST_PATH: preload("res://icons/load_path.png"),
 	UiAction.ERASE: preload("res://icons/erase.png"),
 	UiAction.ERASE_NEXT: preload("res://icons/erase_next.png"),
+	UiAction.TRIGGER_PAUSE: preload("res://icons/pause.png"),
 }
 
 const LABELS := {
