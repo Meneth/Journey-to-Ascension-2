@@ -410,7 +410,7 @@ layout_mode = 2
 
 [node name="SubViewport" type="SubViewport" parent="VBoxContainer/HBoxContainer/Maps/SubViewportContainer" unique_id=457957902]
 handle_input_locally = false
-size = Vector2i(1024, 512)
+size = Vector2i(1024, 640)
 render_target_update_mode = 4
 
 [node name="PlayArea" parent="VBoxContainer/HBoxContainer/Maps/SubViewportContainer/SubViewport" unique_id=1962010575 node_paths=PackedStringArray("inventory", "main") instance=ExtResource("1_ig7tw")]
