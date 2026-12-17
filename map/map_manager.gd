@@ -407,7 +407,7 @@ func _try_store_best_mana_path(tile: MapTile, add_tick_to_cost: bool):
 		return
 
 	var pawns_in_tile := pawn_manager.get_pawns_in_tile(tile).size()
-	var path := _setup_stored_path(add_tick_to_cost, pawns_in_tile, tile)
+	var path := _setup_stored_path(add_tick_to_cost, pawns_in_tile, tile, tile.map_data.index)
 
 	var existing_path := get_best_schedules_to_tile(tile)
 	if existing_path:
@@ -418,7 +418,7 @@ func _try_store_best_mana_path(tile: MapTile, add_tick_to_cost: bool):
 	
 	tile.map_data.best_tile_paths[tile.tile_pos] = path
 
-func _setup_stored_path(add_tick_to_cost: bool, pawn_count: int, tile: MapTile = null) -> StoredSchedules:
+func _setup_stored_path(add_tick_to_cost: bool, pawn_count: int, tile: MapTile, to_level: int) -> StoredSchedules:
 	var cost := play_area.main.max_energy - play_area.main.remaining_energy
 	if add_tick_to_cost:
 		cost += play_area.main.ticking.energy_per_tick
@@ -432,7 +432,7 @@ func _setup_stored_path(add_tick_to_cost: bool, pawn_count: int, tile: MapTile =
 	path.num_pawns_available = pawn_manager.pawn_count
 	for pawn in pawn_manager.pawns:
 		var new_schedule = Schedule.new()
-		new_schedule.copy_actions_from_schedule(pawn.schedule)
+		new_schedule.copy_actions_from_schedule(pawn.schedule, to_level)
 		path.schedules.push_back(new_schedule)
 	
 	for item in inventory.items.keys():
@@ -444,8 +444,8 @@ func _setup_stored_path(add_tick_to_cost: bool, pawn_count: int, tile: MapTile =
 	return path
 
 func _try_store_portal_path() -> void:
-	var path := _setup_stored_path(false, pawn_manager.pawn_count)
 	var map_data = get_active_map_data()
+	var path := _setup_stored_path(false, pawn_manager.pawn_count, null, map_data.index)
 
 	map_data.best_portal_paths.push_back(path)
 	_remove_subpar_portal_paths()
