@@ -261,13 +261,14 @@ func load_best_path_to_selected_tile() -> void:
 	load_path(path)
 
 func load_path(path: MapManager.StoredSchedules) -> void:
+	var only_load_final_level: bool = Input.is_action_pressed("load_final_level")
 	var pawns = play_area.pawn_manager.pawns
 	assert(path != null, "No path found")
 	for i in range(path.schedules.size()):
-		pawns[i].schedule.copy_actions_from_schedule(path.schedules[i])
+		pawns[i].schedule.copy_actions_from_schedule(path.schedules[i], only_load_final_level)
 	
 	for i in range(path.schedules.size(), pawns.size()):
-		pawns[i].schedule.copy_actions_from_schedule(path.schedules[-1])
+		pawns[i].schedule.copy_actions_from_schedule(path.schedules[-1], only_load_final_level)
 	
 	restart_loop()
 

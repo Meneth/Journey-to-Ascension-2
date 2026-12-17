@@ -455,16 +455,21 @@ func _on_viewed_map_set(old_map: int) -> void:
 	selected_index = get_viewed_actions().size() if pawn.index == 0 else -1
 	actions_replaced.emit()
 
-func copy_actions_from_schedule(other: Schedule, final_level: int = -1) -> void:
+func copy_actions_from_schedule(other: Schedule, only_load_final_level: bool, final_level: int = -1) -> void:
 	if final_level < 0:
 		final_level = other.map_datas.size() - 1
 
-	for i in final_level + 1:
-		var map_data := other.map_datas[i].copy_actions()
-		if map_datas.size() > i:
-			map_datas[i] = map_data
-		else:
-			map_datas.push_back(map_data)
+	if only_load_final_level:
+		assert(map_datas.size() >= final_level)
+		var map_data := other.map_datas[final_level].copy_actions()
+		map_datas[final_level] = map_data
+	else:
+		for i in final_level + 1:
+			var map_data := other.map_datas[i].copy_actions()
+			if map_datas.size() > i:
+				map_datas[i] = map_data
+			else:
+				map_datas.push_back(map_data)
 	restart()
 	if pawn:
 		selected_index = get_viewed_actions().size() if pawn.index == 0 else -1

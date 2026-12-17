@@ -434,9 +434,11 @@ func _setup_stored_path(add_tick_to_cost: bool, pawn_count: int, tile: MapTile, 
 	path.total_cost = cost
 	path.num_pawns = pawn_count
 	path.num_pawns_available = pawn_manager.pawn_count
+	var only_load_final_level: bool = false
+	
 	for pawn in pawn_manager.pawns:
 		var new_schedule = Schedule.new()
-		new_schedule.copy_actions_from_schedule(pawn.schedule, to_level)
+		new_schedule.copy_actions_from_schedule(pawn.schedule, only_load_final_level, to_level)
 		path.schedules.push_back(new_schedule)
 	
 	for item in inventory.items.keys():
