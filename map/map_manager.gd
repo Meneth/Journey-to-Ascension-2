@@ -447,14 +447,24 @@ func _try_store_portal_path() -> void:
 	var map_data = get_active_map_data()
 	var path := _setup_stored_path(false, pawn_manager.pawn_count, null, map_data.index)
 
+	_remove_portal_paths_worse_than(path)
 	map_data.best_portal_paths.push_back(path)
-	_remove_subpar_portal_paths()
 	
-func _remove_subpar_portal_paths() -> void:
-	# MAGNE TODO - Some actual logic
+func _remove_portal_paths_worse_than(path: StoredSchedules) -> void:
 	var map_data = get_active_map_data()
-	map_data.best_portal_paths.reverse()
-	map_data.best_portal_paths.resize(min(3, map_data.best_portal_paths.size()))
+	map_data.best_portal_paths = map_data.best_portal_paths.filter(
+		func(other_path: StoredSchedules):
+			if path == other_path:
+				return true
+
+			if other_path.total_cost < path.total_cost:
+				return true
+			for item in other_path.items.keys():
+				if other_path.items[item] > path.items.get(item, 0):
+					return true
+		
+			return false
+	)
 
 func get_map_data(index: int) -> MapData:
 	return map_datas[index]
