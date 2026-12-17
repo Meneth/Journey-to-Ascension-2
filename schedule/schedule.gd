@@ -425,15 +425,16 @@ func to_json_data() -> Dictionary:
 
 	return dict
 
-func from_json_data(data: Dictionary) -> void:
+func from_json_data(data: Dictionary, add_missing_maps: bool = true) -> void:
 	map_datas.clear()
 	for dict in data["map_datas"]:
 		var map_data := MapData.new()
 		map_data.from_json_data(dict)
 		map_datas.push_back(map_data)
 
-	for i in range(map_datas.size(), MapManager.MAPS.size()):
-		map_datas.push_back(MapData.new())
+	if add_missing_maps:
+		for i in range(map_datas.size(), MapManager.MAPS.size()):
+			map_datas.push_back(MapData.new())
 
 func is_selected() -> bool:
 	return selected_index >= 0

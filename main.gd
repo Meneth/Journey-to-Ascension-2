@@ -271,6 +271,9 @@ func load_path(path: MapManager.StoredSchedules) -> void:
 	
 	restart_loop()
 
+func delete_portal_path(path: MapManager.StoredSchedules) -> void:
+	play_area.map.delete_portal_path(path)
+
 func _setup_level_tabs() -> void:
 	for tab in level_selection_container.get_children():
 		tab.queue_free()
@@ -283,9 +286,9 @@ func _setup_level_tabs() -> void:
 
 	for i in range(num_levels):
 		var tab : LevelButton = LEVEL_BUTTON_SCENE.instantiate()
+		tab.setup(play_area.map.get_map_data(i), play_area.map)
 		level_selection_container.add_child(tab)
 		level_selection_tabs.push_back(tab)
-		tab.setup(play_area.map.get_map_data(i), play_area.map)
 
 func to_json_data() -> Dictionary:
 	var dict = {

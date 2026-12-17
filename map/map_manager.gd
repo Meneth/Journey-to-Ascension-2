@@ -64,6 +64,9 @@ class StoredSchedules:
 	var num_pawns_available: int = 1
 	var items: Dictionary[Inventory.Item, int] = {}
 
+	func get_level_count() -> int:
+		return schedules[0].map_datas.size()
+
 	func to_json_data() -> Dictionary:
 		var serialized_schedules: Array[Dictionary] = []
 		for schedule in schedules:
@@ -86,7 +89,7 @@ class StoredSchedules:
 
 		for schedule_json in data["schedules"]:
 			var schedule = Schedule.new()
-			schedule.from_json_data(schedule_json)
+			schedule.from_json_data(schedule_json, false)
 			schedules.push_back(schedule)
 		
 		var raw_items: Dictionary = data.get("items", {})
@@ -109,6 +112,7 @@ signal replaced_tile(old_tile: MapTile, new_tile: MapTile)
 signal went_to_next_map()
 signal active_map_set()
 signal viewed_map_set(old_map: int)
+signal portal_path_deleted()
 
 var play_area: PlayArea = null
 var inventory: Inventory = null
@@ -465,6 +469,12 @@ func _remove_portal_paths_worse_than(path: StoredSchedules) -> void:
 		
 			return false
 	)
+
+func delete_portal_path(path: StoredSchedules) -> void:
+	var map_data := map_datas[path.get_level_count() - 1]
+	assert(map_data.best_portal_paths.has(path))
+	map_data.best_portal_paths.erase(path)
+	portal_path_deleted.emit(path)
 
 func get_map_data(index: int) -> MapData:
 	return map_datas[index]

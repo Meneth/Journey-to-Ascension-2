@@ -7,6 +7,7 @@ const StoredSchedules = MapManager.StoredSchedules
 @export var label: Label
 @export var item_container: HBoxContainer
 @export var button: GenericButton
+@export var delete_button: GenericButton
 var schedules: StoredSchedules = null
 var main: Main = null
 
@@ -27,6 +28,7 @@ func setup(schedules_: StoredSchedules, main_: Main) -> void:
 
 	for item in item_container.get_children():
 		item.queue_free()
+		item_container.remove_child(item)
 
 	for item in schedules.items.keys():
 		var entry: InventoryEntry = Inventory.ENTRY_SCENE.instantiate()
@@ -35,9 +37,14 @@ func setup(schedules_: StoredSchedules, main_: Main) -> void:
 		item_container.add_child(entry)
 
 	button.pressed.connect(_on_pressed)
+	delete_button.pressed.connect(_on_delete_button_pressed)
+	delete_button.tooltip_text = "Delete route"
 
 func _on_pressed() -> void:
 	main.load_path(schedules)
+
+func _on_delete_button_pressed() -> void:
+	main.delete_portal_path(schedules)
 
 func _make_custom_tooltip(_for_text: String) -> Object:
 	return Tooltip.create_level_path_tooltip(self)
