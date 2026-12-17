@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://bspj1h31csnfb"]
+
+[ext_resource type="Script" uid="uid://dft4o30p1i0b" path="res://level_ui/level_button.gd" id="1_edyve"]
+[ext_resource type="PackedScene" uid="uid://mgo3amsjwid5" path="res://level_ui/level_path.tscn" id="2_gss4e"]
+[ext_resource type="PackedScene" uid="uid://covxylf4ijco" path="res://generic_button.tscn" id="2_td5d0"]
+
+[node name="Root" type="VBoxContainer" unique_id=1391451443 node_paths=PackedStringArray("path_dropdown", "button", "tooltip")]
+offset_right = 291.0
+offset_bottom = 68.0
+script = ExtResource("1_edyve")
+LEVEL_PATH_SCENE = ExtResource("2_gss4e")
+path_dropdown = NodePath("Tooltip/PathDropdown")
+button = NodePath("Button")
+tooltip = NodePath("Tooltip")
+
+[node name="Button" parent="." unique_id=916344842 instance=ExtResource("2_td5d0")]
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Level X"
+
+[node name="Tooltip" type="PanelContainer" parent="." unique_id=1132538604]
+layout_mode = 2
+
+[node name="PathDropdown" type="VBoxContainer" parent="Tooltip" unique_id=1482578233]
+layout_mode = 2
+
+[node name="LevelPathPlaceholder" parent="Tooltip/PathDropdown" unique_id=1589984471 instance=ExtResource("2_gss4e")]
+layout_mode = 2
+
+[node name="Timer" type="Timer" parent="." unique_id=1491849973]
+wait_time = 0.2
+one_shot = true

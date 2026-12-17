@@ -1,0 +1,50 @@
+[gd_scene format=3 uid="uid://mgo3amsjwid5"]
+
+[ext_resource type="Script" uid="uid://d2nt0w1bp0yuf" path="res://generic_button.gd" id="1_e5l3l"]
+[ext_resource type="Script" uid="uid://g6ani3ihroxx" path="res://level_ui/level_path.gd" id="1_ivba5"]
+[ext_resource type="PackedScene" uid="uid://3m6na826egbl" path="res://inventory/inventory_entry.tscn" id="2_2wysk"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2wysk"]
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[node name="LevelPath" type="PanelContainer" unique_id=1589984471 node_paths=PackedStringArray("label", "item_container", "button")]
+offset_right = 102.0
+offset_bottom = 40.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_2wysk")
+script = ExtResource("1_ivba5")
+label = NodePath("MarginContainer/HBoxContainer/Label")
+item_container = NodePath("MarginContainer/HBoxContainer/ItemContainer")
+button = NodePath("GenericButton")
+
+[node name="GenericButton" type="Button" parent="." unique_id=368175673]
+layout_mode = 2
+script = ExtResource("1_e5l3l")
+metadata/_custom_type_script = "uid://d2nt0w1bp0yuf"
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=548246146]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer" unique_id=363367080]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="MarginContainer/HBoxContainer" unique_id=2143317625]
+layout_mode = 2
+text = "Energy change: -123 | Items:"
+
+[node name="ItemContainer" type="HBoxContainer" parent="MarginContainer/HBoxContainer" unique_id=1139611189]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="InventoryEntryPlaceholder" parent="MarginContainer/HBoxContainer/ItemContainer" unique_id=1456487827 instance=ExtResource("2_2wysk")]
+layout_mode = 2

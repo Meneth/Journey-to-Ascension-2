@@ -7,7 +7,8 @@ const ScheduleEntryData = Schedule.ScheduleEntryData
 class MapData:
 	var tile_interact_counts: Dictionary[Vector2i, int] = {}
 	var uncovered_tiles: Dictionary[Vector2i, bool] = {}
-	var best_paths: Dictionary[Vector2i, StoredSchedules] = {}
+	var best_tile_paths: Dictionary[Vector2i, StoredSchedules] = {}
+	var best_portal_paths: Array[StoredSchedules] = []
 
 	# This is all calculated on demand
 	var spawn_location: MapTile = null
@@ -17,14 +18,18 @@ class MapData:
 	var index: int = 0
 
 	func to_json_data() -> Dictionary:
-		var serialized_paths : Dictionary = {}
-		for tile_id in best_paths.keys():
-			serialized_paths[tile_id] = best_paths[tile_id].to_json_data()
+		var serialized_tile_paths : Dictionary = {}
+		for tile_id in best_tile_paths.keys():
+			serialized_tile_paths[tile_id] = best_tile_paths[tile_id].to_json_data()
+		var serialized_portal_paths: Array = []
+		for path in best_portal_paths:
+			serialized_portal_paths.push_back(path.to_json_data())
 
 		var dict = {
 			"tile_interact_counts": tile_interact_counts,
 			"uncovered_tiles": uncovered_tiles,
-			"best_paths": serialized_paths,
+			"best_paths": serialized_tile_paths,
+			"best_portal_paths": serialized_portal_paths,
 		}
 
 		return dict
@@ -39,13 +44,18 @@ class MapData:
 		_read_tile_dict(data["tile_interact_counts"], tile_interact_counts)
 		_read_tile_dict(data["uncovered_tiles"], uncovered_tiles)
 
-		best_paths.clear()
+		best_tile_paths.clear()
+		best_portal_paths.clear()
 		var best_paths_dict := {}
-		_read_tile_dict(data["best_paths"], best_paths_dict)
+		_read_tile_dict(data.get("best_paths", {}), best_paths_dict)
 		for tile_id in best_paths_dict.keys():
 			var schedules = StoredSchedules.new()
 			schedules.from_json_data(best_paths_dict[tile_id])
-			best_paths[tile_id] = schedules
+			best_tile_paths[tile_id] = schedules
+		for path in data.get("best_portal_paths", []):
+			var schedules = StoredSchedules.new()
+			schedules.from_json_data(path)
+			best_portal_paths.push_back(schedules)
 
 class StoredSchedules:
 	var schedules: Array[Schedule] = []
@@ -377,40 +387,62 @@ func _on_tile_interaction_completed(tile: MapTile) -> void:
 
 func go_to_next_map():
 	assert(active_map < MAPS.size())
+	_try_store_portal_path()
 	set_active_map(active_map + 1)
 	highest_map = max(highest_map, active_map)
 	advance_map_next_frame = false
 	went_to_next_map.emit()
 
 func get_best_schedules_to_tile(tile: MapTile) -> StoredSchedules:
-	return tile.map_data.best_paths.get(tile.tile_pos, null)
+	return tile.map_data.best_tile_paths.get(tile.tile_pos, null)
 
 func _try_store_best_mana_path(tile: MapTile, add_tick_to_cost: bool):
-	if tile.max_energy_granted <= 0 and not tile.go_to_next_map:
+	if tile.max_energy_granted <= 0:
 		return
 
 	var pawns_in_tile := pawn_manager.get_pawns_in_tile(tile).size()
+	var path := _setup_stored_path(add_tick_to_cost, pawns_in_tile, tile)
+
+	var existing_path := get_best_schedules_to_tile(tile)
+	if existing_path:
+		if pawns_in_tile < existing_path.num_pawns:
+			return
+		elif pawns_in_tile == existing_path.num_pawns and path.total_cost > existing_path.total_cost:
+			return
+	
+	tile.map_data.best_tile_paths[tile.tile_pos] = path
+
+func _setup_stored_path(add_tick_to_cost: bool, pawn_count: int, tile: MapTile = null) -> StoredSchedules:
 	var cost := play_area.main.max_energy - play_area.main.remaining_energy
 	if add_tick_to_cost:
 		cost += play_area.main.ticking.energy_per_tick
 	cost *= pawn_manager.pawn_count
-	cost -= tile.action_progress
-	var existing_schedules := get_best_schedules_to_tile(tile)
-	if existing_schedules:
-		if pawns_in_tile < existing_schedules.num_pawns:
-			return
-		elif pawns_in_tile == existing_schedules.num_pawns and cost > existing_schedules.total_cost:
-			return
+	if tile:
+		cost -= tile.action_progress
 	
-	var new_schedules = StoredSchedules.new()
-	new_schedules.total_cost = cost
-	new_schedules.num_pawns = pawns_in_tile
-	new_schedules.num_pawns_available = pawn_manager.pawn_count
+	var path = StoredSchedules.new()
+	path.total_cost = cost
+	path.num_pawns = pawn_count
+	path.num_pawns_available = pawn_manager.pawn_count
 	for pawn in pawn_manager.pawns:
 		var new_schedule = Schedule.new()
 		new_schedule.copy_actions_from_schedule(pawn.schedule)
-		new_schedules.schedules.push_back(new_schedule)
-	tile.map_data.best_paths[tile.tile_pos] = new_schedules
+		path.schedules.push_back(new_schedule)
+	
+	return path
+
+func _try_store_portal_path() -> void:
+	var path := _setup_stored_path(false, pawn_manager.pawn_count)
+	var map_data = get_active_map_data()
+
+	map_data.best_portal_paths.push_back(path)
+	_remove_subpar_portal_paths()
+	
+func _remove_subpar_portal_paths() -> void:
+	# MAGNE TODO - Some actual logic
+	var map_data = get_active_map_data()
+	map_data.best_portal_paths.reverse()
+	map_data.best_portal_paths.resize(min(3, map_data.best_portal_paths.size()))
 
 func get_map_data(index: int) -> MapData:
 	return map_datas[index]

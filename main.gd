@@ -82,7 +82,6 @@ func finish_game_startup():
 	play_area.map.tile_interaction_completed.connect(_on_tile_interacted_with)
 	play_area.map.entered_tile.connect(inventory._on_entered_tile)
 	play_area.map.went_to_next_map.connect(_on_went_to_next_map)
-	play_area.map.viewed_map_set.connect(_on_viewed_map_set)
 	play_area.pawn_manager.toggled_pause.connect(_on_toggled_pause)
 	inventory.pawn_manager = play_area.pawn_manager
 
@@ -224,7 +223,7 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 		UiAction.WAIT_WHEN_DONE:
 			ticking.wait_when_any_done = not ticking.wait_when_any_done
 		UiAction.LOAD_BEST_PATH:
-			load_best_path()
+			load_best_path_to_selected_tile()
 
 func _on_schedule_clicked(clicked_schedule: ScheduleView) -> void:
 	if Input.is_action_pressed("multi_select_schedules"):
@@ -257,8 +256,11 @@ func _on_pawn_count_increased() -> void:
 func trigger_action(action: UiAction) -> void:
 	ui_action_triggered.emit(action)
 
-func load_best_path() -> void:
-	var path = play_area.map.get_best_schedules_to_tile(play_area.selected_tile)
+func load_best_path_to_selected_tile() -> void:
+	var path := play_area.map.get_best_schedules_to_tile(play_area.selected_tile)
+	load_path(path)
+
+func load_path(path: MapManager.StoredSchedules) -> void:
 	var pawns = play_area.pawn_manager.pawns
 	assert(path != null, "No path found")
 	for i in range(path.schedules.size()):
@@ -280,13 +282,10 @@ func _setup_level_tabs() -> void:
 		return
 
 	for i in range(num_levels):
-		var tab := LEVEL_BUTTON_SCENE.instantiate()
-		tab.text = "Level %d" % (i + 1)
-		tab.pressed.connect(_on_level_tab_pressed.bind(i))
+		var tab : LevelButton = LEVEL_BUTTON_SCENE.instantiate()
 		level_selection_container.add_child(tab)
 		level_selection_tabs.push_back(tab)
-	
-	_on_viewed_map_set(-1)
+		tab.setup(play_area.map.get_map_data(i), play_area.map)
 
 func to_json_data() -> Dictionary:
 	var dict = {
@@ -339,11 +338,3 @@ func _on_save_loaded() -> void:
 
 func _on_went_to_next_map() -> void:
 	_setup_level_tabs()
-
-func _on_level_tab_pressed(i: int) -> void:
-	play_area.map.set_viewed_map(i)
-
-func _on_viewed_map_set(_old_map: int) -> void:
-	for i in level_selection_tabs.size():
-		var button: GenericButton = level_selection_tabs[i]
-		button.set_selected(i == play_area.map.viewed_map)
