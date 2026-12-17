@@ -21,6 +21,8 @@ enum UiAction {
 	RESTART,
 	WAIT_WHEN_DONE,
 	LOAD_BEST_PATH,
+	ERASE,
+	ERASE_NEXT,
 	NONE
 }
 
@@ -43,6 +45,8 @@ const EVENTS := {
 	UiAction.PAUSE: "pause",
 	UiAction.UNPAUSE: "pause", # It's a toggle
 	UiAction.RESTART: "restart",
+	UiAction.ERASE: "erase",
+	UiAction.ERASE_NEXT: "erase_next",
 	UiAction.WAIT_WHEN_DONE: "wait_when_done",
 }
 
@@ -61,6 +65,8 @@ const ICONS := {
 	UiAction.RESTART: preload("res://icons/restart.png"),
 	UiAction.WAIT_WHEN_DONE: preload("res://icons/wait_when_done.png"),
 	UiAction.LOAD_BEST_PATH: preload("res://icons/load_path.png"),
+	UiAction.ERASE: preload("res://icons/erase.png"),
+	UiAction.ERASE_NEXT: preload("res://icons/erase_next.png"),
 }
 
 const LABELS := {

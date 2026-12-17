@@ -286,16 +286,10 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 			add_action(Action.PATHFIND)
 		UiAction.SYNC:
 			add_action(Action.SYNC)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if selected_index < 0:
-		return
-
-	if event.is_action_pressed("erase", true):
-		_erase_at(selected_index - 1)
-	if event.is_action_pressed("erase_next", true):
-		_erase_at(selected_index)
+		UiAction.ERASE:
+			_erase_at(selected_index - 1)
+		UiAction.ERASE_NEXT:
+			_erase_at(selected_index)
 
 func _add_action(action: Action, tile_pos: Vector2i) -> void:
 	var entry := ScheduleEntryData.new()

@@ -36,6 +36,8 @@ const ACTION_HEADERS := {
 	UiAction.RESTART: "Restart loop",
 	UiAction.WAIT_WHEN_DONE: "Wait when any Pawn is out of actions",
 	UiAction.LOAD_BEST_PATH: "Load best path to tile",
+	UiAction.ERASE: "Erase Schedule entry prior to the selection indicator",
+	UiAction.ERASE_NEXT: "Erase Schedule entry after the selection indicator",
 }
 
 static func _create_panel() -> Tooltip:
