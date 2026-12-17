@@ -60,7 +60,7 @@ const ICONS := {
 	UiAction.UNPAUSE: preload("res://icons/unpause.png"),
 	UiAction.RESTART: preload("res://icons/restart.png"),
 	UiAction.WAIT_WHEN_DONE: preload("res://icons/wait_when_done.png"),
-	UiAction.LOAD_BEST_PATH: preload("res://icons/load.png"),
+	UiAction.LOAD_BEST_PATH: preload("res://icons/load_path.png"),
 }
 
 const LABELS := {
