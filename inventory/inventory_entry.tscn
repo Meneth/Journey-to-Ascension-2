@@ -10,6 +10,7 @@ layout_mode = 3
 anchors_preset = 0
 offset_right = 48.0
 offset_bottom = 48.0
+mouse_filter = 1
 script = ExtResource("1_lmwav")
 amount_label = NodePath("Amount")
 icon = NodePath("Icon")
@@ -20,6 +21,7 @@ custom_maximum_size = Vector2(48, 48)
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
+mouse_filter = 2
 texture = ExtResource("2_gniao")
 
 [node name="Amount" type="Label" parent="." unique_id=1029360471]

@@ -20,12 +20,23 @@ func setup(schedules_: StoredSchedules, main_: Main) -> void:
 	else:
 		text += "Energy gained: %d" % -energy_use
 	
+	if not schedules.items.is_empty():
+		text += " | Items: "
+
 	label.text = text
+
+	for item in item_container.get_children():
+		item.queue_free()
+
+	for item in schedules.items.keys():
+		var entry: InventoryEntry = Inventory.ENTRY_SCENE.instantiate()
+		entry.setup_item(item, schedules.items[item])
+		entry.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		item_container.add_child(entry)
 
 	button.pressed.connect(_on_pressed)
 
 func _on_pressed() -> void:
 	main.load_path(schedules)
 
-	# MAGNE TODO - Show items
 	# MAGNE TODO - Show if it was last run with less pawns than you've got

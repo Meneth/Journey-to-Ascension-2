@@ -121,4 +121,4 @@ func from_json_data(data: Dictionary) -> void:
 	# Necessary cuz of differing types. Annoying
 	var raw_items: Dictionary = data.get("items", {})
 	for key in raw_items:
-		items[int(key)] = int(raw_items[key])
+		items[int(key)] = raw_items[key]

@@ -62,6 +62,7 @@ class StoredSchedules:
 	var total_cost: int = 0
 	var num_pawns: int = 0
 	var num_pawns_available: int = 1
+	var items: Dictionary[Inventory.Item, int] = {}
 
 	func to_json_data() -> Dictionary:
 		var serialized_schedules: Array[Dictionary] = []
@@ -73,6 +74,7 @@ class StoredSchedules:
 			"num_pawns": num_pawns,
 			"num_pawns_available": num_pawns_available,
 			"schedules": serialized_schedules,
+			"items": items,
 		}
 		return dict
 
@@ -86,6 +88,10 @@ class StoredSchedules:
 			var schedule = Schedule.new()
 			schedule.from_json_data(schedule_json)
 			schedules.push_back(schedule)
+		
+		var raw_items: Dictionary = data.get("items", {})
+		for key in raw_items:
+			items[int(key)] = raw_items[key]
 
 const MAPS: Array[PackedScene] = [
 	preload("res://map/map_1.tscn"),
@@ -428,6 +434,12 @@ func _setup_stored_path(add_tick_to_cost: bool, pawn_count: int, tile: MapTile =
 		var new_schedule = Schedule.new()
 		new_schedule.copy_actions_from_schedule(pawn.schedule)
 		path.schedules.push_back(new_schedule)
+	
+	for item in inventory.items.keys():
+		var amount := inventory.items[item]
+		if amount <= 0:
+			continue
+		path.items[item] = amount
 	
 	return path
 
