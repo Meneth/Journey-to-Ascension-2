@@ -30,10 +30,17 @@ func setup(map_data_: MapManager.MapData, map_: MapManager) -> void:
 
 	for child in path_dropdown.get_children():
 		child.queue_free()
+
+	var paths := map_data.best_portal_paths
+	var label := Label.new()
+	if paths.is_empty():
+		label.text = "No known paths to the Portal"
+	else:
+		label.text = "Routes to the Portal:"
+	path_dropdown.add_child(label)
 	
-	# MAGNE TODO - Entry per path. Energy use. Items
-	# MAGNE TODO - Some kind of "Paths" header
-	for path in map_data.best_portal_paths:
+	# MAGNE TODO - Items
+	for path in paths:
 		var path_entry: LevelPath = LEVEL_PATH_SCENE.instantiate()
 		path_entry.setup(path, map.play_area.main)
 		path_dropdown.add_child(path_entry)
@@ -49,4 +56,4 @@ func _on_level_tab_pressed() -> void:
 func _on_mouse_entered_button() -> void:
 	tooltip.visible = true
 	tooltip.global_position = button.global_position
-	tooltip.global_position.x += button.size.x
+	tooltip.global_position.y += button.size.y
