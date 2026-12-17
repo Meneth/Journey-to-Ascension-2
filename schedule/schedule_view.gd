@@ -1,4 +1,3 @@
-@tool
 class_name ScheduleView
 
 extends Control
@@ -12,6 +11,7 @@ signal schedule_clicked(schedule: Schedule)
 @export var pawn_sprite: PawnSprite
 @export var schedule_hbox: HBoxContainer
 @export var input_indicator: Control
+@export var progress_bar: ProgressBar
 
 var schedule: Schedule = null
 var entries: Array[ScheduleEntry] = []
@@ -30,8 +30,9 @@ func set_schedule(new_schedule: Schedule) -> void:
 	schedule = new_schedule
 	schedule.action_added.connect(_on_schedule_action_added)
 	schedule.action_removed.connect(_on_schedule_action_removed)
-	schedule.main.loop_restarted.connect(_recreate_entries)
 	schedule.actions_replaced.connect(_recreate_entries)
+	if not Engine.is_editor_hint():
+		schedule.main.loop_restarted.connect(_recreate_entries)
 	call_deferred("_update_input_indicator")
 
 func _on_schedule_action_added(_entry: ScheduleEntryData, _index: int) -> void:
@@ -86,23 +87,24 @@ func _update_input_indicator() -> void:
 		input_indicator.visible = false
 		return
 	
-	input_indicator.position = schedule_hbox.position
 	input_indicator.visible = true
+	input_indicator.top_level = true
 
 	if entries.is_empty():
+		input_indicator.global_position = schedule_hbox.global_position
 		return
 
 	if schedule.selected_index == schedule.get_viewed_actions().size():
-		input_indicator.position += entries[-1].position
-		input_indicator.position.x += entries[-1].get_rect().size.x
-		input_indicator.position.x += schedule_hbox.get("theme_override_constants/separation")
+		input_indicator.global_position = entries[-1].global_position
+		input_indicator.global_position.x += entries[-1].get_rect().size.x
+		input_indicator.global_position.x += schedule_hbox.get("theme_override_constants/separation")
 		return
 
 	var index = 0
 	for i in entries.size():
 		var child := entries[i]
 		if index >= schedule.selected_index:
-			input_indicator.position += child.position
+			input_indicator.global_position = child.global_position
 			break
 		index += child.amount
 
@@ -119,3 +121,42 @@ func _gui_input(event: InputEvent) -> void:
 func deselect_schedule() -> void:
 	schedule.selected_index = -1
 	_update_input_indicator()
+
+func _update_progress_bar() -> void:
+	if entries.is_empty():
+		progress_bar.value = 0
+		return
+
+	if schedule.map.viewed_map > schedule.map.active_map:
+		progress_bar.value = 0
+		return
+	
+	if schedule.map.viewed_map < schedule.map.active_map:
+		progress_bar.value = 100
+		return
+
+	var next_action := schedule.next_action
+	var entry_real_index = 0
+	var relevant_entry: ScheduleEntry = null
+	for i in entries.size():
+		var child := entries[i]
+		if (entry_real_index + child.amount - 1) >= next_action:
+			relevant_entry = child
+			break
+		entry_real_index += child.amount
+	
+	if not relevant_entry:
+		assert(next_action == schedule.get_viewed_actions().size())
+		progress_bar.value = 100
+		return
+
+	var width := schedule_hbox.size.x
+	var target = relevant_entry.position.x
+	target -= schedule_hbox.get("theme_override_constants/separation") / 2
+	var progress: float = target / width
+
+	progress_bar.value = progress * 100
+
+func _process(_delta: float) -> void:
+	_update_input_indicator()
+	_update_progress_bar()

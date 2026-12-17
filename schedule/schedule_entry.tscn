@@ -10,15 +10,14 @@ propagate_maximum_size = true
 layout_mode = 3
 anchor_right = 0.014
 anchor_bottom = 0.025
-offset_right = -0.12800026
-offset_bottom = -0.20000076
+offset_right = -1.9000015
+offset_bottom = -1.5
 script = ExtResource("1_cfwsy")
 amount_label = NodePath("Icon/Amount")
 
 [node name="Icon" type="TextureRect" parent="." unique_id=385522831]
 propagate_maximum_size = true
-layout_mode = 1
-anchors_preset = 15
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
