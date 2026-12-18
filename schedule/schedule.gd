@@ -120,11 +120,15 @@ func tick(energy_per_tick: int) -> void:
 
 	_skip_illegal_actions()
 
-	if not is_active() or is_syncing():
+	if not is_active():
 		_add_to_log(ScheduleLogEntryType.WAIT, energy_per_tick)
 		return
 
 	var action_entry := get_active_actions()[next_action]
+	if not pawn.is_action_executable(pawn.tile, action_entry):
+		_add_to_log(ScheduleLogEntryType.WAIT, energy_per_tick)
+		return
+
 	var tile := get_next_target_tile(pawn.tile, action_entry)
 	_add_to_log_helper(action_entry, tile)
 
@@ -228,7 +232,7 @@ func has_pending_action() -> bool:
 	for i in range(next_action, get_active_actions().size()):
 		var action := get_active_actions()[i]
 		if pawn.is_action_legal(pawn.tile, action):
-			return pawn.is_action_executable(pawn.tile, action) or action.action == Action.SYNC
+			return true
 
 	return false
 
@@ -372,7 +376,7 @@ func add_action(action: Action) -> void:
 	_add_action(action, target_tile)
 
 func is_active() -> bool:
-	return has_pending_action() or is_syncing()
+	return has_pending_action()
 
 func is_syncing() -> bool:
 	return next_action < get_active_actions().size() and get_active_actions()[next_action].action == Action.SYNC
