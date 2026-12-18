@@ -153,8 +153,18 @@ func _update_progress_bar() -> void:
 	var width := schedule_hbox.size.x
 	var target = relevant_entry.position.x
 	target -= schedule_hbox.get("theme_override_constants/separation") / 2
-	var progress: float = target / width
 
+	var partial_progress: float = 0.0
+
+	if next_action > entry_real_index:
+		var diff: int = next_action - entry_real_index
+		var fraction: float = float(diff) / relevant_entry.amount
+		partial_progress += fraction
+
+	partial_progress += schedule.get_progress_as_percent()
+	target += relevant_entry.size.x * partial_progress
+
+	var progress: float = target / width
 	progress_bar.value = progress * 100
 
 func _process(_delta: float) -> void:

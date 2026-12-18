@@ -259,11 +259,11 @@ func should_repeat_action(entry: ScheduleEntryData) -> bool:
 	return false
 
 func _erase_at(index: int, mass_erase: bool, erase_leftwards: bool) -> void:
-	if index < 0 or index > get_viewed_actions().size():
-		return
-	
 	if erase_leftwards and not mass_erase:
 		index -= 1
+
+	if index < 0 or index > get_viewed_actions().size():
+		return
 	
 	if mass_erase:
 		var actions := get_viewed_actions()
@@ -368,8 +368,11 @@ func _reset_for_new_map() -> void:
 	progress_towards_next_solo_action = 0
 
 func find_destination(destination_entry: ScheduleEntryData) -> MapTile:
-	assert(get_viewed_actions().has(destination_entry))
 	var tile := map.get_viewed_map_data().spawn_location
+	if not destination_entry:
+		return tile
+
+	assert(get_viewed_actions().has(destination_entry))
 
 	for entry in get_viewed_actions():
 		if not pawn.is_action_legal(tile, entry):
@@ -410,6 +413,46 @@ func get_progress() -> int:
 	var shared_task := is_shared_task(entry, tile)
 	var progress: int = tile.action_progress if shared_task else progress_towards_next_solo_action
 	return progress
+
+func _calc_pathfinding_progress() -> float:
+	var entry := get_active_actions()[next_action]
+	var previous_action: ScheduleEntryData = null
+	if next_action > 0:
+		previous_action = get_active_actions()[next_action - 1]
+	var previous_tile := find_destination(previous_action)
+	var map_data := previous_tile.map_data
+	var path := map.get_path_between(previous_tile, map.get_tile(entry.target_tile, map_data))
+	var energy_used := 0
+	var total_cost := 0
+	var found_current_tile := false
+
+	if pawn.tile == previous_tile:
+		return 0.0
+
+	for tile_id in path.slice(1):
+		var tile := map.get_tile(tile_id, map_data)
+		var tile_cost := tile.calc_enter_cost()
+		if not found_current_tile:
+			energy_used += tile_cost
+		total_cost += tile_cost
+		if tile == pawn.tile:
+			found_current_tile = true
+			energy_used += get_progress()
+	
+	return float(energy_used) / total_cost
+
+func get_progress_as_percent() -> float:
+	var entry := get_active_actions()[next_action]
+	if entry.action == Action.PATHFIND:
+		return _calc_pathfinding_progress()
+
+	var progress := get_progress()
+	var tile := get_next_target_tile(pawn.tile, entry)
+	var cost := pawn.calc_action_cost(entry, tile)
+	if cost <= 0:
+		return 0.0
+	
+	return float(progress) / cost
 
 func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, other_pawn: Pawn) -> void:
 	if pawn == other_pawn:
