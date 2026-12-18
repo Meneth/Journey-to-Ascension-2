@@ -12,7 +12,7 @@ const ScheduleEntryData = Schedule.ScheduleEntryData
 signal toggled_pause(paused: bool)
 signal pawn_created(pawn: Pawn, index: int)
 signal pawn_count_increased()
-signal shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn)
+signal shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn, cost: int)
 
 var inventory: Inventory
 
@@ -139,8 +139,8 @@ func _on_tile_interacted_with(tile: MapTile) -> void:
 		pawn_count += 1
 		pawn_count_increased.emit()
 
-func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn) -> void:
-	shared_action_completed.emit(action, tile, pawn)
+func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn, cost: int) -> void:
+	shared_action_completed.emit(action, tile, pawn, cost)
 
 func _on_action_completed(action: ScheduleEntryData) -> void:
 	if action.action == Schedule.Action.TRIGGER_PAUSE:

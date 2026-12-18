@@ -40,6 +40,10 @@ class ScheduleLogEntryData:
 	var type: ScheduleLogEntryType
 	var energy_use: int
 
+class ExecutedActionData extends ScheduleEntryData:
+	var cost: int = 0
+	var matching_entry: ScheduleEntryData = null
+
 class ScheduleEntryData:
 	var action: Action = Action.UP
 	var target_tile: Vector2i = Vector2i.MIN
@@ -53,6 +57,7 @@ class ScheduleEntryData:
 class MapData:
 	var actions: Array[ScheduleEntryData] = []
 	var action_log: Array[ScheduleLogEntryData] = []
+	var actions_executed: Array[ExecutedActionData] = []
 
 	func to_json_data() -> Dictionary:
 		var serialized_entries: Array[Dictionary] = []
@@ -93,7 +98,7 @@ signal action_removed(index: int)
 signal action_completed(action: ScheduleEntryData)
 signal action_started(action: ScheduleEntryData)
 signal actions_replaced()
-signal shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn)
+signal shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn, cost: int)
 signal combat_tick(tile: MapTile, pawn: Pawn)
 signal healing_tick(amount: int)
 signal log_updated()
@@ -180,10 +185,11 @@ func _skip_illegal_actions() -> void:
 
 func complete_action(tile: MapTile):
 	var action_entry := get_active_actions()[next_action]
+	var cost := get_progress()
 	action_completed.emit(action_entry)
-	_complete_action_affect_only_schedule(action_entry, tile)
+	_complete_action_affect_only_schedule(action_entry, tile, cost)
 	if is_shared_task(action_entry, tile):
-		shared_action_completed.emit(action_entry, tile, pawn)
+		shared_action_completed.emit(action_entry, tile, pawn, cost)
 
 func _should_subtract_progress_on_task_finish(entry: ScheduleEntryData, tile: MapTile) -> bool:
 	if is_shared_task(entry, tile):
@@ -193,12 +199,25 @@ func _should_subtract_progress_on_task_finish(entry: ScheduleEntryData, tile: Ma
 
 	return true
 
-func _complete_action_affect_only_schedule(entry: ScheduleEntryData, tile: MapTile) -> void:
+func _complete_action_affect_only_schedule(entry: ScheduleEntryData, tile: MapTile, cost: int) -> void:
+	var actions_executed := _get_active_map_data().actions_executed
+	var executed_action_entry = null
+	if !actions_executed.is_empty() and actions_executed[-1].matching_entry == entry:
+		executed_action_entry = actions_executed[-1]
+	else:
+		executed_action_entry = ExecutedActionData.new()
+		executed_action_entry.action = entry.action
+		executed_action_entry.matching_entry = entry
+		actions_executed.push_back(executed_action_entry)
+
+	executed_action_entry.cost += cost
+	executed_action_entry.target_tile = tile.tile_pos
+	
 	if !should_repeat_action(entry):
 		next_action += 1
 	
 	if _should_subtract_progress_on_task_finish(entry, tile):
-		progress_towards_next_solo_action -= pawn.calc_action_cost(entry, tile)
+		progress_towards_next_solo_action -= cost
 
 func has_pending_action() -> bool:
 	if skip_tick:
@@ -360,6 +379,7 @@ func restart() -> void:
 	_reset_for_new_map()
 	for map_data in map_datas:
 		map_data.action_log.clear()
+		map_data.actions_executed.clear()
 	log_updated.emit()
 
 func _reset_for_new_map() -> void:
@@ -385,6 +405,12 @@ func find_destination(destination_entry: ScheduleEntryData) -> MapTile:
 		if map.is_tile_in_fow(tile):
 			break
 
+	return tile
+
+func _find_executed_entries_destination() -> MapTile:
+	var tile := map.get_viewed_map_data().spawn_location
+	for entry in get_viewed_map_data().actions_executed:
+		tile = get_final_target_tile(tile, entry)
 	return tile
 
 func is_shared_task(entry: ScheduleEntryData, tile: MapTile) -> bool:
@@ -416,28 +442,20 @@ func get_progress() -> int:
 
 func _calc_pathfinding_progress() -> float:
 	var entry := get_active_actions()[next_action]
-	var previous_action: ScheduleEntryData = null
-	if next_action > 0:
-		previous_action = get_active_actions()[next_action - 1]
-	var previous_tile := find_destination(previous_action)
+	var previous_tile := _find_executed_entries_destination()
 	var map_data := previous_tile.map_data
 	var path := map.get_path_between(previous_tile, map.get_tile(entry.target_tile, map_data))
-	var energy_used := 0
+	var energy_used := get_progress()
 	var total_cost := 0
-	var found_current_tile := false
-
-	if pawn.tile == previous_tile:
-		return 0.0
+	var actions_executed := _get_active_map_data().actions_executed
+	if !actions_executed.is_empty() and actions_executed[-1].matching_entry == entry:
+		total_cost = actions_executed[-1].cost
+		energy_used += total_cost
 
 	for tile_id in path.slice(1):
 		var tile := map.get_tile(tile_id, map_data)
 		var tile_cost := tile.calc_enter_cost()
-		if not found_current_tile:
-			energy_used += tile_cost
 		total_cost += tile_cost
-		if tile == pawn.tile:
-			found_current_tile = true
-			energy_used += get_progress()
 	
 	return float(energy_used) / total_cost
 
@@ -454,7 +472,7 @@ func get_progress_as_percent() -> float:
 	
 	return float(progress) / cost
 
-func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, other_pawn: Pawn) -> void:
+func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, other_pawn: Pawn, cost: int) -> void:
 	if pawn == other_pawn:
 		return
 	
@@ -472,7 +490,7 @@ func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, other
 	if not ScheduleEntry.is_same_kind_of_action(action.action, our_action.action):
 		return
 	
-	_complete_action_affect_only_schedule(our_action, tile)
+	_complete_action_affect_only_schedule(our_action, tile, cost)
 	if pawn.index > other_pawn.index: # Ensures we log the correct task
 		_add_to_log_helper(our_action, tile)
 		skip_tick = true
