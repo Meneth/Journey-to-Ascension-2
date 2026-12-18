@@ -334,7 +334,7 @@ func uncover_tiles_around(tile: MapTile, is_repeat: bool) -> void:
 			if !is_repeat and tile != self and not adjacent_tile.opaque:
 				uncover_tiles_around(adjacent_tile, true)
 	
-	if tile.map_data.index == active_map:
+	if tile.map_data.index == viewed_map:
 		apply_fit_transform(get_uncovered_bounds())
 
 func uncover_tile(tile: MapTile) -> void:
