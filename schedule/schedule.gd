@@ -434,8 +434,13 @@ func set_progress(progress: int) -> void:
 		progress_towards_next_solo_action = progress
 
 func get_progress() -> int:
+	if not has_actions_left():
+		return 0
+
 	var entry := get_active_actions()[next_action]
 	var tile := get_next_target_tile(pawn.tile, entry)
+	if not tile:
+		return 0
 	var shared_task := is_shared_task(entry, tile)
 	var progress: int = tile.action_progress if shared_task else progress_towards_next_solo_action
 	return progress
@@ -456,6 +461,9 @@ func _calc_pathfinding_progress() -> float:
 		var tile := map.get_tile(tile_id, map_data)
 		var tile_cost := tile.calc_enter_cost()
 		total_cost += tile_cost
+
+	if total_cost <= 0:
+		return 0.0
 	
 	return float(energy_used) / total_cost
 
