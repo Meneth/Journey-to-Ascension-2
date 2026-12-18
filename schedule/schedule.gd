@@ -77,9 +77,11 @@ class MapData:
 			action.target_tile = str_to_var("Vector2i" + entry["target_tile"])
 			actions.push_back(action)
 	
-	func copy_actions() -> MapData:
+	func copy_actions(copy_executed_actions: bool) -> MapData:
 		var res = MapData.new()
-		for action in actions:
+		@warning_ignore("INCOMPATIBLE_TERNARY")
+		var source: Array = actions_executed if copy_executed_actions else actions
+		for action in source:
 			res.actions.push_back(action.copy())
 		return res
 
@@ -548,25 +550,38 @@ func _on_viewed_map_set(old_map: int) -> void:
 	selected_index = get_viewed_actions().size() if pawn.index == 0 else -1
 	actions_replaced.emit()
 
-func copy_actions_from_schedule(other: Schedule, only_load_final_level: bool, final_level: int = -1) -> void:
+func _copy_actions_from_schedule(other: Schedule, only_load_final_level: bool, final_level: int, copy_executed_actions: bool) -> void:
 	if final_level < 0:
 		final_level = other.map_datas.size() - 1
 
 	if only_load_final_level:
 		assert(map_datas.size() >= final_level)
-		var map_data := other.map_datas[final_level].copy_actions()
+		var map_data := other.map_datas[final_level].copy_actions(copy_executed_actions)
 		map_datas[final_level] = map_data
 	else:
 		for i in final_level + 1:
-			var map_data := other.map_datas[i].copy_actions()
+			var map_data := other.map_datas[i].copy_actions(copy_executed_actions)
 			if map_datas.size() > i:
 				map_datas[i] = map_data
 			else:
 				map_datas.push_back(map_data)
+	
+	# Ensure we include the player having started an interaction
+	if copy_executed_actions and final_level == map.active_map:
+		if other.next_action == other.last_action_started:
+			var map_data := other.map_datas[final_level]
+			map_datas[final_level].actions.push_back(map_data.actions[other.next_action].copy())
+
 	restart()
 	if pawn:
 		selected_index = get_viewed_actions().size() if pawn.index == 0 else -1
 	actions_replaced.emit()
+
+func copy_actions_from_schedule(other: Schedule, only_load_final_level: bool, final_level: int = -1) -> void:
+	_copy_actions_from_schedule(other, only_load_final_level, final_level, false)
+
+func copy_executed_actions_from_schedule(other: Schedule, only_load_final_level: bool, final_level: int = -1) -> void:
+	_copy_actions_from_schedule(other, only_load_final_level, final_level, true)
 
 func _set_selected_index(index: int) -> void:
 	selected_index = index
