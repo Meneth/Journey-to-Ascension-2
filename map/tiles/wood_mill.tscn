@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://cd6trcx4sj43"]
 
 [ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_3pm7n"]
+[ext_resource type="Texture2D" uid="uid://bu7yunr1ytsig" path="res://icons/items/planks.png" id="2_u1bt3"]
 
 [node name="Tile" unique_id=2005301643 instance=ExtResource("1_3pm7n")]
 display_name = "Lumber Mill"
@@ -14,14 +15,15 @@ interaction_log_entry = 9
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.2636523, 0.5491641, 0.4202403, 1)
 
-[node name="Label" type="Label" parent="ColorRect" index="0" unique_id=1837669089]
+[node name="TextureRect" type="TextureRect" parent="ColorRect" index="0" unique_id=856880026]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 90
-text = "P"
-horizontal_alignment = 1
-vertical_alignment = 1
+texture = ExtResource("2_u1bt3")
