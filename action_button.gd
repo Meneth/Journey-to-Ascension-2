@@ -52,6 +52,11 @@ const EVENTS := {
 	UiAction.WAIT_WHEN_DONE: "wait_when_done",
 }
 
+const ALLOW_REPEAT := {
+	UiAction.ERASE: true,
+	UiAction.ERASE_NEXT: true,
+}
+
 const ICONS := {
 	UiAction.UP: preload("res://icons/up.png"),
 	UiAction.DOWN: preload("res://icons/down.png"),
@@ -105,14 +110,16 @@ func _update_action() -> void:
 	if LABELS.has(action):
 		text = LABELS[action]
 
+func _shortcut_input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or disabled:
+		return
+
 	if not EVENTS.has(action):
 		return
 	
-	var keys = InputMap.action_get_events(EVENTS[action])
-	var new_shortcut := Shortcut.new()
-	for key in keys:
-		new_shortcut.events.append(key)
-	shortcut = new_shortcut
+	if event.is_action_pressed(EVENTS[action], ALLOW_REPEAT.get(action, false)):
+		accept_event()
+		_pressed()
 
 func set_selected(value: bool) -> void:
 	background.set_border_width_all(2 if value else 0)

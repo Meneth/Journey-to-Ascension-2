@@ -259,11 +259,11 @@ func should_repeat_action(entry: ScheduleEntryData) -> bool:
 	return false
 
 func _erase_at(index: int, mass_erase: bool, erase_leftwards: bool) -> void:
+	if index < 0 or index > get_viewed_actions().size():
+		return
+	
 	if erase_leftwards and not mass_erase:
 		index -= 1
-	
-	if index < 0 or index >= get_viewed_actions().size():
-		return
 	
 	if mass_erase:
 		var actions := get_viewed_actions()
