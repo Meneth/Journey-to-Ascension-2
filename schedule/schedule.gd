@@ -401,7 +401,7 @@ func find_destination(destination_entry: ScheduleEntryData) -> MapTile:
 	assert(get_viewed_actions().has(destination_entry))
 
 	for entry in get_viewed_actions():
-		if not pawn.is_action_legal(tile, entry):
+		if ScheduleEntry.is_move_action(entry.action) and not pawn.is_action_legal(tile, entry):
 			continue
 		tile = get_final_target_tile(tile, entry)
 
