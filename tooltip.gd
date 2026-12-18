@@ -273,7 +273,7 @@ func _add_action_button_tooltip() -> void:
 
 	match action_button.action:
 		UiAction.PATHFIND:
-			_add_paragraph("Won't ever pathfind into combat")
+			_add_paragraph("Will only ever pathfind into combat if that's the only possible path")
 			if action_button.disabled:
 				_add_paragraph("Disabled - No traversible tile selected")
 		UiAction.WAIT_WHEN_DONE:

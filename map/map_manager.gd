@@ -196,7 +196,12 @@ func assign_tile_data(tile: MapTile, map_data: MapData) -> void:
 	tile.map_manager = self
 	tile.interaction_count = map_data.tile_interact_counts.get(tile.tile_pos, 0)
 	tile.map_data = map_data
-	map_data.astar_grid.set_point_weight_scale(tile.tile_pos, tile.calc_enter_cost())
+	var cost := tile.calc_enter_cost()
+	if tile.is_combat():
+		# We can't make the point solid as it'll break destination prediction
+		# So we just make it a last resort instead
+		cost += 1000000
+	map_data.astar_grid.set_point_weight_scale(tile.tile_pos, cost)
 	map_data.tile_lookup[tile.tile_pos] = tile
 	
 func _find_tile_data_for_scene(scene: PackedScene, map_data: MapData) -> Dictionary:
@@ -337,7 +342,7 @@ func uncover_tile(tile: MapTile) -> void:
 		return
 	tile.map_data.uncovered_tiles[tile.tile_pos] = true
 	tile.visible = true
-	if tile.is_traverisble() and not tile.is_combat():
+	if tile.is_traverisble():
 		tile.map_data.astar_grid.set_point_solid(tile.tile_pos, false)
 
 func get_uncovered_bounds() -> Rect2i:
@@ -455,22 +460,29 @@ func _try_store_portal_path() -> void:
 	var path := _setup_stored_path(false, pawn_manager.pawn_count, null, map_data.index)
 
 	_remove_portal_paths_worse_than(path)
-	map_data.best_portal_paths.push_back(path)
+	var add_path: bool = true
+	for other_path in map_data.best_portal_paths:
+		if not _should_keep_path(path, other_path):
+			add_path = false
+			break
 	
+	if add_path:
+		map_data.best_portal_paths.push_back(path)
+
+func _should_keep_path(path: StoredSchedules, other_path: StoredSchedules) -> bool:
+	if path.total_cost < other_path.total_cost:
+		return true
+	for item in path.items.keys():
+		if path.items[item] > other_path.items.get(item, 0):
+			return true
+	
+	return false
+
 func _remove_portal_paths_worse_than(path: StoredSchedules) -> void:
 	var map_data = get_active_map_data()
 	map_data.best_portal_paths = map_data.best_portal_paths.filter(
 		func(other_path: StoredSchedules):
-			if path == other_path:
-				return true
-
-			if other_path.total_cost < path.total_cost:
-				return true
-			for item in other_path.items.keys():
-				if other_path.items[item] > path.items.get(item, 0):
-					return true
-		
-			return false
+			return _should_keep_path(other_path, path)
 	)
 
 func delete_portal_path(path: StoredSchedules) -> void:
