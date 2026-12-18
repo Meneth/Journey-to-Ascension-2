@@ -9,6 +9,7 @@ const ICONS := {
 	Item.WOODEN_SPEAR: preload("res://icons/items/spear.png"),
 	Item.LUMBER: preload("res://icons/items/lumber.png"),
 	Item.PLANKS: preload("res://icons/items/planks.png"),
+	Item.WOODEN_SHIELD: preload("res://icons/items/shield.png"),
 }
 
 @export var amount_label: Label

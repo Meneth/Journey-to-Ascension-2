@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://cpdvy2fr4j6ou"]
+
+[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_1sw1k"]
+
+[node name="Tile" unique_id=253835656 instance=ExtResource("1_1sw1k")]
+display_name = "Portal - End of game"
+description = "This is the end of content for now, congrats for making it!"
+enter_cost = 5
+opaque = false
+
+[node name="ColorRect" parent="." index="0" unique_id=602336443]
+color = Color(9.62615e-08, 0.7636406, 0.45388317, 1)

@@ -66,8 +66,9 @@ func _handle_combat() -> void:
 			for pawn in fighters.pawns:
 				pawn.schedule.complete_action(tile)
 		else:
+			var enemy_strength: int = max(0, tile.strength - inventory.calc_defense())
 			for pawn in fighters.pawns:
-				pawn.take_damage(float(tile.strength) / fighters.pawns.size())
+				pawn.take_damage(float(enemy_strength) / fighters.pawns.size())
 
 	_combat_ticks.clear()
 

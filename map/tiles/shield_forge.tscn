@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://b125v0ck45ys"]
+
+[ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_1a5bx"]
+[ext_resource type="Texture2D" uid="uid://dvomu8v5lfyuu" path="res://icons/items/shield.png" id="2_mbqsu"]
+
+[node name="Tile" unique_id=2005301643 instance=ExtResource("1_1a5bx")]
+display_name = "Shield Assembly"
+enter_cost = 5
+opaque = false
+interaction_item = 2
+interaction_cost = 50
+interaction_item_produced = 5
+interaction_log_entry = 8
+
+[node name="ColorRect" parent="." index="0" unique_id=602336443]
+color = Color(0.2636523, 0.5491641, 0.4202403, 1)
+
+[node name="TextureRect" type="TextureRect" parent="ColorRect" index="0" unique_id=348280616]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_mbqsu")

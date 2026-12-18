@@ -9,10 +9,10 @@
 display_name = "Strong Goblin"
 description = "He's armored for good measure!"
 replacement_on_entering = ExtResource("2_0b6o6")
-enter_cost = 3000
+enter_cost = 4000
 opaque = false
 log_entry = 7
-strength = 2
+strength = 3
 defense = 1
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]

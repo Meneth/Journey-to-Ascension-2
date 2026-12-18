@@ -8,6 +8,7 @@ enum Item {
 	LUMBER,
 	PLANKS,
 	WOODEN_SPEAR,
+	WOODEN_SHIELD,
 }
 
 const ItemNames: Dictionary[Item, String] = {
@@ -15,6 +16,7 @@ const ItemNames: Dictionary[Item, String] = {
 	Item.LUMBER: "Lumber",
 	Item.PLANKS: "Planks",
 	Item.WOODEN_SPEAR: "Wooden Spear",
+	Item.WOODEN_SHIELD: "Wooden Shield",
 }
 
 const ItemDescriptions: Dictionary[Item, String] = {
@@ -22,6 +24,7 @@ const ItemDescriptions: Dictionary[Item, String] = {
 	Item.LUMBER: "Can be used for crafting a variety of Items",
 	Item.PLANKS: "Handy for building things",
 	Item.WOODEN_SPEAR: "Lets you fight enemies.\nIncreases Strength of all Pawns by 1",
+	Item.WOODEN_SHIELD: "Increases Defense of Pawns by 1, effectively reducing enemy Strength by 1",
 }
 
 const ENTRY_SCENE := preload("res://inventory/inventory_entry.tscn")
@@ -101,6 +104,9 @@ func restart_loop() -> void:
 
 func calc_strength() -> int:
 	return get_item_count(Item.WOODEN_SPEAR) * 1
+
+func calc_defense() -> int:
+	return get_item_count(Item.WOODEN_SHIELD) * 1
 
 func calc_max_health() -> int:
 	return 500
