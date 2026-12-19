@@ -1,9 +1,11 @@
 [gd_scene format=3 uid="uid://8j65x6bjs68j"]
 
 [ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_a347t"]
+[ext_resource type="Texture2D" uid="uid://dpma6woc7xklt" path="res://icons/amulet.png" id="2_ihqat"]
 
 [node name="Tile" unique_id=2005301643 instance=ExtResource("1_a347t")]
 display_name = "Magical Amulet"
+description = "You can't seem to get it loose, but at least you can pour some Energy into it"
 enter_cost = 5
 opaque = false
 interaction_item = 1
@@ -12,16 +14,17 @@ energy_granted_boost = 0.05
 interaction_log_entry = 10
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
-color = Color(0.2636523, 0.5491641, 0.4202403, 1)
+color = Color(0.89851177, 0.3719911, 0.8880583, 1)
 
-[node name="Label" type="Label" parent="ColorRect" index="0" unique_id=484733908]
+[node name="TextureRect" type="TextureRect" parent="ColorRect" index="0" unique_id=1881892056]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_font_sizes/font_size = 90
-text = "A"
-horizontal_alignment = 1
-vertical_alignment = 1
+texture = ExtResource("2_ihqat")
