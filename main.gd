@@ -17,9 +17,11 @@ const UiAction = ActionButton.UiAction
 @export var SCHEDULE_VIEW_SCENE: PackedScene
 @export var SCHEDULE_LOG_VIEW_SCENE: PackedScene
 @export var LEVEL_BUTTON_SCENE: PackedScene
+@export var PERMANENT_BOOST_SCENE: PackedScene
 @export_group("Nodes")
 @export var play_area: PlayArea
 @export var inventory: Inventory
+@export var permanent_boosts: GridContainer
 @export var schedules_container: VBoxContainer
 @export var schedule_logs_container: VBoxContainer
 @export var level_selection_container: HBoxContainer
@@ -100,6 +102,7 @@ func finish_game_startup():
 	sync_action.visible = false
 	wait_when_done_action.visible = false
 	_setup_level_tabs()
+	_rebuild_permanent_boosts()
 
 	play_area.finish_game_startup()
 	load_game(SAVE_NAME)
@@ -209,6 +212,10 @@ func _on_tile_interacted_with(tile: MapTile) -> void:
 	update_energy_bar()
 	inventory.use_item(tile.interaction_item, item_cost)
 	inventory.add_item(tile.interaction_item_produced)
+
+	match tile.type:
+		MapTile.TileType.MANA_CRYSTAL, MapTile.TileType.AMULET:
+			_rebuild_permanent_boosts()
 
 func _on_toggled_pause(paused: bool) -> void:
 	energy_background.border_color = BORDER_PAUSE if paused else BORDER_PLAY
@@ -367,6 +374,23 @@ func _on_save_loaded() -> void:
 	# For now we don't support mid-loop progress
 	restart_loop()
 	_setup_level_tabs()
+	_rebuild_permanent_boosts()
 
 func _on_went_to_next_map() -> void:
 	_setup_level_tabs()
+
+func _rebuild_permanent_boosts() -> void:
+	for child in permanent_boosts.get_children():
+		child.queue_free()
+	
+	var mana_crystal_count = play_area.map.calc_tile_interactions_of_type(MapTile.TileType.MANA_CRYSTAL)
+	if mana_crystal_count > 0:
+		var scene: PermanentBoost = PERMANENT_BOOST_SCENE.instantiate()
+		scene.setup(PermanentBoost.Boost.MANA_CRYSTAL, mana_crystal_count)
+		permanent_boosts.add_child(scene)
+	
+	var amulet_count = play_area.map.calc_tile_interactions_of_type(MapTile.TileType.AMULET)
+	if mana_crystal_count > 0:
+		var scene: PermanentBoost = PERMANENT_BOOST_SCENE.instantiate()
+		scene.setup(PermanentBoost.Boost.MAGICAL_AMULET, amulet_count)
+		permanent_boosts.add_child(scene)

@@ -14,6 +14,7 @@ var schedule_entry: ScheduleEntry = null
 var inventory_entry: InventoryEntry = null
 var action_button: ActionButton = null
 var level_path: LevelPath = null
+var permanent_boost: PermanentBoost = null
 
 var main: Main = null
 var ticking: Main.Ticking
@@ -81,9 +82,14 @@ static func create_level_path_tooltip(entry: LevelPath) -> Tooltip:
 	panel.level_path = entry
 	return panel
 
+static func create_permanent_boost_tooltip(entry: PermanentBoost) -> Tooltip:
+	var panel := _create_panel()
+	panel.permanent_boost = entry
+	return panel
+
 func _ready() -> void:
 	text.text = ""
-	if not tile and not pawn and not schedule_log_entry and not schedule_entry and not inventory_entry and not action_button and not level_path:
+	if not tile and not pawn and not schedule_log_entry and not schedule_entry and not inventory_entry and not action_button and not level_path and not permanent_boost:
 		push_error("No source set for tooltip")
 		return
 	main = get_node("/root/Main")
@@ -206,7 +212,7 @@ func _add_best_path_tooltip() -> void:
 	if not path:
 		return
 	
-	var cost_per_pawn : int = ceil(float(path.total_cost) / path.num_pawns_available)
+	var cost_per_pawn: int = ceil(float(path.total_cost) / path.num_pawns_available)
 	var remaining_energy = main.max_energy - cost_per_pawn
 	_add_blank_line()
 	if main.play_area.pawn_manager.pawn_count == 1:
@@ -323,6 +329,16 @@ func _add_level_path_tooltip() -> void:
 	for item in path.items.keys():
 		_add_paragraph("%s x%d" % [Inventory.ItemNames[item], path.items[item]])
 
+func _add_permanent_boost_tooltip() -> void:
+	_add_header(PermanentBoost.Names[permanent_boost.boost])
+	match permanent_boost.boost:
+		PermanentBoost.Boost.MANA_CRYSTAL:
+			var gain: int = permanent_boost.amount * main.mana_crystal_energy_amount
+			_add_paragraph("%d Max Energy gained" % gain)
+		PermanentBoost.Boost.MAGICAL_AMULET:
+			var gain: float = main.energy_granted_mult - 1.0
+			_add_paragraph("+%d%% Energy gained from Meditation" % (gain * 100))
+
 func _generate_tooltip() -> void:
 	text.clear()
 	if tile:
@@ -339,6 +355,8 @@ func _generate_tooltip() -> void:
 		_add_action_button_tooltip()
 	elif level_path:
 		_add_level_path_tooltip()
+	elif permanent_boost:
+		_add_permanent_boost_tooltip()
 
 func _process(_delta: float) -> void:
 	_generate_tooltip()
