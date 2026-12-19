@@ -8,6 +8,9 @@ const BORDER_PAUSE := Color.ORANGE
 const SPEED_1_TIME_PER_TICK: float = 1.0 / 60.0
 const SPEED_2_TIME_PER_TICK: float = SPEED_1_TIME_PER_TICK / 2.0
 const SPEED_3_TIME_PER_TICK: float = SPEED_2_TIME_PER_TICK / 2.0
+const SAVE_BASE_PATH = "user://%s.save"
+const SAVE_NAME := "savegame"
+const CLEAR_BACKUP_NAME = "clear_backup_savegame"
 const UiAction = ActionButton.UiAction
 
 @export var SCHEDULE_VIEW_SCENE: PackedScene
@@ -94,7 +97,7 @@ func finish_game_startup():
 	_setup_level_tabs()
 
 	play_area.finish_game_startup()
-	load_game()
+	load_game(SAVE_NAME)
 
 func _should_tick() -> bool:
 	if ticking.wait_when_any_done:
@@ -219,13 +222,18 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 		UiAction.SAVE:
 			save_game()
 		UiAction.LOAD:
-			load_game()
+			var save_name := CLEAR_BACKUP_NAME if Input.is_action_pressed("load_backup_save") else SAVE_NAME
+			load_game(save_name)
 		UiAction.RESTART:
 			restart_loop()
 		UiAction.WAIT_WHEN_DONE:
 			ticking.wait_when_any_done = not ticking.wait_when_any_done
 		UiAction.LOAD_BEST_PATH:
 			load_best_path_to_selected_tile()
+		UiAction.SAVE_CLEAR:
+			_make_backup_save("clear_backup_savegame")
+			_delete_save()
+			get_tree().reload_current_scene()
 
 func _on_schedule_clicked(clicked_schedule: ScheduleView) -> void:
 	if Input.is_action_pressed("multi_select_schedules"):
@@ -319,13 +327,24 @@ func from_json_data(data: Dictionary) -> void:
 	remaining_energy = data["remaining_energy"]
 	energy_granted_mult = data.get("energy_granted_mult", 1.0)
 
+func _make_backup_save(save_name: String) -> void:
+	if FileAccess.file_exists(SAVE_BASE_PATH % SAVE_NAME):
+		DirAccess.copy_absolute(SAVE_BASE_PATH % SAVE_NAME, SAVE_BASE_PATH % save_name)
+
+func _delete_save() -> void:
+	DirAccess.remove_absolute(SAVE_BASE_PATH % SAVE_NAME)
+
+func has_save(save_name: String) -> bool:
+	return FileAccess.file_exists(SAVE_BASE_PATH % save_name)
+
 func save_game() -> void:
-	var save_file = FileAccess.open("user://savegame.save", FileAccess.WRITE)
+	_make_backup_save("backup_savegame")
+	var save_file = FileAccess.open(SAVE_BASE_PATH % SAVE_NAME, FileAccess.WRITE)
 	var json_string = JSON.stringify(to_json_data())
 	save_file.store_line(json_string)
 
-func load_game() -> void:
-	var save_file = FileAccess.open("user://savegame.save", FileAccess.READ)
+func load_game(save_name: String) -> void:
+	var save_file = FileAccess.open(SAVE_BASE_PATH % save_name, FileAccess.READ)
 	if not save_file:
 		return
 	

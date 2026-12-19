@@ -25,6 +25,7 @@ enum UiAction {
 	ERASE_NEXT,
 	CLEAR_SCHEDULE,
 	TRIGGER_PAUSE,
+	SAVE_CLEAR,
 	NONE
 }
 
@@ -66,6 +67,7 @@ const ICONS := {
 	UiAction.PATHFIND: preload("res://icons/pathfind.png"),
 	UiAction.SYNC: preload("res://icons/sync.png"),
 	UiAction.SAVE: preload("res://icons/save.png"),
+	UiAction.SAVE_CLEAR: preload("res://icons/save_clear.png"),
 	UiAction.LOAD: preload("res://icons/load.png"),
 	UiAction.PAUSE: preload("res://icons/pause.png"),
 	UiAction.UNPAUSE: preload("res://icons/unpause.png"),
@@ -75,13 +77,13 @@ const ICONS := {
 	UiAction.ERASE: preload("res://icons/erase.png"),
 	UiAction.ERASE_NEXT: preload("res://icons/erase_next.png"),
 	UiAction.TRIGGER_PAUSE: preload("res://icons/pause.png"),
+	UiAction.CLEAR_SCHEDULE: preload("res://icons/clear_schedule.png"),
 }
 
 const LABELS := {
 	UiAction.SPEED_1: "1",
 	UiAction.SPEED_2: "2",
 	UiAction.SPEED_3: "3",
-	UiAction.CLEAR_SCHEDULE: "X",
 }
 
 func _set_action(value: UiAction) -> void:

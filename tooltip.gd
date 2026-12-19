@@ -27,6 +27,7 @@ const ACTION_HEADERS := {
 	UiAction.PATHFIND: "Pathfind to selected tile",
 	UiAction.SYNC: "Wait until all other pawns are also doing a Sync action",
 	UiAction.SAVE: "Save game",
+	UiAction.SAVE_CLEAR: "Clear save",
 	UiAction.LOAD: "Load game",
 	UiAction.SPEED_1: "Speed 1",
 	UiAction.SPEED_2: "Speed 2",
@@ -300,6 +301,12 @@ func _add_action_button_tooltip() -> void:
 			_add_paragraph("The game will pause when the Pawn reaches this point in the schedule")
 		UiAction.SAVE:
 			_add_paragraph("Game autosaves whenever you loop")
+		UiAction.SAVE_CLEAR:
+			_add_paragraph("A backup save will be made")
+		UiAction.LOAD:
+			if main.has_save(Main.CLEAR_BACKUP_NAME):
+				_add_paragraph("Hold CTRL to load the backup made when you cleared your save")
+
 
 func _add_level_path_tooltip() -> void:
 	var path := level_path.schedules
