@@ -280,7 +280,7 @@ func should_repeat_action(entry: ScheduleEntryData) -> bool:
 	match entry.action:
 		Action.INTERACT:
 			var target_tile = get_next_target_tile(pawn.tile, entry)
-			return target_tile.repeat_interaction
+			return target_tile.type == MapTile.TileType.MANA_CRYSTAL
 		Action.PATHFIND:
 			return get_next_target_tile(pawn.tile, entry) != null
 	

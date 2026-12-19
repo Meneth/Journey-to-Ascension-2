@@ -12,6 +12,7 @@ replacement_on_entering = ExtResource("2_0b6o6")
 enter_cost = 4000
 opaque = false
 log_entry = 7
+type = 4
 strength = 3
 defense = 1
 

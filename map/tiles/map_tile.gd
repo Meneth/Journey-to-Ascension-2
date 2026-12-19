@@ -8,8 +8,9 @@ extends Control
 @export var enter_cost: int = 0
 @export var enter_item_cost: Inventory.Item = Inventory.Item.NONE
 @export var granted_item: Inventory.Item = Inventory.Item.NONE
-@export var opaque = true
-@export var log_entry = Schedule.ScheduleLogEntryType.MOVE
+@export var opaque := true
+@export var log_entry := Schedule.ScheduleLogEntryType.MOVE
+@export var type := TileType.NORMAL
 
 @export_group("Interaction")
 @export var interaction_item: Inventory.Item
@@ -18,13 +19,7 @@ extends Control
 @export var interaction_cost: int = 0
 @export var interaction_cost_exponent: float = 1.0
 @export var interaction_item_produced: Inventory.Item
-@export var max_energy_granted: int = 0
 @export var energy_granted: int = 0
-@export var energy_granted_boost: float = 0
-@export var repeat_interaction: bool = false
-@export var keep_progress_on_interaction_repeat: bool = false
-@export var spawn_pawn: bool = false
-@export var go_to_next_map: bool = false
 @export var healing: int = 0
 @export var interaction_log_entry = Schedule.ScheduleLogEntryType.INTERACT
 
@@ -32,11 +27,41 @@ extends Control
 @export var strength: int = 0
 @export var defense: int = 0
 
+enum TileType {
+	NORMAL,
+	MANA_CRYSTAL,
+	AMULET,
+	HEALING,
+	COMBAT,
+	PAWN_SPAWNER,
+	PORTAL,
+}
+
 var map_manager: MapManager = null
 var tile_pos: Vector2i
 var map_data: MapManager.MapData = null
 var interaction_count: int = 0
 var action_progress: int = 0
+
+func _ready() -> void:
+	match type:
+		TileType.NORMAL:
+			pass
+		TileType.MANA_CRYSTAL:
+			assert(is_interactible())
+		TileType.AMULET:
+			assert(is_interactible())
+			assert(interaction_item != Inventory.Item.NONE)
+		TileType.HEALING:
+			assert(is_interactible())
+			assert(healing > 0)
+		TileType.COMBAT:
+			assert(is_traverisble())
+		TileType.PAWN_SPAWNER:
+			assert(is_interactible())
+			assert(interaction_item != Inventory.Item.NONE)
+		TileType.PORTAL:
+			assert(is_interactible())
 
 func is_traverisble() -> bool:
 	return enter_cost > 0
@@ -51,10 +76,7 @@ func calc_interaction_cost() -> int:
 	return floor(interaction_cost * pow(interaction_cost_exponent, interaction_count))
 
 func _interaction_item_count_scales_linearly() -> bool:
-	return energy_granted_boost > 0
-
-func interaction_rerun_if_affordable() -> bool:
-	return energy_granted_boost > 0
+	return type == TileType.AMULET
 
 func _calc_interaction_item_count(num_interactions: int) -> int:
 	assert(num_interactions >= 0, "Negative interaction count")
@@ -65,7 +87,7 @@ func _calc_interaction_item_count(num_interactions: int) -> int:
 		return num_interactions + 1
 
 	var interactions := num_interactions
-	if spawn_pawn:
+	if type == TileType.PAWN_SPAWNER:
 		interactions = map_manager.pawn_manager.pawn_count - 1
 	
 	var ret: int = floor(pow(interaction_item_exponent, interactions))

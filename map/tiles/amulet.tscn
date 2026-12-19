@@ -8,9 +8,9 @@ display_name = "Magical Amulet"
 description = "You can't seem to get it loose, but at least you can pour some Energy into it"
 enter_cost = 5
 opaque = false
+type = 2
 interaction_item = 1
 interaction_cost = 50
-energy_granted_boost = 0.05
 interaction_log_entry = 10
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]

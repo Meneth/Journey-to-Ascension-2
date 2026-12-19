@@ -6,11 +6,11 @@
 display_name = "Pawn Spawner"
 enter_cost = 5
 opaque = false
+type = 5
 interaction_item = 1
 interaction_item_exponent = 2.0
 interaction_item_cost_mult_after_first = 4
 interaction_cost = 5
-spawn_pawn = true
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.5825878, 0.4696625, 0.09388099, 1)

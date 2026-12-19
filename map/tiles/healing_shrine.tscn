@@ -6,6 +6,7 @@
 display_name = "Healing Shrine"
 enter_cost = 10
 opaque = false
+type = 3
 interaction_cost = 1
 healing = 5
 interaction_log_entry = 14

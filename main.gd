@@ -13,9 +13,11 @@ const SAVE_NAME := "savegame"
 const CLEAR_BACKUP_NAME = "clear_backup_savegame"
 const UiAction = ActionButton.UiAction
 
+@export_group("Scenes")
 @export var SCHEDULE_VIEW_SCENE: PackedScene
 @export var SCHEDULE_LOG_VIEW_SCENE: PackedScene
 @export var LEVEL_BUTTON_SCENE: PackedScene
+@export_group("Nodes")
 @export var play_area: PlayArea
 @export var inventory: Inventory
 @export var schedules_container: VBoxContainer
@@ -25,6 +27,9 @@ const UiAction = ActionButton.UiAction
 @export var energy_label: Label
 @export var sync_action: ActionButton
 @export var wait_when_done_action: ActionButton
+@export_group("Constants")
+@export var mana_crystal_energy_amount: int
+@export var magic_amulet_strength: float
 
 signal ui_action_triggered(action: UiAction)
 signal changed_speed()
@@ -188,17 +193,19 @@ func update_energy_bar() -> void:
 	energy_label.text = "%s%d/%d" % [paused_text, remaining_energy, max_energy]
 
 func _on_tile_interacted_with(tile: MapTile) -> void:
-	var interaction_mult := 1
 	var item_cost := tile.calc_last_interaction_item_count()
-	if tile.interaction_rerun_if_affordable():
+
+	if tile.type == MapTile.TileType.MANA_CRYSTAL:
+		max_energy += mana_crystal_energy_amount
+		remaining_energy += mana_crystal_energy_amount
+	elif tile.type == MapTile.TileType.AMULET:
 		var extra_items := inventory.get_item_count(tile.interaction_item) - item_cost
-		interaction_mult += extra_items
 		item_cost += extra_items
 		play_area.map.add_tile_interactions(tile, extra_items)
+		var interaction_mult := 1 + extra_items
+		energy_granted_mult += magic_amulet_strength * interaction_mult
 
-	max_energy += tile.max_energy_granted * interaction_mult
-	remaining_energy += (tile.max_energy_granted + ceil(tile.energy_granted * energy_granted_mult)) * interaction_mult
-	energy_granted_mult += tile.energy_granted_boost * interaction_mult
+	remaining_energy += ceil(tile.energy_granted * energy_granted_mult)
 	update_energy_bar()
 	inventory.use_item(tile.interaction_item, item_cost)
 	inventory.add_item(tile.interaction_item_produced)

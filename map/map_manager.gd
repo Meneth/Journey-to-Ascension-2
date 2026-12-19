@@ -307,7 +307,7 @@ func try_move_to(pawn: Pawn, tile: MapTile) -> void:
 func interact_with(_pawn: Pawn, tile: MapTile) -> void:
 	add_tile_interactions(tile, 1)
 
-	if not tile.keep_progress_on_interaction_repeat:
+	if tile.type != MapTile.TileType.MANA_CRYSTAL:
 		tile.action_progress = 0
 	
 	tile_interaction_completed.emit(tile)
@@ -397,7 +397,7 @@ func click_tile(tile: MapTile) -> void:
 	play_area.select_tile(tile)
 
 func _on_tile_interaction_completed(tile: MapTile) -> void:
-	if tile.go_to_next_map:
+	if tile.type == MapTile.TileType.PORTAL:
 		advance_map_next_frame = true
 
 func go_to_next_map():
@@ -412,7 +412,7 @@ func get_best_schedules_to_tile(tile: MapTile) -> StoredSchedules:
 	return tile.map_data.best_tile_paths.get(tile.tile_pos, null)
 
 func _try_store_best_mana_path(tile: MapTile, add_tick_to_cost: bool):
-	if tile.max_energy_granted <= 0:
+	if tile.type != MapTile.TileType.MANA_CRYSTAL:
 		return
 
 	var pawns_in_tile := pawn_manager.get_pawns_in_tile(tile).size()

@@ -138,7 +138,7 @@ func _add_tile_cost_tooltip() -> void:
 		if tile.interaction_cost_exponent > 1:
 			var percent = (tile.interaction_cost_exponent - 1.0) * 100
 			_add_paragraph("Cost increases by %d%% each interaction" % percent)
-		if tile.repeat_interaction and tile.keep_progress_on_interaction_repeat:
+		if tile.type == MapTile.TileType.MANA_CRYSTAL:
 			_add_paragraph("Will repeat until you run out of Energy, keeping the progress each from the previous interaction as the cost increases. So you won't need to run another loop to max it out")
 
 	if tile.action_progress > 0:
@@ -150,22 +150,24 @@ func _add_tile_cost_tooltip() -> void:
 
 func _add_interaction_rewards_tooltip() -> void:
 	var lines: Array[String] = []
-	if tile.max_energy_granted > 0:
-		lines.append("Permanently increases Max Energy by %d" % tile.max_energy_granted)
-		if tile.interaction_count > 0:
-			lines.append("Max Energy granted so far: %d" % (tile.interaction_count * tile.max_energy_granted))
+	match tile.type:
+		MapTile.TileType.MANA_CRYSTAL:
+			lines.append("Permanently increases Max Energy by %d" % main.mana_crystal_energy_amount)
+			if tile.interaction_count > 0:
+				lines.append("Max Energy granted so far: %d" % (tile.interaction_count * main.mana_crystal_energy_amount))
+		MapTile.TileType.AMULET:
+			var boost := main.magic_amulet_strength * 100
+			lines.append("Permanently boosts Energy gained from Meditation by %d%% per Ambient Energy used" % boost)
+			lines.append("Uses the highest amount you've managed to sacrifice in one loop. One interaction will use all your Ambient Energy")
+		MapTile.TileType.PAWN_SPAWNER:
+			lines.append("Creates another Pawn")
+		MapTile.TileType.PORTAL:
+			lines.append("Takes you to the next map")
+
 	if tile.energy_granted > 0:
 		lines.append("Increases Energy by %d" % ceil(tile.energy_granted * main.energy_granted_mult))
-	if tile.spawn_pawn:
-		lines.append("Creates another Pawn")
-	if tile.go_to_next_map:
-		lines.append("Takes you to the next map")
 	if tile.healing > 0:
 		lines.append("Heals %d every tick" % tile.healing)
-	if tile.energy_granted_boost > 0:
-		var boost := tile.energy_granted_boost * 100
-		lines.append("Permanently boosts Energy gained from Meditation by %d%% per Ambient Energy used" % boost)
-		lines.append("Uses the highest amount you've managed to sacrifice in one loop. One interaction will use all your Ambient Energy")
 
 	if lines.is_empty():
 		return

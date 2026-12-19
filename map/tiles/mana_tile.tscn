@@ -5,11 +5,9 @@
 [node name="ManaTile" unique_id=2005301643 instance=ExtResource("1_2nk0k")]
 display_name = "Mana"
 enter_cost = 5
+type = 1
 interaction_cost = 50
 interaction_cost_exponent = 1.5
-max_energy_granted = 25
-repeat_interaction = true
-keep_progress_on_interaction_repeat = true
 interaction_log_entry = 3
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]

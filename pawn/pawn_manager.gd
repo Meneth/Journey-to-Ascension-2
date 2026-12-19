@@ -136,7 +136,7 @@ func _set_paused(value: bool) -> void:
 	toggled_pause.emit(value)
 
 func _on_tile_interacted_with(tile: MapTile) -> void:
-	if tile.spawn_pawn:
+	if tile.type == MapTile.TileType.PAWN_SPAWNER:
 		pawn_count += 1
 		pawn_count_increased.emit()
 
