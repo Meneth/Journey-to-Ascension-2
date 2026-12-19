@@ -350,5 +350,6 @@ static func cause_tooltip_refresh(viewport: Viewport) -> void:
 	Input.parse_input_event(ev)
 
 func _on_viewed_map_set(_old_map: int) -> void:
-	process_mode = Node.PROCESS_MODE_DISABLED
-	cause_tooltip_refresh(get_viewport())
+	if visible:
+		process_mode = Node.PROCESS_MODE_DISABLED
+		cause_tooltip_refresh(get_viewport())
