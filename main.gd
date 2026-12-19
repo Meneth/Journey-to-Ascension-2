@@ -94,6 +94,7 @@ func finish_game_startup():
 	_setup_level_tabs()
 
 	play_area.finish_game_startup()
+	load_game()
 
 func _should_tick() -> bool:
 	if ticking.wait_when_any_done:
@@ -125,6 +126,7 @@ func restart_loop() -> void:
 		schedule.restart()
 	update_energy_bar()
 	ticking.restart_next_frame = false
+	save_game()
 	loop_restarted.emit()
 
 func get_speed_setting() -> int:

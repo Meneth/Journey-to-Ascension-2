@@ -298,6 +298,8 @@ func _add_action_button_tooltip() -> void:
 				_add_paragraph("Only affects the viewed level")
 		UiAction.TRIGGER_PAUSE:
 			_add_paragraph("The game will pause when the Pawn reaches this point in the schedule")
+		UiAction.SAVE:
+			_add_paragraph("Game autosaves whenever you loop")
 
 func _add_level_path_tooltip() -> void:
 	var path := level_path.schedules
