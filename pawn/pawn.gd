@@ -30,10 +30,8 @@ func _ready() -> void:
 	add_child(schedule)
 
 func tick(energy_per_tick: int) -> void:
-	if is_acting():
+	if is_alive():
 		schedule.tick(energy_per_tick)
-	elif is_alive():
-		schedule._add_to_log(Schedule.ScheduleLogEntryType.WAIT, energy_per_tick)
 	else:
 		schedule._add_to_log(Schedule.ScheduleLogEntryType.DEAD, energy_per_tick)
 

@@ -31,9 +31,11 @@ enum ScheduleLogEntryType {
 	MAKE_CONSUMABLE,
 	MEDITATION,
 	INTERACT,
-	WAIT,
+	OUT_OF_ACTIONS,
 	DEAD,
 	HEALING,
+	SYNCING,
+	MISSING_RESOURCE,
 }
 
 class ScheduleLogEntryData:
@@ -121,12 +123,13 @@ func tick(energy_per_tick: int) -> void:
 	_skip_illegal_actions()
 
 	if not is_active():
-		_add_to_log(ScheduleLogEntryType.WAIT, energy_per_tick)
+		_add_to_log(ScheduleLogEntryType.OUT_OF_ACTIONS, energy_per_tick)
 		return
 
 	var action_entry := get_active_actions()[next_action]
 	if not pawn.is_action_executable(pawn.tile, action_entry):
-		_add_to_log(ScheduleLogEntryType.WAIT, energy_per_tick)
+		var log_type: ScheduleLogEntryType = ScheduleLogEntryType.SYNCING if action_entry.action == Action.SYNC else ScheduleLogEntryType.MISSING_RESOURCE
+		_add_to_log(log_type, energy_per_tick)
 		return
 
 	var tile := get_next_target_tile(pawn.tile, action_entry)

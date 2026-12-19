@@ -19,7 +19,9 @@ var COLORS: Dictionary[ScheduleLogEntryType, Color] = {
 	ScheduleLogEntryType.MAKE_CONSUMABLE: Color(0.263, 0.549, 0.42),
 	ScheduleLogEntryType.MEDITATION: Color(0.239, 0.416, 1.0),
 	ScheduleLogEntryType.INTERACT: Color(0.263, 0.549, 0.42),
-	ScheduleLogEntryType.WAIT: Color(0.5, 0.5, 0.5),
+	ScheduleLogEntryType.OUT_OF_ACTIONS: Color(0.5, 0.5, 0.5),
+	ScheduleLogEntryType.SYNCING: Color(0.5, 0.5, 0.5),
+	ScheduleLogEntryType.MISSING_RESOURCE: Color(0.5, 0.5, 0.5),
 	ScheduleLogEntryType.DEAD: Color(0.1, 0.1, 0.1),
 	ScheduleLogEntryType.HEALING: Color(1.0, 0.0, 0.2),
 }
@@ -37,7 +39,9 @@ var NAMES: Dictionary[ScheduleLogEntryType, String] = {
 	ScheduleLogEntryType.MAKE_CONSUMABLE: "Making consumables",
 	ScheduleLogEntryType.MEDITATION: "Meditating",
 	ScheduleLogEntryType.INTERACT: "Interacting",
-	ScheduleLogEntryType.WAIT: "Waiting",
+	ScheduleLogEntryType.OUT_OF_ACTIONS: "Done with Schedule",
+	ScheduleLogEntryType.SYNCING: "Syncing",
+	ScheduleLogEntryType.MISSING_RESOURCE: "Waiting for Resource",
 	ScheduleLogEntryType.DEAD: "Dead",
 	ScheduleLogEntryType.HEALING: "Healing",
 }
