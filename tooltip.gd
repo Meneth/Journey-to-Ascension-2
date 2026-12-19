@@ -94,6 +94,7 @@ func _add_paragraph(string: String) -> void:
 	text.push_paragraph(HORIZONTAL_ALIGNMENT_LEFT)
 	text.add_text(string)
 	text.pop()
+	_add_blank_line()
 
 func _add_blank_line() -> void:
 	text.newline()
@@ -150,6 +151,8 @@ func _add_interaction_rewards_tooltip() -> void:
 	var lines: Array[String] = []
 	if tile.max_energy_granted > 0:
 		lines.append("Permanently increases Max Energy by %d" % tile.max_energy_granted)
+		if tile.interaction_count > 0:
+			lines.append("Max Energy granted so far: %d" % (tile.interaction_count * tile.max_energy_granted))
 	if tile.energy_granted > 0:
 		lines.append("Increases Energy by %d" % ceil(tile.energy_granted * main.energy_granted_mult))
 	if tile.spawn_pawn:
@@ -166,7 +169,6 @@ func _add_interaction_rewards_tooltip() -> void:
 	if lines.is_empty():
 		return
 
-	_add_blank_line()
 	_add_blank_line()
 	_add_paragraph("Interaction rewards:")
 	for line in lines:
@@ -204,6 +206,7 @@ func _add_best_path_tooltip() -> void:
 	
 	var cost_per_pawn : int = ceil(float(path.total_cost) / path.num_pawns_available)
 	var remaining_energy = main.max_energy - cost_per_pawn
+	_add_blank_line()
 	if main.play_area.pawn_manager.pawn_count == 1:
 		_add_paragraph("Stored path gets to this tile with %d energy remaining" % remaining_energy)
 	else:
@@ -214,7 +217,6 @@ func _add_tile_tooltip() -> void:
 	_add_header(tile.display_name)
 	if !tile.description.is_empty():
 		_add_paragraph(tile.description)
-		_add_blank_line()
 		_add_blank_line()
 
 	if tile.is_combat():
@@ -260,7 +262,6 @@ func _add_schedule_entry_tooltip() -> void:
 func _add_inventory_entry_tooltip() -> void:
 	_add_header(inventory_entry.get_tooltip_name())
 	_add_paragraph(Inventory.ItemDescriptions[inventory_entry.item])
-	_add_blank_line()
 	_add_blank_line()
 	_add_paragraph("Amount: %d" % inventory_entry.amount)
 
