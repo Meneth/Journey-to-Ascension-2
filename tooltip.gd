@@ -199,7 +199,6 @@ func _add_pathfinding_tooltip() -> void:
 		for tile_id in path:
 			path_cost += map.get_tile(tile_id, tile.map_data).calc_enter_cost()
 		
-		_add_blank_line()
 		_add_paragraph("Energy needed for Pawn %d to get here: %d" % [pawn_.index + 1, path_cost])
 
 func _add_best_path_tooltip() -> void:
@@ -240,7 +239,6 @@ func _add_tile_tooltip() -> void:
 	_add_best_path_tooltip()
 
 	for pawn_ in main.play_area.pawn_manager.get_pawns_in_tile(tile):
-		_add_blank_line()
 		_add_pawn_tooltip(pawn_)
 
 func _add_pawn_tooltip(in_pawn: Pawn) -> void:
