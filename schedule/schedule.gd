@@ -145,6 +145,7 @@ func tick(energy_per_tick: int) -> void:
 		return
 	
 	if is_interaction(action_entry.action) and tile.healing > 0:
+		set_progress(get_progress() + energy_per_tick)
 		healing_tick.emit(tile.healing)
 		return
 
@@ -227,7 +228,7 @@ func _complete_action_affect_only_schedule(entry: ScheduleEntryData, tile: MapTi
 		next_action += 1
 	
 	if _should_subtract_progress_on_task_finish(entry, tile):
-		progress_towards_next_solo_action -= cost
+		progress_towards_next_solo_action = 0
 
 func has_pending_action() -> bool:
 	if skip_tick:
@@ -433,7 +434,7 @@ func is_shared_task(entry: ScheduleEntryData, tile: MapTile) -> bool:
 		return tile.is_move_progress_shared()
 	if entry.action == Schedule.Action.SYNC:
 		return false
-	if tile.healing > 0:
+	if tile.type == MapTile.TileType.HEALING:
 		return false
 	return true
 
@@ -480,13 +481,21 @@ func _calc_pathfinding_progress() -> float:
 	
 	return float(energy_used) / total_cost
 
+func _calc_healing_progress(tile: MapTile) -> float:
+	var progress := get_progress()
+	var remaining: int = ceil(float(pawn.get_max_health() - pawn.health) / tile.healing)
+	remaining *= main.ticking.energy_per_tick
+	return float(progress) / (progress + remaining)
+
 func get_progress_as_percent() -> float:
 	var entry := get_active_actions()[next_action]
 	if entry.action == Action.PATHFIND:
 		return _calc_pathfinding_progress()
+	var tile := get_next_target_tile(pawn.tile, entry)
+	if entry.action == Action.INTERACT and tile.type == MapTile.TileType.HEALING:
+		return _calc_healing_progress(tile)
 
 	var progress := get_progress()
-	var tile := get_next_target_tile(pawn.tile, entry)
 	var cost := pawn.calc_action_cost(entry, tile)
 	if cost <= 0:
 		return 0.0

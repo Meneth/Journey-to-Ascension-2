@@ -127,7 +127,12 @@ func _on_went_to_next_map() -> void:
 
 func _on_healing_tick(amount: int) -> void:
 	health += amount
-	health = min(health, main.inventory.calc_max_health())
+	health = min(health, get_max_health())
+	if health == get_max_health():
+		schedule.complete_action(tile)
+
+func get_max_health() -> int:
+	return main.inventory.calc_max_health()
 
 func _update_visibility() -> void:
 	visible = tile.map_data == map.get_viewed_map_data()
