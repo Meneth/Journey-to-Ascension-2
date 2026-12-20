@@ -187,6 +187,19 @@ func _find_tooltip_source() -> Node:
 	
 	return null
 
+func _update_position() -> void:
+	var rect := tooltip_generator.get_tooltip_anchor()
+	var margin := 5.0
+	global_position = rect.position
+	var viewport_rect := get_viewport_rect()
+
+	if rect.end.x + margin + size.x > viewport_rect.size.x:
+		global_position.x -= size.x + margin
+	else:
+		global_position.x += rect.size.x + margin
+	if rect.end.y + margin + size.y > viewport_rect.size.y:
+		global_position.y -= size.y - rect.size.y
+
 func _process(_delta: float) -> void:
 	var new_tooltip_source := _find_tooltip_source()
 	if not new_tooltip_source:
@@ -201,12 +214,9 @@ func _process(_delta: float) -> void:
 		tooltip_generator.main = main
 		tooltip_generator.tooltip = self
 		visible = true
-		var rect := tooltip_generator.get_tooltip_anchor()
-		global_position = rect.position
-		global_position.x += rect.size.x
-		tooltip_source.get_global_transform_with_canvas()
-	
+		
 	_generate_tooltip()
+	_update_position()
 
 static func cause_tooltip_refresh(viewport: Viewport) -> void:
 	var ev := InputEventMouseMotion.new()
