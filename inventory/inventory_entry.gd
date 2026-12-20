@@ -26,9 +26,9 @@ func setup_item(item_: Inventory.Item, amount_: int) -> void:
 	if ICONS.has(item_):
 		icon.texture = ICONS[item_]
 
-func _make_custom_tooltip(_for_text: String) -> Object:
+func create_tooltip_generator() -> Tooltip.TooltipGenerator:
 	var generator := Tooltip.InventoryEntryGenerator.new(self)
-	return Tooltip.create_generator_tooltip(generator)
+	return generator
 
 func get_tooltip_name() -> String:
 	return Inventory.ItemNames[item]

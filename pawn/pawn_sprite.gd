@@ -25,13 +25,13 @@ func set_alive(value: bool) -> void:
 func is_on_map() -> bool:
 	return pawn.sprite == self
 
-func _make_custom_tooltip(_for_text: String) -> Object:
+func create_tooltip_generator() -> Tooltip.TooltipGenerator:
 	# Tile tooltip mentions all pawns on it
 	if is_on_map():
-		return pawn.tile._make_custom_tooltip(_for_text)
+		return pawn.tile.create_tooltip_generator()
 	
 	var generator := Tooltip.PawnGenerator.new(pawn)
-	return Tooltip.create_generator_tooltip(generator)
+	return generator
 
 func hide_if_only_one_pawn() -> void:
 	visible = pawn.pawn_manager.pawn_count > 1

@@ -49,9 +49,9 @@ var NAMES: Dictionary[ScheduleLogEntryType, String] = {
 func _ready() -> void:
 	assert(data != null, "Data not set")
 
-func _make_custom_tooltip(_for_text: String) -> Object:
+func create_tooltip_generator() -> Tooltip.TooltipGenerator:
 	var generator := Tooltip.ScheduleLogEntryGenerator.new(self)
-	return Tooltip.create_generator_tooltip(generator)
+	return generator
 
 func setup(data_: Schedule.ScheduleLogEntryData) -> void:
 	data = data_

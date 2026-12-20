@@ -46,6 +46,6 @@ func _on_pressed() -> void:
 func _on_delete_button_pressed() -> void:
 	main.delete_portal_path(schedules)
 
-func _make_custom_tooltip(_for_text: String) -> Object:
+func create_tooltip_generator() -> Tooltip.TooltipGenerator:
 	var generator := Tooltip.LevelPathGenerator.new(self)
-	return Tooltip.create_generator_tooltip(generator)
+	return generator

@@ -10,7 +10,7 @@ const ScheduleLogEntryType = Schedule.ScheduleLogEntryType
 var tooltip_generator: TooltipGenerator = null
 
 var main: Main = null
-var ticking: Main.Ticking
+var tooltip_source: Control = null
 
 const EXACATION_NAMES := {
 	ScheduleLogEntryType.MOVE: "Move",
@@ -145,15 +145,7 @@ static func create_generator_tooltip(generator: TooltipGenerator) -> Tooltip:
 
 func _ready() -> void:
 	text.text = ""
-	if not tooltip_generator:
-		push_error("No source set for tooltip")
-		return
 	main = get_node("/root/Main")
-	if tooltip_generator:
-		tooltip_generator.main = main
-
-	ticking = main.ticking
-	_generate_tooltip()
 	main.play_area.map.viewed_map_set.connect(_on_viewed_map_set)
 
 func _add_paragraph(string: String) -> void:
@@ -179,7 +171,33 @@ func _generate_tooltip() -> void:
 	text.clear()
 	tooltip_generator.generate_tooltip()
 
+func _find_tooltip_source() -> Node:
+	var hovered_node: Node = get_viewport().gui_get_hovered_control()
+	if hovered_node == main.play_area_container:
+		return main.play_area.map.get_tile_from_mouse_pos()
+
+	while hovered_node:
+		if hovered_node.has_method("create_tooltip_generator"):
+			return hovered_node
+		hovered_node = hovered_node.get_parent()
+	
+	return null
+
 func _process(_delta: float) -> void:
+	var new_tooltip_source := _find_tooltip_source()
+	if not new_tooltip_source:
+		visible = false
+		tooltip_source = new_tooltip_source
+		tooltip_generator = null
+		return
+
+	if tooltip_source != new_tooltip_source:
+		tooltip_generator = new_tooltip_source.create_tooltip_generator()
+		tooltip_source = new_tooltip_source
+		tooltip_generator.main = main
+		tooltip_generator.tooltip = self
+		visible = true
+	
 	_generate_tooltip()
 
 static func cause_tooltip_refresh(viewport: Viewport) -> void:
@@ -190,5 +208,4 @@ static func cause_tooltip_refresh(viewport: Viewport) -> void:
 
 func _on_viewed_map_set(_old_map: int) -> void:
 	if visible:
-		process_mode = Node.PROCESS_MODE_DISABLED
 		cause_tooltip_refresh(get_viewport())

@@ -32,6 +32,6 @@ func setup(boost_: Boost, amount_: int) -> void:
 	if ICONS.has(boost_):
 		icon.texture = ICONS[boost_]
 
-func _make_custom_tooltip(_for_text: String) -> Object:
+func create_tooltip_generator() -> Tooltip.TooltipGenerator:
 	var generator := Tooltip.PermanentBoostGenerator.new(self)
-	return Tooltip.create_generator_tooltip(generator)
+	return generator

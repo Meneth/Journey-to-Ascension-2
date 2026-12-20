@@ -29,6 +29,7 @@ const UiAction = ActionButton.UiAction
 @export var energy_label: Label
 @export var sync_action: ActionButton
 @export var wait_when_done_action: ActionButton
+@export var play_area_container: SubViewportContainer
 @export_group("Constants")
 @export var mana_crystal_energy_amount: int
 @export var magic_amulet_strength: float

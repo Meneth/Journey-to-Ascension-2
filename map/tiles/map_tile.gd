@@ -104,9 +104,9 @@ func calc_last_interaction_item_count() -> int:
 func is_interactible() -> bool:
 	return interaction_cost > 0
 
-func _make_custom_tooltip(_for_text: String) -> Object:
+func create_tooltip_generator() -> Tooltip.TooltipGenerator:
 	var generator := TileTooltipGenerator.create(self, map_manager.play_area.main)
-	return Tooltip.create_generator_tooltip(generator)
+	return generator
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:

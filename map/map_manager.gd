@@ -179,6 +179,10 @@ func _get_tile_from_map_layer(tile_pos: Vector2i, map_data: MapData) -> MapTile:
 	
 	return null
 
+func get_tile_from_mouse_pos() -> MapTile:
+	var map_data := get_viewed_map_data()
+	return get_tile_from_local_pos(map_data.tiles.get_local_mouse_position(), get_viewed_map_data())
+
 func get_tile_from_local_pos(pos: Vector2, map_data: MapData) -> MapTile:
 	return get_tile(map_data.tiles.local_to_map(pos), map_data)
 
