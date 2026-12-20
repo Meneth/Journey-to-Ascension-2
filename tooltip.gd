@@ -193,17 +193,24 @@ func _add_pathfinding_tooltip() -> void:
 		if tile.map_data != pawn_.tile.map_data:
 			continue
 		var path := map.get_path_between(pawn_.tile, tile)
-		if path.is_empty():
+		if path.size() < 2:
 			continue
 		
-		path.pop_front()
+		var path_cost := 0
+		var valid_path := true
+		for tile_id in path.slice(1):
+			var tile_ := map.get_tile(tile_id, tile.map_data)
+			path_cost += tile_.calc_enter_cost()
+			if tile_.is_combat():
+				valid_path = false
+				break
+		
+		if not valid_path:
+			continue
+		
 		if not found_pawn_path:
 			found_pawn_path = true
 			_add_blank_line()
-		
-		var path_cost := 0
-		for tile_id in path:
-			path_cost += map.get_tile(tile_id, tile.map_data).calc_enter_cost()
 		
 		_add_paragraph("Energy needed for Pawn %d to get here: %d" % [pawn_.index + 1, path_cost])
 
