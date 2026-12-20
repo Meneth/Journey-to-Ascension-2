@@ -44,6 +44,15 @@ const ACTION_HEADERS := {
 	UiAction.TRIGGER_PAUSE: "Pause Action",
 }
 
+const EXACATION_NAMES := {
+	ScheduleLogEntryType.MOVE: "Move",
+	ScheduleLogEntryType.CHOP: "Chop",
+	ScheduleLogEntryType.DOOR: "Open",
+	ScheduleLogEntryType.BRIDGE_BUILDING: "Bridge Building",
+	ScheduleLogEntryType.GATHER_AMBIENT_ENERGY: "Gathering",
+	ScheduleLogEntryType.GATHER_LUMBER: "Gathering",
+}
+
 static func _create_panel() -> Tooltip:
 	return preload("res://tooltip.tscn").instantiate()
 
@@ -132,7 +141,8 @@ func _add_tile_combat_tooltip() -> void:
 
 func _add_tile_cost_tooltip() -> void:
 	if tile.enter_cost > 0:
-		var label := "Excavate energy cost" if tile.replacement_on_entering != null else "Move energy cost"
+		var exacation_name: String = EXACATION_NAMES[tile.log_entry]
+		var label := "%s Energy cost" % exacation_name
 		_add_cost_line(label, tile.enter_cost)
 
 	var interaction_cost := tile.calc_interaction_cost()
@@ -151,7 +161,11 @@ func _add_tile_cost_tooltip() -> void:
 		var remaining_cost: int = interaction_cost if interaction_cost > 0 else tile.enter_cost
 		remaining_cost -= tile.action_progress
 
-		var label := "Remaining excavation cost" if tile.replacement_on_entering != null else "Remaining interaction cost"
+
+		var label := "Remaining interaction cost"
+		if tile.replacement_on_entering:
+			var exacation_name: String = EXACATION_NAMES[tile.log_entry]
+			label = "Remaining %s cost" % exacation_name
 		_add_cost_line(label, remaining_cost)
 
 func _add_interaction_rewards_tooltip() -> void:
