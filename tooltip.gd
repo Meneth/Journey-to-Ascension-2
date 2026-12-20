@@ -337,8 +337,12 @@ func _add_action_button_tooltip() -> void:
 		UiAction.SAVE_CLEAR:
 			_add_paragraph("A backup save will be made")
 		UiAction.LOAD:
+			if action_button.disabled:
+				_add_paragraph("Disabled - No save has been made")
+			elif not main.has_save(Main.SAVE_NAME):
+				_add_paragraph("No normal save available, just the backup save")
 			if main.has_save(Main.CLEAR_BACKUP_NAME):
-				_add_paragraph("Hold CTRL to load the backup made when you cleared your save")
+				_add_paragraph("Hold CTRL to load the backup made when you last cleared your save")
 
 
 func _add_level_path_tooltip() -> void:

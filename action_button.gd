@@ -193,4 +193,6 @@ func _process(_delta: float) -> void:
 	match action:
 		UiAction.CLEAR_SCHEDULE, UiAction.ERASE, UiAction.ERASE_NEXT:
 			_update_schedule_deletion_action()
+		UiAction.LOAD:
+			disabled = not main.has_save(main.SAVE_NAME) and not main.has_save(main.CLEAR_BACKUP_NAME)
 
