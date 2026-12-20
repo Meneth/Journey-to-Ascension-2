@@ -140,6 +140,9 @@ func _update_visibility() -> void:
 func _on_viewed_map_set(_old_map: int) -> void:
 	_update_visibility()
 
+func create_tooltip_generator() -> Tooltip.TooltipGenerator:
+	return Tooltip.PawnTooltipGenerator.create(self)
+
 func to_json_data() -> Dictionary:
 	var dict = {
 		"schedule": schedule.to_json_data(),

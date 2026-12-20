@@ -30,7 +30,8 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 	if is_on_map():
 		return pawn.tile._make_custom_tooltip(_for_text)
 	
-	return Tooltip.create_pawn_tooltip(pawn)
+	var generator := Tooltip.PawnTooltipGenerator.create(pawn)
+	return Tooltip.create_generator_tooltip(generator)
 
 func hide_if_only_one_pawn() -> void:
 	visible = pawn.pawn_manager.pawn_count > 1

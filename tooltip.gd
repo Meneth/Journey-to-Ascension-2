@@ -7,8 +7,7 @@ class_name Tooltip
 const ScheduleLogEntryType = Schedule.ScheduleLogEntryType
 const UiAction = ActionButton.UiAction
 
-var tile: MapTile = null
-var pawn: Pawn = null
+var tooltip_generator: TooltipGenerator = null
 var schedule_log_entry: ScheduleLogEntry = null
 var schedule_entry: ScheduleEntry = null
 var inventory_entry: InventoryEntry = null
@@ -53,17 +52,50 @@ const EXACATION_NAMES := {
 	ScheduleLogEntryType.GATHER_LUMBER: "Gathering",
 }
 
+@abstract
+class TooltipGenerator:
+	var tooltip: Tooltip
+
+	func _add_paragraph(string: String) -> void:
+		tooltip.text.push_paragraph(HORIZONTAL_ALIGNMENT_LEFT)
+		tooltip.text.add_text(string)
+		tooltip.text.pop()
+		_add_blank_line()
+
+	func _add_blank_line() -> void:
+		tooltip.text.newline()
+
+	func _add_header(string: String) -> void:
+		if tooltip.text.get_content_height() > 0:
+			_add_blank_line()
+
+		tooltip.text.push_paragraph(HORIZONTAL_ALIGNMENT_LEFT)
+		tooltip.text.push_font_size(20)
+		tooltip.text.push_underline()
+		tooltip.text.add_text(string)
+		tooltip.text.pop_all()
+	
+	@abstract
+	func generate_tooltip() -> void
+
+class PawnTooltipGenerator extends TooltipGenerator:
+	var pawn: Pawn
+
+	static func create(pawn_: Pawn) -> PawnTooltipGenerator:
+		var ret := PawnTooltipGenerator.new()
+		ret.pawn = pawn_
+		return ret
+
+	func generate_tooltip() -> void:
+		tooltip._add_pawn_tooltip(pawn)
+
 static func _create_panel() -> Tooltip:
 	return preload("res://tooltip.tscn").instantiate()
 
-static func create_tile_tooltip(tile_: MapTile) -> Tooltip:
+static func create_generator_tooltip(generator: TooltipGenerator) -> Tooltip:
 	var panel := _create_panel()
-	panel.tile = tile_
-	return panel
-
-static func create_pawn_tooltip(pawn_: Pawn) -> Tooltip:
-	var panel := _create_panel()
-	panel.pawn = pawn_
+	generator.tooltip = panel
+	panel.tooltip_generator = generator
 	return panel
 
 static func create_schedule_log_entry_tooltip(entry: ScheduleLogEntry) -> Tooltip:
@@ -98,7 +130,7 @@ static func create_permanent_boost_tooltip(entry: PermanentBoost) -> Tooltip:
 
 func _ready() -> void:
 	text.text = ""
-	if not tile and not pawn and not schedule_log_entry and not schedule_entry and not inventory_entry and not action_button and not level_path and not permanent_boost:
+	if not tooltip_generator and not schedule_log_entry and not schedule_entry and not inventory_entry and not action_button and not level_path and not permanent_boost:
 		push_error("No source set for tooltip")
 		return
 	main = get_node("/root/Main")
@@ -124,163 +156,6 @@ func _add_header(string: String) -> void:
 	text.push_underline()
 	text.add_text(string)
 	text.pop_all()
-
-func _to_cost_and_time(cost: int) -> Array:
-	return [cost, ticking.calc_time(cost)]
-
-func _add_cost_line(label: String, cost: int) -> void:
-	_add_paragraph("%s: %d (%.1fs)" % [label, cost, ticking.calc_time(cost)])
-
-func _add_tile_combat_tooltip() -> void:
-	var total_health := tile.enter_cost
-	var remaining_health := total_health - tile.action_progress
-
-	_add_paragraph("Health: %d/%d" % [remaining_health, total_health])
-	_add_paragraph("Strength: %d" % tile.strength)
-	_add_paragraph("Defense: %d" % tile.defense)
-
-func _add_tile_cost_tooltip() -> void:
-	if tile.enter_cost > 0:
-		var exacation_name: String = EXACATION_NAMES[tile.log_entry]
-		var label := "%s Energy cost" % exacation_name
-		_add_cost_line(label, tile.enter_cost)
-
-	var interaction_cost := tile.calc_interaction_cost()
-	if interaction_cost > 0:
-		_add_cost_line("Interaction energy cost", interaction_cost)
-		if tile.interaction_item != Inventory.Item.NONE:
-			_add_paragraph("Uses item: %d %s" % [tile.calc_interaction_item_count(), Inventory.ItemNames[tile.interaction_item]])
-
-		if tile.interaction_cost_exponent > 1:
-			var percent = (tile.interaction_cost_exponent - 1.0) * 100
-			_add_paragraph("Cost increases by %d%% each interaction" % percent)
-		if tile.type == MapTile.TileType.MANA_CRYSTAL:
-			_add_paragraph("Will repeat until you run out of Energy, keeping the progress each from the previous interaction as the cost increases. So you won't need to run another loop to max it out")
-
-	if tile.action_progress > 0:
-		var remaining_cost: int = interaction_cost if interaction_cost > 0 else tile.enter_cost
-		remaining_cost -= tile.action_progress
-
-
-		var label := "Remaining interaction cost"
-		if tile.replacement_on_entering:
-			var exacation_name: String = EXACATION_NAMES[tile.log_entry]
-			label = "Remaining %s cost" % exacation_name
-		_add_cost_line(label, remaining_cost)
-
-func _add_interaction_rewards_tooltip() -> void:
-	var lines: Array[String] = []
-	match tile.type:
-		MapTile.TileType.MANA_CRYSTAL:
-			lines.append("Permanently increases Max Energy by %d" % main.mana_crystal_energy_amount)
-			if tile.interaction_count > 0:
-				lines.append("Max Energy granted so far: %d" % (tile.interaction_count * main.mana_crystal_energy_amount))
-		MapTile.TileType.AMULET:
-			var boost := main.magic_amulet_strength * 100
-			lines.append("Permanently boosts Energy gained from Meditation by %d%% per Ambient Energy used" % boost)
-			lines.append("Uses the highest amount you've managed to sacrifice in one loop. One interaction will use all your Ambient Energy")
-		MapTile.TileType.PAWN_SPAWNER:
-			lines.append("Creates another Pawn")
-		MapTile.TileType.PORTAL:
-			lines.append("Takes you to the next map")
-
-	if tile.energy_granted > 0:
-		lines.append("Increases Energy by %d" % ceil(tile.energy_granted * main.energy_granted_mult))
-	if tile.healing > 0:
-		lines.append("Heals %d every tick" % tile.healing)
-
-	if lines.is_empty():
-		return
-
-	_add_blank_line()
-	_add_paragraph("Interaction rewards:")
-	for line in lines:
-		_add_paragraph(line)
-
-func _calc_path_cost(tile_a: MapTile, tile_b: MapTile) -> int:
-	if tile_a.map_data != tile_b.map_data:
-		return 0
-
-	var map := main.play_area.map
-	var path := map.get_path_between(tile_a, tile_b)
-	if path.size() < 2:
-		return 0
-	
-	var path_cost := 0
-	for tile_id in path.slice(1):
-		var tile_ := map.get_tile(tile_id, tile_b.map_data)
-		path_cost += tile_.calc_enter_cost()
-		if tile_.is_combat():
-			return 0
-	
-	return path_cost
-
-func _add_pathfinding_tooltip() -> void:
-	var found_pawn_path = false
-
-	for pawn_ in main.play_area.pawn_manager.pawns:
-		if not pawn_.schedule.is_selected():
-			continue
-		var path_cost := _calc_path_cost(pawn_.tile, tile)
-		
-		if path_cost <= 0:
-			continue
-		
-		if not found_pawn_path:
-			found_pawn_path = true
-			_add_blank_line()
-		
-		_add_paragraph("Energy needed for Pawn %d to get here: %d" % [pawn_.index + 1, path_cost])
-
-	var selected_tile := main.play_area.selected_tile
-	if selected_tile:
-		var path_cost := _calc_path_cost(selected_tile, tile)
-		if path_cost > 0:
-			if not found_pawn_path:
-				found_pawn_path = true
-				_add_blank_line()
-			
-			_add_paragraph("Energy needed to get here from selected Tile: %d" % path_cost)
-
-func _add_best_path_tooltip() -> void:
-	var path := main.play_area.map.get_best_schedules_to_tile(tile)
-	if not path:
-		return
-	
-	var cost_per_pawn: int = ceil(float(path.total_cost) / path.num_pawns_available)
-	var remaining_energy = main.max_energy - cost_per_pawn
-	_add_blank_line()
-	if main.play_area.pawn_manager.pawn_count == 1:
-		_add_paragraph("Stored path gets to this tile with %d energy remaining" % remaining_energy)
-	else:
-		_add_paragraph("Stored path gets %d Pawns to this tile with %d energy remaining" % [path.num_pawns, remaining_energy])
-	_add_paragraph("You can load that path by selecting the path then using the 'Load best path to tile' button")
-
-func _add_tile_tooltip() -> void:
-	_add_header(tile.display_name)
-	if !tile.description.is_empty():
-		_add_paragraph(tile.description)
-		_add_blank_line()
-
-	if tile.is_combat():
-		_add_tile_combat_tooltip()
-	else:
-		_add_tile_cost_tooltip()
-
-	if tile.granted_item != Inventory.Item.NONE:
-		_add_paragraph("Gives item: %s" % Inventory.ItemNames[tile.granted_item])
-	if tile.enter_item_cost != Inventory.Item.NONE:
-		_add_paragraph("Entering uses item: %s" % Inventory.ItemNames[tile.enter_item_cost])
-	
-	if tile.interaction_item_produced != Inventory.Item.NONE:
-		_add_paragraph("Interaction produces: %s" % Inventory.ItemNames[tile.interaction_item_produced])
-
-	_add_interaction_rewards_tooltip()
-	_add_pathfinding_tooltip()
-	_add_best_path_tooltip()
-
-	for pawn_ in main.play_area.pawn_manager.get_pawns_in_tile(tile):
-		_add_pawn_tooltip(pawn_)
 
 func _add_pawn_tooltip(in_pawn: Pawn) -> void:
 	_add_header("Pawn %d" % (in_pawn.index + 1))
@@ -387,10 +262,8 @@ func _add_permanent_boost_tooltip() -> void:
 
 func _generate_tooltip() -> void:
 	text.clear()
-	if tile:
-		_add_tile_tooltip()
-	elif pawn:
-		_add_pawn_tooltip(pawn)
+	if tooltip_generator:
+		tooltip_generator.generate_tooltip()
 	elif schedule_log_entry:
 		_add_schedule_log_entry_tooltip()
 	elif schedule_entry:
