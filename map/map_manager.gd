@@ -391,7 +391,7 @@ func get_path_between(tile_a: MapTile, tile_b: MapTile) -> Array[Vector2i]:
 func is_tile_in_fow(tile: MapTile) -> bool:
 	return !tile.map_data.uncovered_tiles.get(tile.tile_pos, false)
 
-func get_tile_size() -> Vector2i:
+func get_tile_size() -> Vector2:
 	return get_viewed_map_data().tiles.tile_set.tile_size
 
 func get_half_tile_size() -> Vector2:

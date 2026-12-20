@@ -8,6 +8,7 @@ const ScheduleEntryData = Schedule.ScheduleEntryData
 @export var inventory: Inventory
 @export var map: MapManager
 @export var main: Main
+@export var viewport_container: SubViewportContainer
 
 signal tile_selected(tile: MapTile)
 
@@ -81,6 +82,14 @@ func _on_replaced_tile(old_tile: MapTile, new_tile: MapTile) -> void:
 
 func _on_viewed_map_set(_old_map: int) -> void:
 	select_tile(null)
+
+func get_tooltip_anchor(tile: MapTile) -> Rect2:
+	var sub_viewport := get_viewport()
+	var pos := tile.global_position
+	pos -= map.get_half_tile_size() * scale
+	var canvas_pos: Vector2 = sub_viewport.get_canvas_transform() * pos
+	var screen_pos := viewport_container.get_global_transform() * canvas_pos
+	return Rect2(screen_pos, map.get_tile_size() * scale)
 
 func to_json_data() -> Dictionary:
 	var dict = {

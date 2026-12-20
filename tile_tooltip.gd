@@ -12,6 +12,9 @@ static func create(tile_: MapTile, main_: Main) -> TileTooltipGenerator:
 	ret.ticking = main_.ticking
 	return ret
 
+func get_tooltip_anchor() -> Rect2:
+	return tile.map_manager.play_area.get_tooltip_anchor(tile)
+
 func generate_tooltip() -> void:
 	_add_header(tile.display_name)
 	if !tile.description.is_empty():

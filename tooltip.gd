@@ -48,6 +48,9 @@ class TooltipGenerator:
 	@abstract
 	func generate_tooltip() -> void
 
+	func get_tooltip_anchor() -> Rect2:
+		return tooltip.tooltip_source.get_global_rect()
+
 class PawnGenerator extends TooltipGenerator:
 	var pawn: Pawn
 
@@ -170,6 +173,7 @@ func _add_header(string: String) -> void:
 func _generate_tooltip() -> void:
 	text.clear()
 	tooltip_generator.generate_tooltip()
+	size = get_minimum_size()
 
 func _find_tooltip_source() -> Node:
 	var hovered_node: Node = get_viewport().gui_get_hovered_control()
@@ -197,6 +201,10 @@ func _process(_delta: float) -> void:
 		tooltip_generator.main = main
 		tooltip_generator.tooltip = self
 		visible = true
+		var rect := tooltip_generator.get_tooltip_anchor()
+		global_position = rect.position
+		global_position.x += rect.size.x
+		tooltip_source.get_global_transform_with_canvas()
 	
 	_generate_tooltip()
 
