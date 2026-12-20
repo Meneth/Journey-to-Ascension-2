@@ -394,3 +394,10 @@ func _rebuild_permanent_boosts() -> void:
 		var scene: PermanentBoost = PERMANENT_BOOST_SCENE.instantiate()
 		scene.setup(PermanentBoost.Boost.MAGICAL_AMULET, amulet_count)
 		permanent_boosts.add_child(scene)
+
+func get_selected_schedules() -> Array[Schedule]:
+	var ret: Array[Schedule] = []
+	for schedule in schedules:
+		if schedule.schedule.selected_index >= 0:
+			ret.push_back(schedule.schedule)
+	return ret

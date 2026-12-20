@@ -170,3 +170,27 @@ func _on_tile_selected(tile: MapTile) -> void:
 	elif action == UiAction.LOAD_BEST_PATH:
 		var map := main.play_area.map
 		disabled = tile == null or map.get_best_schedules_to_tile(tile) == null
+
+func _update_schedule_deletion_action() -> void:
+	var schedules := main.get_selected_schedules()
+	if not schedules.any(func(schedule: Schedule):
+		return not schedule.get_viewed_actions().is_empty()):
+			disabled = true
+			return
+	
+	if action == UiAction.CLEAR_SCHEDULE:
+		disabled = false
+		return
+	
+	var can_erase := func (schedule: Schedule):
+		if action == UiAction.ERASE:
+			return schedule.selected_index > 0
+		return schedule.selected_index < schedule.get_viewed_actions().size()
+	
+	disabled = not schedules.any(can_erase)
+
+func _process(_delta: float) -> void:
+	match action:
+		UiAction.CLEAR_SCHEDULE, UiAction.ERASE, UiAction.ERASE_NEXT:
+			_update_schedule_deletion_action()
+
