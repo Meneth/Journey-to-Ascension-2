@@ -9,9 +9,13 @@ class_name LevelButton
 
 var map: MapManager
 var map_data: MapManager.MapData
-var hide_tooltip_next_frame = false
+var skip_hover_check = false
 
 func _process(_delta: float) -> void:
+	if skip_hover_check:
+		skip_hover_check = false
+		return
+
 	if tooltip.visible:
 		var hovered := get_viewport().gui_get_hovered_control()
 		if hovered == null or not is_ancestor_of(hovered):
@@ -52,7 +56,8 @@ func setup(map_data_: MapManager.MapData, map_: MapManager) -> void:
 		path_dropdown.add_child(path_entry)
 
 	# The tooltip fails to resize for unclear reasons, so we force it
-	tooltip.size = tooltip.get_minimum_size()
+	tooltip.size.y = tooltip.get_minimum_size().y
+	skip_hover_check = true # For a single frame Godot doesn't detect our hover
 
 func _on_viewed_map_set(_old_map: int) -> void:
 	button.set_selected(map_data.index == map.viewed_map)
