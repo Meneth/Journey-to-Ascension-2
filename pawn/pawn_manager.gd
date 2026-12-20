@@ -179,9 +179,9 @@ func from_json_data(data: Dictionary) -> void:
 	first_schedule.selected_index = first_schedule.get_viewed_actions().size()
 
 func is_action_legal(target_tile: MapTile, entry: ScheduleEntryData) -> bool:
-	if ScheduleEntry.is_move_action(entry.action):
+	if Schedule.is_move_action(entry.action):
 		return target_tile.is_traverisble()
-	elif entry.action == Schedule.Action.INTERACT:
+	elif Schedule.is_interaction(entry.action):
 		if not target_tile.is_interactible():
 			return false
 		if not inventory.can_get_more_of_item(target_tile.interaction_item_produced):
@@ -193,12 +193,12 @@ func is_action_executable(target_tile: MapTile, entry: ScheduleEntryData) -> boo
 	if not is_action_legal(target_tile, entry):
 		return false
 	
-	if entry.action == Schedule.Action.INTERACT:
+	if Schedule.is_interaction(entry.action):
 		var item_count = target_tile.calc_interaction_item_count()
 		if play_area.inventory.get_item_count(target_tile.interaction_item) < item_count:
 			return false
 
-	if ScheduleEntry.is_move_action(entry.action) and target_tile.enter_item_cost != Inventory.Item.NONE:
+	if Schedule.is_move_action(entry.action) and target_tile.enter_item_cost != Inventory.Item.NONE:
 		if !play_area.inventory.has_item(target_tile.enter_item_cost):
 			return false
 

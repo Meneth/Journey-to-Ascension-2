@@ -5,6 +5,8 @@ extends Control
 const Action = Schedule.Action
 
 @export var amount_label: Label
+@export var infinity_icon: TextureRect
+
 var data: Schedule.ScheduleEntryData = null
 var schedule: Schedule = null
 var schedule_view: ScheduleView = null
@@ -16,6 +18,7 @@ const ICONS := {
 	Action.LEFT: preload("res://icons/left.png"),
 	Action.RIGHT: preload("res://icons/right.png"),
 	Action.INTERACT: preload("res://icons/interact.png"),
+	Action.INTERACT_REPEATEDLY: preload("res://icons/interact.png"),
 	Action.PATHFIND: preload("res://icons/pathfind.png"),
 	Action.SYNC: preload("res://icons/sync.png"),
 	Action.TRIGGER_PAUSE: preload("res://icons/pause.png"),
@@ -27,6 +30,7 @@ const NAMES := {
 	Action.LEFT: "Move left",
 	Action.RIGHT: "Move right",
 	Action.INTERACT: "Interact",
+	Action.INTERACT_REPEATEDLY: "Interact repeatedly",
 	Action.PATHFIND: "Pathfind",
 	Action.SYNC: "Sync with other pawns",
 	Action.TRIGGER_PAUSE: "Trigger pause",
@@ -48,6 +52,8 @@ func _update_icon() -> void:
 	if icon and ICONS.has(data.action):
 		icon.texture = ICONS[data.action]
 
+	infinity_icon.visible = data.action == Action.INTERACT_REPEATEDLY
+
 func _set_amount(new_amount: int) -> void:
 	amount = new_amount
 	if amount > 1:
@@ -55,19 +61,6 @@ func _set_amount(new_amount: int) -> void:
 		amount_label.text = "x%d" % amount
 	else:
 		amount_label.visible = false
-
-static func is_move_action(action_: Action) -> bool:
-	match action_:
-		Action.LEFT, Action.RIGHT, Action.UP, Action.DOWN, Action.PATHFIND:
-			return true
-		_:
-			return false
-
-static func is_same_kind_of_action(action_: Action, other_action: Action) -> bool:
-	if action_ == other_action:
-		return true
-	
-	return is_move_action(action_) and is_move_action(other_action)
 
 func get_tooltip_name() -> String:
 	return NAMES[data.action]

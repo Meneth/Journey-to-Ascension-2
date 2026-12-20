@@ -7,6 +7,8 @@ const ScheduleEntryData = Schedule.ScheduleEntryData
 
 signal schedule_clicked(schedule: Schedule)
 
+const Action = Schedule.Action
+
 @export var SCHEDULE_ENTRY_SCENE: PackedScene
 @export var pawn_sprite: PawnSprite
 @export var schedule_hbox: HBoxContainer
@@ -41,6 +43,16 @@ func _on_schedule_action_added(_entry: ScheduleEntryData, _index: int) -> void:
 func _on_schedule_action_removed(_index: int) -> void:
 	_recreate_entries()
 
+func _should_combine_entries(entry_a: ScheduleEntryData, entry_b: ScheduleEntryData) -> bool:
+	if entry_a.action != entry_b.action:
+		return false
+
+	match entry_a.action:
+		Action.PATHFIND, Action.INTERACT_REPEATEDLY:
+			return false
+	
+	return true
+
 func _recreate_entries() -> void:
 	for child in schedule_hbox.get_children():
 		child.queue_free()
@@ -54,7 +66,7 @@ func _recreate_entries() -> void:
 		run_length += 1
 		if i < data.size() - 1:
 			var next_entry = data[i+1]
-			if entry.action == next_entry.action and entry.action != Schedule.Action.PATHFIND:
+			if _should_combine_entries(entry, next_entry):
 				continue
 		
 		var scene: ScheduleEntry = SCHEDULE_ENTRY_SCENE.instantiate() as ScheduleEntry

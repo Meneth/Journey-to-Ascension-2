@@ -15,6 +15,7 @@ enum Action {
 	PATHFIND,
 	SYNC,
 	TRIGGER_PAUSE,
+	INTERACT_REPEATEDLY,
 	NONE
 }
 
@@ -143,7 +144,7 @@ func tick(energy_per_tick: int) -> void:
 		combat_tick.emit(tile, pawn)
 		return
 	
-	if action_entry.action == Action.INTERACT and tile.healing > 0:
+	if is_interaction(action_entry.action) and tile.healing > 0:
 		healing_tick.emit(tile.healing)
 		return
 
@@ -281,21 +282,23 @@ func should_repeat_action(entry: ScheduleEntryData) -> bool:
 		Action.INTERACT:
 			var target_tile = get_next_target_tile(pawn.tile, entry)
 			return target_tile.type == MapTile.TileType.MANA_CRYSTAL
+		Action.INTERACT_REPEATEDLY:
+			return pawn.is_action_executable(pawn.tile, entry)
 		Action.PATHFIND:
 			return get_next_target_tile(pawn.tile, entry) != null
 	
 	return false
 
-func _erase_at(index: int, mass_erase: bool, erase_leftwards: bool) -> void:
-	if erase_leftwards and not mass_erase:
+func _erase_at(index: int, action_modifier: bool, erase_leftwards: bool) -> void:
+	if erase_leftwards and not action_modifier:
 		index -= 1
 	var max_index = get_viewed_actions().size() - 1
-	if mass_erase and erase_leftwards:
+	if action_modifier and erase_leftwards:
 		max_index += 1
 	if index < 0 or index > max_index:
 		return
 	
-	if mass_erase:
+	if action_modifier:
 		var actions := get_viewed_actions()
 		if erase_leftwards:
 			actions = actions.slice(index)
@@ -336,7 +339,8 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 		UiAction.DOWN:
 			add_action(Action.DOWN)
 		UiAction.INTERACT:
-			add_action(Action.INTERACT)
+			var interaction := Action.INTERACT_REPEATEDLY if Input.is_action_pressed("action_modifier") else Action.INTERACT
+			add_action(interaction)
 		UiAction.PATHFIND:
 			add_action(Action.PATHFIND)
 		UiAction.SYNC:
@@ -344,9 +348,9 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 		UiAction.TRIGGER_PAUSE:
 			add_action(Action.TRIGGER_PAUSE)
 		UiAction.ERASE:
-			_erase_at(selected_index, Input.is_action_pressed("mass_erase"), true)
+			_erase_at(selected_index, Input.is_action_pressed("action_modifier"), true)
 		UiAction.ERASE_NEXT:
-			_erase_at(selected_index, Input.is_action_pressed("mass_erase"), false)
+			_erase_at(selected_index, Input.is_action_pressed("action_modifier"), false)
 		UiAction.CLEAR_SCHEDULE:
 			if selected_index >= 0:
 				_clear_active_schedule()
@@ -406,7 +410,7 @@ func find_destination(destination_entry: ScheduleEntryData) -> MapTile:
 	assert(get_viewed_actions().has(destination_entry))
 
 	for entry in get_viewed_actions():
-		if ScheduleEntry.is_move_action(entry.action) and not pawn.is_action_legal(tile, entry):
+		if is_move_action(entry.action) and not pawn.is_action_legal(tile, entry):
 			continue
 		tile = get_final_target_tile(tile, entry)
 
@@ -427,7 +431,7 @@ func _find_executed_entries_destination() -> MapTile:
 func is_shared_task(entry: ScheduleEntryData, tile: MapTile) -> bool:
 	if tile.is_combat():
 		return false # Handled by pawn manager
-	if ScheduleEntry.is_move_action(entry.action):
+	if is_move_action(entry.action):
 		return tile.is_move_progress_shared()
 	if entry.action == Schedule.Action.SYNC:
 		return false
@@ -506,7 +510,7 @@ func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, other
 	if tile.tile_pos != our_target_tile.tile_pos:
 		return
 
-	if not ScheduleEntry.is_same_kind_of_action(action.action, our_action.action):
+	if not is_same_kind_of_action(action.action, our_action.action):
 		return
 	
 	_complete_action_affect_only_schedule(our_action, tile, cost)
@@ -515,7 +519,7 @@ func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, other
 		skip_tick = true
 
 	# All other actions will have had their effects applied from the first pawn
-	if ScheduleEntry.is_move_action(action.action):
+	if is_move_action(action.action):
 		action_completed.emit(our_action)
 
 func to_json_data() -> Dictionary:
@@ -596,3 +600,26 @@ func _set_selected_index(index: int) -> void:
 	selected_index = index
 	if selected_index > 0:
 		map.play_area.set_destination(get_viewed_actions()[selected_index - 1], self)
+
+static func is_move_action(action_: Action) -> bool:
+	match action_:
+		Action.LEFT, Action.RIGHT, Action.UP, Action.DOWN, Action.PATHFIND:
+			return true
+		_:
+			return false
+
+static func is_interaction(action_: Action) -> bool:
+	match action_:
+		Action.INTERACT, Action.INTERACT_REPEATEDLY:
+			return true
+		_:
+			return false
+
+static func is_same_kind_of_action(action_: Action, other_action: Action) -> bool:
+	if action_ == other_action:
+		return true
+	
+	if is_move_action(action_) and is_move_action(other_action):
+		return true
+
+	return false

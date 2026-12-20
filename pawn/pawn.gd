@@ -61,9 +61,9 @@ func _on_action_completed(entry: ScheduleEntryData) -> void:
 		push_error("No target tile")
 		return
 	
-	if ScheduleEntry.is_move_action(entry.action):
+	if Schedule.is_move_action(entry.action):
 		pawn_manager.map.try_move_to(self, target_tile)
-	elif entry.action == Schedule.Action.INTERACT:
+	elif Schedule.is_interaction(entry.action):
 		pawn_manager.map.interact_with(self, target_tile)
 
 func _on_action_started(entry: ScheduleEntryData) -> void:
@@ -72,7 +72,7 @@ func _on_action_started(entry: ScheduleEntryData) -> void:
 		push_error("No target tile")
 		return
 	
-	if entry.action == Schedule.Action.INTERACT:
+	if Schedule.is_interaction(entry.action):
 		pawn_manager.map.start_interaction_with(target_tile)
 
 func calc_action_cost(entry: ScheduleEntryData, target_tile: MapTile) -> int:
@@ -80,9 +80,9 @@ func calc_action_cost(entry: ScheduleEntryData, target_tile: MapTile) -> int:
 		push_error("No target tile")
 		return 0
 	
-	if ScheduleEntry.is_move_action(entry.action):
+	if Schedule.is_move_action(entry.action):
 		return target_tile.calc_enter_cost()
-	elif entry.action == Schedule.Action.INTERACT:
+	elif Schedule.is_interaction(entry.action):
 		return target_tile.calc_interaction_cost()
 	return 0
 
@@ -94,7 +94,7 @@ func is_action_legal(from_tile: MapTile, entry: ScheduleEntryData) -> bool:
 			push_error("No target tile")
 		return false
 	
-	if entry.action == Schedule.Action.INTERACT and from_tile.healing > 0:
+	if Schedule.is_interaction(entry.action) and from_tile.healing > 0:
 		if health >= main.inventory.calc_max_health():
 			return false
 

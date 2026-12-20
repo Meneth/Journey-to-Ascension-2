@@ -343,7 +343,8 @@ func _add_action_button_tooltip() -> void:
 				_add_paragraph("No normal save available, just the backup save")
 			if main.has_save(Main.CLEAR_BACKUP_NAME):
 				_add_paragraph("Hold CTRL to load the backup made when you last cleared your save")
-
+		UiAction.INTERACT:
+			_add_paragraph("Hold CTRL to keep interacting until you're out of the relevant resource")
 
 func _add_level_path_tooltip() -> void:
 	var path := level_path.schedules
