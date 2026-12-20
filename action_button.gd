@@ -138,7 +138,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	
-	if action == UiAction.PATHFIND or action == UiAction.LOAD_BEST_PATH:
+	if action == UiAction.PATHFIND:
 		main.play_area.tile_selected.connect(_on_tile_selected)
 		disabled = true
 	
@@ -167,9 +167,6 @@ func _on_tile_selected(tile: MapTile) -> void:
 
 	if action == UiAction.PATHFIND:
 		disabled = tile == null or not tile.is_traverisble()
-	elif action == UiAction.LOAD_BEST_PATH:
-		var map := main.play_area.map
-		disabled = tile == null or map.get_best_schedules_to_tile(tile) == null
 
 func _update_schedule_deletion_action() -> void:
 	var schedules := main.get_selected_schedules()
@@ -195,3 +192,8 @@ func _process(_delta: float) -> void:
 			_update_schedule_deletion_action()
 		UiAction.LOAD:
 			disabled = not main.has_save(main.SAVE_NAME) and not main.has_save(main.CLEAR_BACKUP_NAME)
+		UiAction.LOAD_BEST_PATH:
+			var tile := main.play_area.selected_tile
+			var map := main.play_area.map
+			disabled = tile == null or map.get_best_schedules_to_tile(tile) == null
+
