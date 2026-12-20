@@ -3,7 +3,6 @@ class_name TileTooltipGenerator
 extends Tooltip.TooltipGenerator
 
 var tile: MapTile
-var main: Main
 var ticking: Main.Ticking
 
 static func create(tile_: MapTile, main_: Main) -> TileTooltipGenerator:
@@ -39,6 +38,7 @@ func generate_tooltip() -> void:
 	for pawn in main.play_area.pawn_manager.get_pawns_in_tile(tile):
 		var generator := pawn.create_tooltip_generator()
 		generator.tooltip = tooltip
+		generator.main = main
 		generator.generate_tooltip()
 
 func _to_cost_and_time(cost: int) -> Array:

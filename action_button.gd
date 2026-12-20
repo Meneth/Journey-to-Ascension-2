@@ -149,7 +149,8 @@ func _pressed() -> void:
 	_update_action()
 
 func _make_custom_tooltip(_for_text: String) -> Object:
-	return Tooltip.create_action_button_tooltip(self)
+	var generator := ActionButtonGenerator.new(self)
+	return Tooltip.create_generator_tooltip(generator)
 
 static func _is_speed_setting(action_: UiAction) -> bool:
 	match action_:

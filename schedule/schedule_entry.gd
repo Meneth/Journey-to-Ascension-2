@@ -69,7 +69,8 @@ func _on_mouse_entered() -> void:
 	schedule.map.play_area.set_destination(data, schedule)
 
 func _make_custom_tooltip(_for_text: String) -> Object:
-	return Tooltip.create_schedule_entry_tooltip(self)
+	var generator := Tooltip.ScheduleEntryGenerator.new(self)
+	return Tooltip.create_generator_tooltip(generator)
 
 func _gui_input(event: InputEvent) -> void:
 	if event.is_action_pressed("click_schedule"):

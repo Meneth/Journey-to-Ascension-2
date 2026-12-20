@@ -141,7 +141,7 @@ func _on_viewed_map_set(_old_map: int) -> void:
 	_update_visibility()
 
 func create_tooltip_generator() -> Tooltip.TooltipGenerator:
-	return Tooltip.PawnTooltipGenerator.create(self)
+	return Tooltip.PawnGenerator.new(self)
 
 func to_json_data() -> Dictionary:
 	var dict = {

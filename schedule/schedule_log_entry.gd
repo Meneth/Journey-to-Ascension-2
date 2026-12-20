@@ -50,7 +50,8 @@ func _ready() -> void:
 	assert(data != null, "Data not set")
 
 func _make_custom_tooltip(_for_text: String) -> Object:
-	return Tooltip.create_schedule_log_entry_tooltip(self)
+	var generator := Tooltip.ScheduleLogEntryGenerator.new(self)
+	return Tooltip.create_generator_tooltip(generator)
 
 func setup(data_: Schedule.ScheduleLogEntryData) -> void:
 	data = data_
