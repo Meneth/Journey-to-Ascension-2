@@ -429,8 +429,6 @@ func _find_executed_entries_destination() -> MapTile:
 	return tile
 
 func is_shared_task(entry: ScheduleEntryData, tile: MapTile) -> bool:
-	if tile.is_combat():
-		return false # Handled by pawn manager
 	if is_move_action(entry.action):
 		return tile.is_move_progress_shared()
 	if entry.action == Schedule.Action.SYNC:
@@ -501,6 +499,9 @@ func _on_shared_action_completed(action: ScheduleEntryData, tile: MapTile, other
 	
 	if not has_actions_left():
 		return
+
+	if tile.is_combat():
+		return # Handled by pawn manager
 
 	var our_action := get_active_actions()[next_action]
 	var our_target_tile := get_next_target_tile(pawn.tile, our_action)
