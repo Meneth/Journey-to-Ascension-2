@@ -13,7 +13,7 @@ const ACTION_HEADERS := {
 	UiAction.RIGHT: "Move right",
 	UiAction.INTERACT: "Interact with current tile",
 	UiAction.PATHFIND: "Pathfind to selected tile",
-	UiAction.SYNC: "Wait until all other pawns are also doing a Sync action",
+	UiAction.SYNC: "Sync Pawns",
 	UiAction.SAVE: "Save game",
 	UiAction.SAVE_CLEAR: "Clear save",
 	UiAction.LOAD: "Load game",
@@ -86,3 +86,5 @@ func generate_tooltip() -> void:
 				_add_paragraph("Hold CTRL to load the backup made when you last cleared your save")
 		UiAction.INTERACT:
 			_add_paragraph("Hold CTRL to keep interacting until you're out of the relevant resource")
+		UiAction.SYNC:
+			_add_paragraph("Wait until all other pawns are also doing a Sync action")
