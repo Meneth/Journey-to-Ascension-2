@@ -183,29 +183,33 @@ func _add_interaction_rewards_tooltip() -> void:
 	for line in lines:
 		_add_paragraph(line)
 
+func _calc_path_cost(tile_a: MapTile, tile_b: MapTile) -> int:
+	if tile_a.map_data != tile_b.map_data:
+		return 0
+
+	var map := main.play_area.map
+	var path := map.get_path_between(tile_a, tile_b)
+	if path.size() < 2:
+		return 0
+	
+	var path_cost := 0
+	for tile_id in path.slice(1):
+		var tile_ := map.get_tile(tile_id, tile_b.map_data)
+		path_cost += tile_.calc_enter_cost()
+		if tile_.is_combat():
+			return 0
+	
+	return path_cost
+
 func _add_pathfinding_tooltip() -> void:
 	var found_pawn_path = false
-	var map = main.play_area.map
 
 	for pawn_ in main.play_area.pawn_manager.pawns:
 		if not pawn_.schedule.is_selected():
 			continue
-		if tile.map_data != pawn_.tile.map_data:
-			continue
-		var path := map.get_path_between(pawn_.tile, tile)
-		if path.size() < 2:
-			continue
+		var path_cost := _calc_path_cost(pawn_.tile, tile)
 		
-		var path_cost := 0
-		var valid_path := true
-		for tile_id in path.slice(1):
-			var tile_ := map.get_tile(tile_id, tile.map_data)
-			path_cost += tile_.calc_enter_cost()
-			if tile_.is_combat():
-				valid_path = false
-				break
-		
-		if not valid_path:
+		if path_cost <= 0:
 			continue
 		
 		if not found_pawn_path:
@@ -213,6 +217,16 @@ func _add_pathfinding_tooltip() -> void:
 			_add_blank_line()
 		
 		_add_paragraph("Energy needed for Pawn %d to get here: %d" % [pawn_.index + 1, path_cost])
+
+	var selected_tile := main.play_area.selected_tile
+	if selected_tile:
+		var path_cost := _calc_path_cost(selected_tile, tile)
+		if path_cost > 0:
+			if not found_pawn_path:
+				found_pawn_path = true
+				_add_blank_line()
+			
+			_add_paragraph("Energy needed to get here from selected Tile: %d" % path_cost)
 
 func _add_best_path_tooltip() -> void:
 	var path := main.play_area.map.get_best_schedules_to_tile(tile)
