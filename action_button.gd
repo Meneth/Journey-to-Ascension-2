@@ -196,4 +196,3 @@ func _process(_delta: float) -> void:
 			var tile := main.play_area.selected_tile
 			var map := main.play_area.map
 			disabled = tile == null or map.get_best_schedules_to_tile(tile) == null
-

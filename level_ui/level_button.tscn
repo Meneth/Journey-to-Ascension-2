@@ -4,6 +4,18 @@
 [ext_resource type="PackedScene" uid="uid://mgo3amsjwid5" path="res://level_ui/level_path.tscn" id="2_gss4e"]
 [ext_resource type="PackedScene" uid="uid://covxylf4ijco" path="res://generic_button.tscn" id="2_td5d0"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4lt3g"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.101960786, 0.101960786, 0.101960786, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
 [node name="Root" type="VBoxContainer" unique_id=1391451443 node_paths=PackedStringArray("path_dropdown", "button", "tooltip")]
 offset_right = 291.0
 offset_bottom = 68.0
@@ -19,11 +31,15 @@ size_flags_horizontal = 0
 text = "Level X"
 
 [node name="Tooltip" type="PanelContainer" parent="." unique_id=1132538604]
-visible = false
 layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_4lt3g")
 
 [node name="PathDropdown" type="VBoxContainer" parent="Tooltip" unique_id=1482578233]
 layout_mode = 2
+
+[node name="Label" type="Label" parent="Tooltip/PathDropdown" unique_id=1452892689]
+layout_mode = 2
+text = "Lorem ipsum"
 
 [node name="LevelPathPlaceholder" parent="Tooltip/PathDropdown" unique_id=1589984471 instance=ExtResource("2_gss4e")]
 layout_mode = 2

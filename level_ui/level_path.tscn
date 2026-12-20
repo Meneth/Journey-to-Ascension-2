@@ -5,7 +5,19 @@
 [ext_resource type="PackedScene" uid="uid://3m6na826egbl" path="res://inventory/inventory_entry.tscn" id="2_2wysk"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2wysk"]
-bg_color = Color(0.1, 0.1, 0.1, 0.6)
+bg_color = Color(0.21590188, 0.21590167, 0.21590179, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ivba5"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.101960786, 0.101960786, 0.101960786, 0)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
@@ -25,6 +37,7 @@ delete_button = NodePath("HBoxContainer/DeleteButton")
 [node name="GenericButton" type="Button" parent="." unique_id=368175673]
 layout_mode = 2
 mouse_filter = 1
+theme_override_styles/normal = SubResource("StyleBoxFlat_ivba5")
 script = ExtResource("1_e5l3l")
 metadata/_custom_type_script = "uid://d2nt0w1bp0yuf"
 
