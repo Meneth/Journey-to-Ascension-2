@@ -3,21 +3,9 @@
 [ext_resource type="Script" uid="uid://cr4q7iin2ny65" path="res://play_area.gd" id="1_vkdyd"]
 [ext_resource type="PackedScene" uid="uid://d0xu4q01aby4a" path="res://pawn/pawn.tscn" id="2_vkdyd"]
 [ext_resource type="PackedScene" uid="uid://cyvoxloxtuo1g" path="res://map/map_manager.tscn" id="3_frxyd"]
+[ext_resource type="Script" uid="uid://bjiy5jknaq8oy" path="res://destination_indicator.gd" id="4_ffmjr"]
 [ext_resource type="Script" uid="uid://7i2rrlbv6ehl" path="res://pawn/pawn_manager.gd" id="4_frxyd"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vkdyd"]
-content_margin_left = 0.0
-content_margin_top = 0.0
-content_margin_right = 0.0
-content_margin_bottom = 0.0
-bg_color = Color(0.0627451, 0.3019608, 1, 0)
-draw_center = false
-border_width_left = 8
-border_width_top = 8
-border_width_right = 8
-border_width_bottom = 8
-border_color = Color(0.0627451, 0.3019608, 1, 1)
-corner_detail = 5
+[ext_resource type="Texture2D" uid="uid://c6gl8wr7086cb" path="res://icons/arrow.png" id="5_1opyf"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frxyd"]
 content_margin_left = 0.0
@@ -33,7 +21,21 @@ border_width_bottom = 8
 border_color = Color(0.7058824, 0.18039216, 0.35686275, 1)
 corner_detail = 5
 
-[node name="PlayArea" type="Control" unique_id=2027076367 node_paths=PackedStringArray("pawn_manager", "map")]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vkdyd"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.0627451, 0.3019608, 1, 0)
+draw_center = false
+border_width_left = 8
+border_width_top = 8
+border_width_right = 8
+border_width_bottom = 8
+border_color = Color(0.0627451, 0.3019608, 1, 1)
+corner_detail = 5
+
+[node name="PlayArea" type="Control" unique_id=2027076367 node_paths=PackedStringArray("pawn_manager", "map", "destination_indicator", "destination_path_drawer")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -43,17 +45,80 @@ grow_vertical = 2
 script = ExtResource("1_vkdyd")
 pawn_manager = NodePath("Pawns")
 map = NodePath("MapManager")
+destination_indicator = NodePath("DestinationIndicator")
+destination_path_drawer = NodePath("DestinationPathDrawer")
 
 [node name="MapManager" parent="." unique_id=1801155826 node_paths=PackedStringArray("selection_indicator", "pawn_manager") instance=ExtResource("3_frxyd")]
 layout_mode = 1
 selection_indicator = NodePath("../SelectionIndicator")
 pawn_manager = NodePath("../Pawns")
 
-[node name="Pawns" type="Node2D" parent="." unique_id=377394321 node_paths=PackedStringArray("map", "play_area")]
-script = ExtResource("4_frxyd")
-map = NodePath("../MapManager")
-play_area = NodePath("..")
-PAWN_SCENE = ExtResource("2_vkdyd")
+[node name="Destination" type="Control" parent="." unique_id=1263014244]
+visible = false
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="DestinationPathStroke" type="Line2D" parent="Destination" unique_id=2139070308]
+points = PackedVector2Array(192, 704, 1472, 704, 1472, 1088)
+width = 40.0
+default_color = Color(0.8980392, 0.8980392, 0.8980392, 1)
+
+[node name="DestinationArrow" type="TextureRect" parent="Destination" unique_id=787957116]
+self_modulate = Color(0.7058824, 0.18039216, 0.35686275, 1)
+layout_mode = 0
+offset_left = 1472.0
+offset_top = 1089.0
+offset_right = 1552.0
+offset_bottom = 1169.0
+rotation = 1.5707964
+offset_transform_enabled = true
+offset_transform_position = Vector2(-30, -40)
+texture = ExtResource("5_1opyf")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="DestinationArrowStroke" type="TextureRect" parent="Destination/DestinationArrow" unique_id=1758436330]
+self_modulate = Color(0.8980392, 0.8980392, 0.8980392, 1)
+show_behind_parent = true
+layout_mode = 0
+offset_left = -3.0
+offset_top = -5.0
+offset_right = 87.0
+offset_bottom = 85.0
+offset_transform_position = Vector2(-30, -40)
+texture = ExtResource("5_1opyf")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="DestinationPath" type="Line2D" parent="Destination" unique_id=866151421]
+points = PackedVector2Array(192, 704, 1472, 704, 1472, 1088)
+width = 30.0
+default_color = Color(0.7058824, 0.18039216, 0.35686275, 1)
+
+[node name="DestinationIndicator" type="Panel" parent="." unique_id=1013165260]
+custom_minimum_size = Vector2(142, 142)
+custom_maximum_size = Vector2(142, 142)
+layout_mode = 0
+offset_left = 128.0
+offset_top = 513.0
+offset_right = 270.0
+offset_bottom = 655.0
+offset_transform_enabled = true
+offset_transform_position = Vector2(-8, -8)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_frxyd")
+
+[node name="DestinationPathDrawer" type="Control" parent="." unique_id=450528690]
+anchors_preset = 0
+offset_transform_position = Vector2(-8, -8)
+mouse_filter = 2
+script = ExtResource("4_ffmjr")
+STROKE_COLOR = Color(0.8980392, 0.8980392, 0.8980392, 1)
+FILL_COLOR = Color(0.7058824, 0.18039216, 0.35686275, 1)
+width = 32.0
+stroke_width = 12.0
+arrowhead_width = 70.0
 
 [node name="SelectionIndicator" type="Panel" parent="." unique_id=2107158069]
 custom_minimum_size = Vector2(142, 142)
@@ -68,15 +133,8 @@ offset_transform_position = Vector2(-8, -8)
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_vkdyd")
 
-[node name="DestinationIndicator" type="Panel" parent="." unique_id=1013165260]
-custom_minimum_size = Vector2(142, 142)
-custom_maximum_size = Vector2(142, 142)
-layout_mode = 0
-offset_left = 128.0
-offset_top = 513.0
-offset_right = 270.0
-offset_bottom = 655.0
-offset_transform_enabled = true
-offset_transform_position = Vector2(-8, -8)
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_frxyd")
+[node name="Pawns" type="Node2D" parent="." unique_id=377394321 node_paths=PackedStringArray("map", "play_area")]
+script = ExtResource("4_frxyd")
+map = NodePath("../MapManager")
+play_area = NodePath("..")
+PAWN_SCENE = ExtResource("2_vkdyd")

@@ -481,6 +481,15 @@ func _calc_pathfinding_progress() -> float:
 	
 	return float(energy_used) / total_cost
 
+func get_pathfinding_view_path(entry: ScheduleEntryData) -> Array[Vector2i]:
+	var destination = find_destination(entry)
+	var entry_index := get_viewed_actions().find(entry)
+	var previous_destination := map.get_viewed_map_data().spawn_location
+	if entry_index > 0:
+		var previous_entry := get_viewed_actions()[entry_index - 1]
+		previous_destination = find_destination(previous_entry)
+	return map.get_path_between(previous_destination, destination)
+
 func _calc_healing_progress(tile: MapTile) -> float:
 	var progress := get_progress()
 	var remaining: int = ceil(float(pawn.get_max_health() - pawn.health) / tile.healing)

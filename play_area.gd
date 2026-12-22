@@ -9,6 +9,8 @@ const ScheduleEntryData = Schedule.ScheduleEntryData
 @export var map: MapManager
 @export var main: Main
 @export var viewport_container: SubViewportContainer
+@export var destination_indicator: Control
+@export var destination_path_drawer: DestinationIndicator
 
 signal tile_selected(tile: MapTile)
 
@@ -68,13 +70,31 @@ func set_destination(entry: ScheduleEntryData, schedule: Schedule) -> void:
 	var destination = schedule.find_destination(entry)
 	if destination:
 		set_destination_tile(destination)
+		if entry.action == Schedule.Action.PATHFIND:
+			_set_destination_path(schedule.get_pathfinding_view_path(entry))
+		else:
+			_set_destination_path([])
+	else:
+		_hide_destination()
+
+func _set_destination_path(path: Array[Vector2i]) -> void:
+	var map_data := map.get_viewed_map_data()
+	var points: Array[Vector2] = []
+
+	for tile_id in path:
+		var pos := map.get_tile(tile_id, map_data).position
+		points.append(pos)
+	
+	destination_path_drawer.setup(points)
+	destination_path_drawer.visible = not points.is_empty()
 
 func set_destination_tile(tile: MapTile) -> void:
-	$DestinationIndicator.visible = true
-	$DestinationIndicator.position = tile.position - map.get_half_tile_size()
+	destination_indicator.visible = true
+	destination_indicator.position = tile.position - map.get_half_tile_size()
 
 func _hide_destination() -> void:
-	$DestinationIndicator.visible = false
+	destination_indicator.visible = false
+	destination_path_drawer.visible = false
 
 func _on_replaced_tile(old_tile: MapTile, new_tile: MapTile) -> void:
 	if old_tile == selected_tile:
