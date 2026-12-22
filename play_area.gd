@@ -70,10 +70,7 @@ func set_destination(entry: ScheduleEntryData, schedule: Schedule) -> void:
 	var destination = schedule.find_destination(entry)
 	if destination:
 		set_destination_tile(destination)
-		if entry.action == Schedule.Action.PATHFIND:
-			_set_destination_path(schedule.get_pathfinding_view_path(entry))
-		else:
-			_set_destination_path([])
+		_set_destination_path(schedule.get_view_path(entry))
 	else:
 		_hide_destination()
 
