@@ -32,7 +32,7 @@ enum UiAction {
 @export var action: UiAction = UiAction.UP: set = _set_action
 @export var main: Main
 
-const EVENTS := {
+const EVENTS : Dictionary[UiAction, String] = {
 	UiAction.UP: "up",
 	UiAction.DOWN: "down",
 	UiAction.LEFT: "left",

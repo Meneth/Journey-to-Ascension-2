@@ -35,13 +35,15 @@ func _init(entry: ActionButton):
 	action_button = entry
 
 func generate_tooltip() -> void:
-	if not ACTION_HEADERS.has(action_button.action):
-		push_error("No tooltip for UiAction %d" % action_button.action)
+	var action := action_button.action
+
+	if not ACTION_HEADERS.has(action):
+		push_error("No tooltip for UiAction %d" % action)
 		return
 
-	_add_header(ACTION_HEADERS[action_button.action])
+	_add_header(ACTION_HEADERS[action])
 
-	match action_button.action:
+	match action:
 		UiAction.PATHFIND:
 			_add_paragraph("Will only ever pathfind into combat if that's the only possible path")
 			if action_button.disabled:
@@ -88,3 +90,26 @@ func generate_tooltip() -> void:
 			_add_paragraph("Hold CTRL to keep interacting until you're out of the relevant resource")
 		UiAction.SYNC:
 			_add_paragraph("Wait until all other pawns are also doing a Sync action")
+		
+	if ActionButton.EVENTS.has(action):
+		_add_blank_line()
+		var action_name := ActionButton.EVENTS[action]
+		var hotkeys: Array[String] = []
+		for event in InputMap.action_get_events(action_name):
+			if event is InputEventKey:
+				hotkeys.append(_hotkey_to_string(event))
+		_add_paragraph("Hotkey: %s" % ", ".join(hotkeys))
+
+const KEY_DISPLAY_OVERRIDES := {
+	KEY_KP_0: "NumPad 0", KEY_KP_1: "NumPad 1", KEY_KP_2: "NumPad 2",
+	KEY_KP_3: "NumPad 3", KEY_KP_4: "NumPad 4", KEY_KP_5: "NumPad 5",
+	KEY_KP_6: "NumPad 6", KEY_KP_7: "NumPad 7", KEY_KP_8: "NumPad 8",
+	KEY_KP_9: "NumPad 9",
+	KEY_KP_ADD: "NumPad +", KEY_KP_SUBTRACT: "NumPad -",
+	KEY_KP_MULTIPLY: "NumPad *", KEY_KP_DIVIDE: "NumPad /",
+	KEY_KP_ENTER: "NumPad Enter", KEY_KP_PERIOD: "NumPad .",
+}
+
+func _hotkey_to_string(event: InputEventKey) -> String:
+	var key: Key = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
+	return KEY_DISPLAY_OVERRIDES.get(key, OS.get_keycode_string(key))
