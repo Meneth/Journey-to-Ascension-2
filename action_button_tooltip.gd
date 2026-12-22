@@ -46,6 +46,7 @@ func generate_tooltip() -> void:
 	match action:
 		UiAction.PATHFIND:
 			_add_paragraph("Will only ever pathfind into combat if that's the only possible path")
+			_add_paragraph("Note that the on-map pathfinding preview does not account for map changes that have yet to happen; it's whatever would be the fastest path right now")
 			if action_button.disabled:
 				_add_paragraph("Disabled - No traversible tile selected")
 		UiAction.WAIT_WHEN_DONE:
