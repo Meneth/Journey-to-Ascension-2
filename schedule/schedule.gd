@@ -275,7 +275,11 @@ func _get_target_tile_internal(from_tile: MapTile, entry: ScheduleEntryData, fin
 func get_next_target_tile(from_tile: MapTile, entry: ScheduleEntryData) -> MapTile:
 	return _get_target_tile_internal(from_tile, entry, false)
 
+# Note that unlike get_next_target_tile, this checks the move is legal
 func get_final_target_tile(from_tile: MapTile, entry: ScheduleEntryData) -> MapTile:
+	if not pawn.is_action_legal(from_tile, entry):
+		return from_tile
+	
 	return _get_target_tile_internal(from_tile, entry, true)
 
 func should_repeat_action(entry: ScheduleEntryData) -> bool:
@@ -411,8 +415,6 @@ func find_destination(destination_entry: ScheduleEntryData) -> MapTile:
 	assert(get_viewed_actions().has(destination_entry))
 
 	for entry in get_viewed_actions():
-		if is_move_action(entry.action) and not pawn.is_action_legal(tile, entry):
-			continue
 		tile = get_final_target_tile(tile, entry)
 
 		if entry == destination_entry:
@@ -424,10 +426,11 @@ func find_destination(destination_entry: ScheduleEntryData) -> MapTile:
 	return tile
 
 func _find_executed_entries_destination() -> MapTile:
-	var tile := map.get_viewed_map_data().spawn_location
-	for entry in get_viewed_map_data().actions_executed:
-		tile = get_final_target_tile(tile, entry)
-	return tile
+	var map_data := get_viewed_map_data()
+	if map_data.actions_executed.is_empty():
+		return map.get_viewed_map_data().spawn_location
+
+	return map.get_tile(map_data.actions_executed[-1].target_tile, map.get_viewed_map_data())
 
 func is_shared_task(entry: ScheduleEntryData, tile: MapTile) -> bool:
 	if is_move_action(entry.action):

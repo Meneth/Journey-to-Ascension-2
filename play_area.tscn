@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://cyvoxloxtuo1g" path="res://map/map_manager.tscn" id="3_frxyd"]
 [ext_resource type="Script" uid="uid://bjiy5jknaq8oy" path="res://destination_indicator.gd" id="4_ffmjr"]
 [ext_resource type="Script" uid="uid://7i2rrlbv6ehl" path="res://pawn/pawn_manager.gd" id="4_frxyd"]
-[ext_resource type="Texture2D" uid="uid://c6gl8wr7086cb" path="res://icons/arrow.png" id="5_1opyf"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frxyd"]
 content_margin_left = 0.0
@@ -52,49 +51,6 @@ destination_path_drawer = NodePath("DestinationPathDrawer")
 layout_mode = 1
 selection_indicator = NodePath("../SelectionIndicator")
 pawn_manager = NodePath("../Pawns")
-
-[node name="Destination" type="Control" parent="." unique_id=1263014244]
-visible = false
-anchors_preset = 0
-offset_right = 40.0
-offset_bottom = 40.0
-
-[node name="DestinationPathStroke" type="Line2D" parent="Destination" unique_id=2139070308]
-points = PackedVector2Array(192, 704, 1472, 704, 1472, 1088)
-width = 40.0
-default_color = Color(0.8980392, 0.8980392, 0.8980392, 1)
-
-[node name="DestinationArrow" type="TextureRect" parent="Destination" unique_id=787957116]
-self_modulate = Color(0.7058824, 0.18039216, 0.35686275, 1)
-layout_mode = 0
-offset_left = 1472.0
-offset_top = 1089.0
-offset_right = 1552.0
-offset_bottom = 1169.0
-rotation = 1.5707964
-offset_transform_enabled = true
-offset_transform_position = Vector2(-30, -40)
-texture = ExtResource("5_1opyf")
-expand_mode = 1
-stretch_mode = 4
-
-[node name="DestinationArrowStroke" type="TextureRect" parent="Destination/DestinationArrow" unique_id=1758436330]
-self_modulate = Color(0.8980392, 0.8980392, 0.8980392, 1)
-show_behind_parent = true
-layout_mode = 0
-offset_left = -3.0
-offset_top = -5.0
-offset_right = 87.0
-offset_bottom = 85.0
-offset_transform_position = Vector2(-30, -40)
-texture = ExtResource("5_1opyf")
-expand_mode = 1
-stretch_mode = 4
-
-[node name="DestinationPath" type="Line2D" parent="Destination" unique_id=866151421]
-points = PackedVector2Array(192, 704, 1472, 704, 1472, 1088)
-width = 30.0
-default_color = Color(0.7058824, 0.18039216, 0.35686275, 1)
 
 [node name="DestinationIndicator" type="Panel" parent="." unique_id=1013165260]
 custom_minimum_size = Vector2(142, 142)

@@ -19,9 +19,10 @@ func setup(points_: Array[Vector2]) -> void:
 		var last_point := points[-1]
 		var angle := (points[-2] - points[-1]).angle() + PI / 2.0
 		var head_length : = arrowhead_width * sqrt(3) / 2.0
-		tri_points.append(last_point + Vector2(-arrowhead_width / 2.0, -head_length / 2.0).rotated(angle))
-		tri_points.append(last_point + Vector2(arrowhead_width / 2.0, -head_length / 2.0).rotated(angle))
-		tri_points.append(last_point + Vector2(0, head_length / 2.0).rotated(angle))
+		var head_offset = head_length * 0.4
+		tri_points.append(last_point + Vector2(-arrowhead_width / 2.0, -head_offset).rotated(angle))
+		tri_points.append(last_point + Vector2(arrowhead_width / 2.0, -head_offset).rotated(angle))
+		tri_points.append(last_point + Vector2(0, head_length - head_offset).rotated(angle))
 		
 	queue_redraw()
 
