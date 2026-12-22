@@ -497,8 +497,11 @@ func get_view_path(entry: ScheduleEntryData) -> Array[Vector2i]:
 
 	if destination == previous_destination:
 		return []
+	
+	if entry.action == Action.PATHFIND:
+		return map.get_path_between(previous_destination, destination)
 
-	return map.get_path_between(previous_destination, destination)
+	return [previous_destination.tile_pos, destination.tile_pos]
 
 func _calc_healing_progress(tile: MapTile) -> float:
 	var progress := get_progress()

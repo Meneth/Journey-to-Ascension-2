@@ -353,23 +353,20 @@ func uncover_tile(tile: MapTile) -> void:
 		tile.map_data.astar_grid.set_point_solid(tile.tile_pos, false)
 
 func get_uncovered_bounds() -> Rect2i:
-	var min_c := Vector2i.ZERO
-	var max_c := Vector2i.ZERO
-	var found := false
+	var map_data := get_viewed_map_data()
+	var uncovered_tiles := map_data.uncovered_tiles
+	assert(not uncovered_tiles.is_empty())
+	var ret: Rect2i = Rect2i(uncovered_tiles.keys()[0], Vector2i(0, 0))
 
-	for tile in get_viewed_map_data().uncovered_tiles:
-		if not found:
-			min_c = tile
-			max_c = tile
-			found = true
-		else:
-			min_c = min_c.min(tile)
-			max_c = max_c.max(tile)
+	for tile_id in map_data.uncovered_tiles:
+		ret = ret.expand(tile_id)
 
-	if not found:
-		push_error("No uncovered tiles")
-		return Rect2i()
-	return Rect2i(min_c, max_c - min_c + Vector2i.ONE)
+		var tile := get_tile(tile_id, map_data)
+		if tile and tile.is_traverisble():
+			ret = ret.expand(tile_id + Vector2i.ONE)
+			ret = ret.expand(tile_id - Vector2i.ONE)
+
+	return ret.expand(ret.end + Vector2i.ONE)
 
 func apply_fit_transform(uncovered: Rect2i) -> void:
 	var map_data := get_viewed_map_data()
