@@ -38,6 +38,10 @@ func generate_tooltip() -> void:
 	_add_pathfinding_tooltip()
 	_add_best_path_tooltip()
 
+	if main.play_area.selected_tile == tile:
+		_add_blank_line()
+		_add_paragraph("This is your currently selected Tile")
+
 	for pawn in main.play_area.pawn_manager.get_pawns_in_tile(tile):
 		var generator := pawn.create_tooltip_generator()
 		generator.tooltip = tooltip
