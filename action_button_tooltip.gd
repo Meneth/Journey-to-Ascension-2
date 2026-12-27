@@ -45,11 +45,7 @@ func generate_tooltip() -> void:
 
 	match action:
 		UiAction.PATHFIND:
-			if action_button.disabled:
-				_add_paragraph("Disabled - No traversible tile selected")
-				_add_blank_line()
-			_add_paragraph("Will only ever pathfind into combat if that's the only possible path")
-			_add_paragraph("Note that the on-map pathfinding preview does not account for map changes that have yet to happen; it's whatever would be the fastest path right now")
+			_generate_pathfinding_tooltip()
 		UiAction.WAIT_WHEN_DONE:
 			_add_paragraph("When enabled, schedule execution pauses if any pawn has nothing to do, thus no Energy is used until you give the finished Pawn(s) more actions")
 			_add_paragraph("Currently enabled" if action_button.selected else "Currently disabled")
@@ -120,3 +116,29 @@ const KEY_DISPLAY_OVERRIDES := {
 func _hotkey_to_string(event: InputEventKey) -> String:
 	var key: Key = event.keycode if event.keycode != KEY_NONE else event.physical_keycode
 	return KEY_DISPLAY_OVERRIDES.get(key, OS.get_keycode_string(key))
+
+func _generate_pathfinding_tooltip() -> void:
+	if action_button.disabled:
+		_add_paragraph("Disabled - No traversible tile selected")
+		_add_blank_line()
+	_add_paragraph("Will only ever pathfind into combat if that's the only possible path")
+	_add_paragraph("Note that the on-map pathfinding preview does not account for map changes that have yet to happen; it's whatever would be the fastest path right now")
+
+	var found_pawn_path = false
+	var map := main.play_area.map
+	var tile := main.play_area.selected_tile
+	if not action_button.disabled:
+		for schedule in main.schedules:
+			if not schedule.is_selected():
+				continue
+			
+			if not found_pawn_path:
+				found_pawn_path = true
+				_add_blank_line()
+			
+			var pawn := schedule.pawn_sprite.pawn
+			var path_cost := map.calc_path_cost(pawn.tile, tile)
+			if path_cost > 0:
+				_add_paragraph("Energy needed for %s to get here: %d" % [pawn.get_tooltip_name(), path_cost])
+			else:
+				_add_paragraph("Energy needed for %s to get here: unknown" % [pawn.get_tooltip_name()])

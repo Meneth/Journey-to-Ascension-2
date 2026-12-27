@@ -388,6 +388,23 @@ func get_path_between(tile_a: MapTile, tile_b: MapTile) -> Array[Vector2i]:
 	assert(tile_a.map_data == tile_b.map_data)
 	return tile_a.map_data.astar_grid.get_id_path(tile_a.tile_pos, tile_b.tile_pos)
 
+func calc_path_cost(tile_a: MapTile, tile_b: MapTile) -> int:
+	if tile_a.map_data != tile_b.map_data:
+		return 0
+
+	var path := get_path_between(tile_a, tile_b)
+	if path.size() < 2:
+		return 0
+	
+	var path_cost := 0
+	for tile_id in path.slice(1):
+		var tile := get_tile(tile_id, tile_b.map_data)
+		path_cost += tile.calc_enter_cost()
+		if tile.is_combat():
+			return 0
+	
+	return path_cost
+
 func is_tile_in_fow(tile: MapTile) -> bool:
 	return !tile.map_data.uncovered_tiles.get(tile.tile_pos, false)
 

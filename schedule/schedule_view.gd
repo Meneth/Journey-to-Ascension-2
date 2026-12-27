@@ -99,7 +99,7 @@ func on_schedule_clicked(event: InputEventMouseButton) -> void:
 	schedule_clicked.emit(self)
 
 func _update_input_indicator() -> void:
-	if selected_index < 0:
+	if not is_selected():
 		input_indicator.visible = false
 		return
 	
@@ -184,7 +184,7 @@ func _process(_delta: float) -> void:
 	_update_progress_bar()
 
 func _get_schedule_selected_index() -> int:
-	if selected_index < 0:
+	if not is_selected():
 		return -1
 
 	if entries.is_empty():
@@ -197,7 +197,7 @@ func _get_schedule_selected_index() -> int:
 	return entries[selected_index].schedule_entry_index
 
 func _add_action(action: Schedule.Action) -> void:
-	if selected_index < 0:
+	if not is_selected():
 		return
 
 	var target_tile = Vector2i.MIN
@@ -299,3 +299,6 @@ func _on_viewed_map_set(old_map: int) -> void:
 		return
 
 	_actions_replaced()
+
+func is_selected() -> bool:
+	return selected_index >= 0

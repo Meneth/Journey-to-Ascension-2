@@ -120,29 +120,12 @@ func _add_interaction_rewards_tooltip() -> void:
 	for line in lines:
 		_add_paragraph(line)
 
-func _calc_path_cost(tile_a: MapTile, tile_b: MapTile) -> int:
-	if tile_a.map_data != tile_b.map_data:
-		return 0
-
-	var map := main.play_area.map
-	var path := map.get_path_between(tile_a, tile_b)
-	if path.size() < 2:
-		return 0
-	
-	var path_cost := 0
-	for tile_id in path.slice(1):
-		var tile_ := map.get_tile(tile_id, tile_b.map_data)
-		path_cost += tile_.calc_enter_cost()
-		if tile_.is_combat():
-			return 0
-	
-	return path_cost
-
 func _add_pathfinding_tooltip() -> void:
 	var found_pawn_path = false
+	var map := main.play_area.map
 
 	for pawn_ in main.play_area.pawn_manager.pawns:
-		var path_cost := _calc_path_cost(pawn_.tile, tile)
+		var path_cost := map.calc_path_cost(pawn_.tile, tile)
 		
 		if path_cost <= 0:
 			continue
@@ -155,7 +138,7 @@ func _add_pathfinding_tooltip() -> void:
 
 	var selected_tile := main.play_area.selected_tile
 	if selected_tile:
-		var path_cost := _calc_path_cost(selected_tile, tile)
+		var path_cost := map.calc_path_cost(selected_tile, tile)
 		if path_cost > 0:
 			if not found_pawn_path:
 				found_pawn_path = true
