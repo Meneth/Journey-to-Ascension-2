@@ -71,12 +71,20 @@ func _handle_combat() -> void:
 
 	_combat_ticks.clear()
 
-func _handle_sync_actions() -> void:
+func _can_sync_be_executed() -> bool:
 	for pawn in pawns:
+		if not pawn.is_alive():
+			continue
 		if not pawn.schedule.has_actions_left():
-			return
+			return false
 		if pawn.schedule.get_next_action().action != Schedule.Action.SYNC:
-			return
+			return false
+	
+	return true
+
+func _handle_sync_actions() -> void:
+	if not _can_sync_be_executed():
+		return
 	
 	for pawn in pawns:
 		pawn.schedule.complete_action(pawn.tile)
@@ -107,10 +115,18 @@ func is_any_pawn_acting() -> bool:
 	if not is_active:
 		return false
 
+	if _can_sync_be_executed():
+		return true
+
 	for pawn in pawns:
-		if pawn.is_acting():
+		if pawn.get_state() == Pawn.State.ACTING:
 			return true
 	
+	for pawn in pawns:
+		var state := pawn.get_state()
+		if state != Pawn.State.WAITING:
+			return true # We can't *all* be waiting
+
 	return false
 
 func is_every_pawn_acting() -> bool:
@@ -121,9 +137,10 @@ func is_every_pawn_acting() -> bool:
 		return false
 
 	for pawn in pawns:
-		if pawn.is_alive() and not pawn.is_acting():
+		var state := pawn.get_state()
+		if state == Pawn.State.OUT_OF_ACTIONS:
 			return false
-	
+
 	return true
 
 func _on_ui_action_triggered(action: UiAction) -> void:

@@ -17,6 +17,13 @@ var main: Main = null
 var health: float = 0
 var index: int = 0
 
+enum State {
+	ACTING,
+	WAITING,
+	OUT_OF_ACTIONS,
+	DEAD,
+}
+
 func _ready() -> void:
 	schedule = SCHEDULE_SCENE.instantiate()
 	schedule.pawn = self
@@ -54,6 +61,21 @@ func is_acting() -> bool:
 
 func is_alive() -> bool:
 	return health > 0
+
+func get_state() -> State:
+	if not is_alive():
+		return State.DEAD
+	
+	match schedule.get_state():
+		Schedule.State.ACTING:
+			return State.ACTING
+		Schedule.State.WAITING_FOR_ACTION_TO_BE_EXECUTABLE:
+			return State.WAITING
+		Schedule.State.OUT_OF_ACTIONS:
+			return State.OUT_OF_ACTIONS
+	
+	assert(false, "Unknown state")
+	return State.OUT_OF_ACTIONS
 
 func _on_action_completed(entry: ScheduleEntryData) -> void:
 	var target_tile: MapTile = schedule.get_next_target_tile(tile, entry)

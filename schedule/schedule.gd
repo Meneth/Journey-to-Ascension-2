@@ -39,6 +39,12 @@ enum ScheduleLogEntryType {
 	MISSING_RESOURCE,
 }
 
+enum State {
+	ACTING,
+	WAITING_FOR_ACTION_TO_BE_EXECUTABLE,
+	OUT_OF_ACTIONS,
+}
+
 class ScheduleLogEntryData:
 	var type: ScheduleLogEntryType
 	var energy_use: int
@@ -232,6 +238,17 @@ func has_pending_action() -> bool:
 	for i in range(next_action, get_active_actions().size()):
 		var action := get_active_actions()[i]
 		if pawn.is_action_legal(pawn.tile, action):
+			return true
+
+	return false
+
+func has_pending_executable_action() -> bool:
+	if skip_tick:
+		return true
+	
+	for i in range(next_action, get_active_actions().size()):
+		var action := get_active_actions()[i]
+		if pawn.is_action_legal(pawn.tile, action) and pawn.is_action_executable(pawn.tile, action):
 			return true
 
 	return false
@@ -587,3 +604,14 @@ static func is_same_kind_of_action(action_: Action, other_action: Action) -> boo
 		return true
 
 	return false
+
+func get_state() -> State:
+	if skip_tick:
+		return State.ACTING
+	
+	for i in range(next_action, get_active_actions().size()):
+		var action := get_active_actions()[i]
+		if pawn.is_action_legal(pawn.tile, action):
+			return State.ACTING if pawn.is_action_executable(pawn.tile, action) else State.WAITING_FOR_ACTION_TO_BE_EXECUTABLE
+	
+	return State.OUT_OF_ACTIONS
