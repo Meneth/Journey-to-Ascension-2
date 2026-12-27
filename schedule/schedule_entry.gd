@@ -11,6 +11,7 @@ var data: Schedule.ScheduleEntryData = null
 var schedule: Schedule = null
 var schedule_view: ScheduleView = null
 var amount: int = 1: set = _set_amount
+var schedule_entry_index: int
 
 const ICONS := {
 	Action.UP: preload("res://icons/up.png"),
@@ -36,11 +37,12 @@ const NAMES := {
 	Action.TRIGGER_PAUSE: "Trigger pause",
 }
 
-func setup(data_: Schedule.ScheduleEntryData, view: ScheduleView, amount_: int) -> void:
+func setup(data_: Schedule.ScheduleEntryData, view: ScheduleView, amount_: int, end_index: int) -> void:
 	data = data_
 	schedule = view.schedule
 	schedule_view = view
 	_set_amount(amount_)
+	schedule_entry_index = end_index - amount
 	_update_icon()
 
 func _ready() -> void:

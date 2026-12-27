@@ -29,7 +29,6 @@ func finish_game_startup() -> void:
 	map.tile_interaction_completed.connect(_on_tile_interacted_with)
 	for _i in pawn_count:
 		create_pawn()
-	pawns[0].schedule.selected_index = 0
 	play_area.main.ui_action_triggered.connect(_on_ui_action_triggered)
 	play_area.main.loop_restarted.connect(_on_loop_restarted)
 
@@ -174,9 +173,6 @@ func from_json_data(data: Dictionary) -> void:
 		create_pawn()
 		pawns[pawns.size() - 1].from_json_data(pawn_data)
 	is_active = data["is_active"]
-
-	var first_schedule := pawns[0].schedule
-	first_schedule.selected_index = first_schedule.get_viewed_actions().size()
 
 func is_action_legal(target_tile: MapTile, entry: ScheduleEntryData) -> bool:
 	if Schedule.is_move_action(entry.action):

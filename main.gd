@@ -262,9 +262,10 @@ func _on_pawn_created(pawn: Pawn, index: int) -> void:
 	var schedule_view := SCHEDULE_VIEW_SCENE.instantiate() as ScheduleView
 	schedule_view.pawn_index = index
 	schedule_view.pawn_sprite.pawn = pawn
+	schedule_view.main = self
+	schedule_view.set_schedule(pawn.schedule)
 	schedules_container.add_child(schedule_view)
 	schedules.append(schedule_view)
-	schedule_view.set_schedule(pawn.schedule)
 	schedule_view.schedule_clicked.connect(_on_schedule_clicked)
 	
 	pawn.pawn_died.connect(schedule_view._on_pawn_died)
@@ -396,9 +397,9 @@ func _rebuild_permanent_boosts() -> void:
 		scene.setup(PermanentBoost.Boost.MAGICAL_AMULET, amulet_count)
 		permanent_boosts.add_child(scene)
 
-func get_selected_schedules() -> Array[Schedule]:
-	var ret: Array[Schedule] = []
+func get_selected_schedules() -> Array[ScheduleView]:
+	var ret: Array[ScheduleView] = []
 	for schedule in schedules:
-		if schedule.schedule.selected_index >= 0:
-			ret.push_back(schedule.schedule)
+		if schedule.selected_index >= 0:
+			ret.push_back(schedule)
 	return ret

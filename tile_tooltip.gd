@@ -138,8 +138,6 @@ func _add_pathfinding_tooltip() -> void:
 	var found_pawn_path = false
 
 	for pawn_ in main.play_area.pawn_manager.pawns:
-		if not pawn_.schedule.is_selected():
-			continue
 		var path_cost := _calc_path_cost(pawn_.tile, tile)
 		
 		if path_cost <= 0:

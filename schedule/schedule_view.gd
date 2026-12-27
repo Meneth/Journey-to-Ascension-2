@@ -4,6 +4,7 @@ extends Control
 
 const SCHEDULE_SCENE := preload("res://schedule/schedule.tscn")
 const ScheduleEntryData = Schedule.ScheduleEntryData
+const UiAction = ActionButton.UiAction
 
 signal schedule_clicked(schedule: Schedule)
 
@@ -16,32 +17,32 @@ const Action = Schedule.Action
 @export var progress_bar: ProgressBar
 
 var schedule: Schedule = null
+var main: Main = null
+
 var entries: Array[ScheduleEntry] = []
 var pawn_index: int = 0
+var selected_index: int = -1: set = _set_selected_index
 
 func _ready() -> void:
+	assert(schedule and main)
 	pawn_sprite.set_color_index(pawn_index)
+	main.ui_action_triggered.connect(_on_ui_action_triggered)
+	main.save_loaded.connect(_actions_replaced)
 
 	if Engine.is_editor_hint():
 		# We want to show all the actions in the editor, for easy layout and such
 		set_schedule(SCHEDULE_SCENE.instantiate())
 		for a in Schedule.Action.values():
-			schedule.add_action(a)
+			_add_action(a)
+	
+	_actions_replaced()
 
 func set_schedule(new_schedule: Schedule) -> void:
 	schedule = new_schedule
-	schedule.action_added.connect(_on_schedule_action_added)
-	schedule.action_removed.connect(_on_schedule_action_removed)
-	schedule.actions_replaced.connect(_recreate_entries)
+	schedule.actions_replaced.connect(_actions_replaced)
 	if not Engine.is_editor_hint():
 		schedule.main.loop_restarted.connect(_recreate_entries)
 	call_deferred("_update_input_indicator")
-
-func _on_schedule_action_added(_entry: ScheduleEntryData, _index: int) -> void:
-	_recreate_entries()
-
-func _on_schedule_action_removed(_index: int) -> void:
-	_recreate_entries()
 
 func _should_combine_entries(entry_a: ScheduleEntryData, entry_b: ScheduleEntryData) -> bool:
 	if entry_a.action != entry_b.action:
@@ -70,7 +71,7 @@ func _recreate_entries() -> void:
 				continue
 		
 		var scene: ScheduleEntry = SCHEDULE_ENTRY_SCENE.instantiate() as ScheduleEntry
-		scene.setup(entry, self, run_length)
+		scene.setup(entry, self, run_length, i + 1)
 		schedule_hbox.add_child(scene)
 		run_length = 0
 		entries.push_back(scene)
@@ -85,17 +86,17 @@ func on_schedule_clicked(event: InputEventMouseButton) -> void:
 		var child := entries[i]
 		var rect: Rect2 = child.get_rect()
 		if rect.get_center().x < pos.x:
-			index += child.amount
+			index += 1
 		if rect.end.x >= pos.x:
 			break
 	
-	schedule.selected_index = index
+	selected_index = index
 
 	_update_input_indicator()
 	schedule_clicked.emit(self)
 
 func _update_input_indicator() -> void:
-	if schedule.selected_index < 0:
+	if selected_index < 0:
 		input_indicator.visible = false
 		return
 	
@@ -106,19 +107,13 @@ func _update_input_indicator() -> void:
 		input_indicator.global_position = schedule_hbox.global_position
 		return
 
-	if schedule.selected_index == schedule.get_viewed_actions().size():
+	if selected_index == entries.size():
 		input_indicator.global_position = entries[-1].global_position
 		input_indicator.global_position.x += entries[-1].get_rect().size.x
 		input_indicator.global_position.x += schedule_hbox.get("theme_override_constants/separation")
 		return
 
-	var index = 0
-	for i in entries.size():
-		var child := entries[i]
-		if index >= schedule.selected_index:
-			input_indicator.global_position = child.global_position
-			break
-		index += child.amount
+	input_indicator.global_position = entries[selected_index].global_position
 
 func restart() -> void:
 	pawn_sprite.set_alive(true)
@@ -131,7 +126,7 @@ func _gui_input(event: InputEvent) -> void:
 		on_schedule_clicked(event as InputEventMouseButton)
 
 func deselect_schedule() -> void:
-	schedule.selected_index = -1
+	selected_index = -1
 	_update_input_indicator()
 
 func _update_progress_bar() -> void:
@@ -184,3 +179,109 @@ func _update_progress_bar() -> void:
 func _process(_delta: float) -> void:
 	_update_input_indicator()
 	_update_progress_bar()
+
+func _set_selected_index(index: int) -> void:
+	selected_index = index
+	if selected_index > 0:
+		pass # MAGNE TODO
+		#map.play_area.set_destination(get_viewed_actions()[selected_index - 1], self)
+
+func _get_schedule_selected_index() -> int:
+	if selected_index < 0:
+		return -1
+
+	if entries.is_empty():
+		return 0
+	
+	if selected_index == entries.size():
+		var entry := entries[-1]
+		return entry.schedule_entry_index + entry.amount
+	
+	return entries[selected_index].schedule_entry_index
+
+func _add_action(action: Schedule.Action) -> void:
+	if selected_index < 0:
+		return
+
+	var target_tile = Vector2i.MIN
+
+	if action == Action.PATHFIND and not Engine.is_editor_hint():
+		var tile = main.play_area.selected_tile
+		if not tile:
+			return
+		target_tile = tile.tile_pos
+
+	schedule.add_action(action, target_tile, _get_schedule_selected_index())
+	var old_size := entries.size()
+	_recreate_entries()
+	assert(old_size == entries.size() or (old_size + 1) == entries.size())
+	if entries.size() > old_size:
+		selected_index += 1
+
+func _on_ui_action_triggered(action: UiAction) -> void:
+	match action:
+		UiAction.LEFT:
+			_add_action(Action.LEFT)
+		UiAction.RIGHT:
+			_add_action(Action.RIGHT)
+		UiAction.UP:
+			_add_action(Action.UP)
+		UiAction.DOWN:
+			_add_action(Action.DOWN)
+		UiAction.INTERACT:
+			var interaction := Action.INTERACT_REPEATEDLY if Input.is_action_pressed("action_modifier") else Action.INTERACT
+			_add_action(interaction)
+		UiAction.PATHFIND:
+			_add_action(Action.PATHFIND)
+		UiAction.SYNC:
+			_add_action(Action.SYNC)
+		UiAction.TRIGGER_PAUSE:
+			_add_action(Action.TRIGGER_PAUSE)
+		UiAction.ERASE:
+			_erase_at_selection(Input.is_action_pressed("action_modifier"), true)
+		UiAction.ERASE_NEXT:
+			_erase_at_selection(Input.is_action_pressed("action_modifier"), false)
+		UiAction.CLEAR_SCHEDULE:
+			if selected_index >= 0:
+				schedule.clear_active_schedule()
+
+func _erase_single(index: int, erase_leftwards: bool) -> void:
+	var entry := entries[index]
+	var schedule_index := entry.schedule_entry_index
+	if erase_leftwards:
+		schedule_index += entry.amount - 1
+	schedule.erase_at(schedule_index)
+
+	if entry.amount <= 1:
+		selected_index -= 1
+
+func _erase_all_in_direction(index: int, erase_leftwards: bool) -> void:
+	var entry := entries[index]
+	if erase_leftwards:
+		schedule.erase_range(0, entry.schedule_entry_index + entry.amount)
+		selected_index = 0
+	else:
+		var final_entry := entries[-1]
+		schedule.erase_range(entry.schedule_entry_index, final_entry.schedule_entry_index + final_entry.amount)
+
+
+func _erase_at_selection(action_modifier: bool, erase_leftwards: bool) -> void:
+	var index := selected_index
+	if erase_leftwards and not action_modifier:
+		index -= 1
+	var max_index = entries.size() - 1
+	if action_modifier and erase_leftwards:
+		max_index += 1
+	if index < 0 or index > max_index:
+		return
+	
+	if action_modifier:
+		_erase_all_in_direction(index, erase_leftwards)
+	else:
+		_erase_single(index, erase_leftwards)
+	
+	_recreate_entries()
+
+func _actions_replaced() -> void:
+	_recreate_entries()
+	selected_index = entries.size() if pawn_index == 0 else -1

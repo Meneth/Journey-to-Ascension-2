@@ -95,10 +95,10 @@ var progress_towards_next_solo_action: int = 0
 var pawn: Pawn = null
 var map: MapManager = null
 var main: Main = null
-var selected_index: int = -1: set = _set_selected_index
 var skip_tick: bool = false
 
-signal action_added(action: ScheduleEntryData, index: int)
+# MAGNE TODO - Possibly eliminate added and removed and replaced
+signal action_added(action: ScheduleEntryData)
 signal action_removed(index: int)
 signal action_completed(action: ScheduleEntryData)
 signal action_started(action: ScheduleEntryData)
@@ -112,7 +112,6 @@ func _ready() -> void:
 	for i in range(MapManager.MAPS.size()):
 		map_datas.push_back(MapData.new())
 	pawn.pawn_manager.shared_action_completed.connect(_on_shared_action_completed)
-	main.ui_action_triggered.connect(_on_ui_action_triggered)
 	map.went_to_next_map.connect(_on_went_to_next_map)
 	map.viewed_map_set.connect(_on_viewed_map_set)
 
@@ -294,100 +293,56 @@ func should_repeat_action(entry: ScheduleEntryData) -> bool:
 	
 	return false
 
-func _erase_at(index: int, action_modifier: bool, erase_leftwards: bool) -> void:
-	if erase_leftwards and not action_modifier:
-		index -= 1
+func erase_at(index: int) -> void:
 	var max_index = get_viewed_actions().size() - 1
-	if action_modifier and erase_leftwards:
-		max_index += 1
+	assert(index >= 0 and index <= max_index)
 	if index < 0 or index > max_index:
 		return
 	
-	if action_modifier:
-		var actions := get_viewed_actions()
-		if erase_leftwards:
-			actions = actions.slice(index)
-			next_action = max(0, next_action - index)
-			selected_index = max(0, selected_index - index)
-			last_action_started = max(-1, last_action_started - index)
-		else:
-			actions = actions.slice(0, index)
-			next_action = min(actions.size(), next_action)
-			selected_index = min(actions.size(), selected_index)
-			last_action_started = min(actions.size() - 1, last_action_started)
-		get_viewed_map_data().actions = actions
-		actions_replaced.emit()
-	else:
-		get_viewed_actions().remove_at(index)
-		if next_action > index:
-			next_action -= 1
-		if last_action_started > index:
-			last_action_started -= 1
-		if selected_index > index:
-			selected_index -= 1
-		action_removed.emit(index)
+	var actions := get_viewed_actions()
+	actions.remove_at(index)
 
-func _clear_active_schedule() -> void:
+	if next_action > index:
+		next_action -= 1
+	if last_action_started > index:
+		last_action_started -= 1
+	action_removed.emit(index)
+
+func erase_range(start: int, end: int) -> void:
+	var original_actions := get_viewed_actions()
+	var new_actions := get_viewed_actions()
+	var actions_deleted := end - start
+	new_actions = original_actions.slice(0, start)
+	new_actions += original_actions.slice(end)
+	if next_action >= start and next_action < end:
+		next_action = start
+	elif next_action >= end:
+		next_action -= actions_deleted
+	if last_action_started >= start and last_action_started < end:
+		last_action_started = start - 1
+	elif last_action_started >= end:
+		last_action_started -= actions_deleted
+	
+	get_viewed_map_data().actions = new_actions
+	actions_replaced.emit()
+
+func clear_active_schedule() -> void:
 	get_viewed_actions().clear()
-	selected_index = 0
 	_reset_for_new_map()
 	actions_replaced.emit()
 
-func _on_ui_action_triggered(action: UiAction) -> void:
-	match action:
-		UiAction.LEFT:
-			add_action(Action.LEFT)
-		UiAction.RIGHT:
-			add_action(Action.RIGHT)
-		UiAction.UP:
-			add_action(Action.UP)
-		UiAction.DOWN:
-			add_action(Action.DOWN)
-		UiAction.INTERACT:
-			var interaction := Action.INTERACT_REPEATEDLY if Input.is_action_pressed("action_modifier") else Action.INTERACT
-			add_action(interaction)
-		UiAction.PATHFIND:
-			add_action(Action.PATHFIND)
-		UiAction.SYNC:
-			add_action(Action.SYNC)
-		UiAction.TRIGGER_PAUSE:
-			add_action(Action.TRIGGER_PAUSE)
-		UiAction.ERASE:
-			_erase_at(selected_index, Input.is_action_pressed("action_modifier"), true)
-		UiAction.ERASE_NEXT:
-			_erase_at(selected_index, Input.is_action_pressed("action_modifier"), false)
-		UiAction.CLEAR_SCHEDULE:
-			if selected_index >= 0:
-				_clear_active_schedule()
-
-func _add_action(action: Action, tile_pos: Vector2i) -> void:
+func add_action(action: Action, tile_pos: Vector2i, index: int) -> void:
 	var entry := ScheduleEntryData.new()
 	entry.action = action
 	entry.target_tile = tile_pos
 
-	get_viewed_actions().insert(selected_index, entry)
+	get_viewed_actions().insert(index, entry)
 
-	var old_selection = selected_index
-	if selected_index < next_action:
+	if index < next_action:
 		next_action += 1
-	if selected_index < last_action_started:
+	if index < last_action_started:
 		last_action_started += 1
-	selected_index += 1
-	action_added.emit(entry, old_selection)
-
-func add_action(action: Action) -> void:
-	if selected_index < 0:
-		return
-
-	var target_tile = Vector2i.MIN
-
-	if action == Action.PATHFIND and not Engine.is_editor_hint():
-		var tile = pawn.map.play_area.selected_tile
-		if not tile:
-			return
-		target_tile = tile.tile_pos
-
-	_add_action(action, target_tile)
+	action_added.emit(entry)
 
 func is_active() -> bool:
 	return has_pending_action()
@@ -576,9 +531,6 @@ func from_json_data(data: Dictionary, add_missing_maps: bool = true) -> void:
 		for i in range(map_datas.size(), MapManager.MAPS.size()):
 			map_datas.push_back(MapData.new())
 
-func is_selected() -> bool:
-	return selected_index >= 0
-
 func calc_log_total_cost() -> int:
 	var cost := 0
 	for entry in _get_active_map_data().action_log:
@@ -592,7 +544,6 @@ func _on_went_to_next_map() -> void:
 func _on_viewed_map_set(old_map: int) -> void:
 	if old_map == map.viewed_map:
 		return
-	selected_index = get_viewed_actions().size() if pawn.index == 0 else -1
 	actions_replaced.emit()
 
 func _copy_actions_from_schedule(other: Schedule, only_load_final_level: bool, final_level: int, copy_executed_actions: bool) -> void:
@@ -618,8 +569,6 @@ func _copy_actions_from_schedule(other: Schedule, only_load_final_level: bool, f
 			map_datas[final_level].actions.push_back(map_data.actions[other.next_action].copy())
 
 	restart()
-	if pawn:
-		selected_index = get_viewed_actions().size() if pawn.index == 0 else -1
 	actions_replaced.emit()
 
 func copy_actions_from_schedule(other: Schedule, only_load_final_level: bool, final_level: int = -1) -> void:
@@ -627,11 +576,6 @@ func copy_actions_from_schedule(other: Schedule, only_load_final_level: bool, fi
 
 func copy_executed_actions_from_schedule(other: Schedule, only_load_final_level: bool, final_level: int = -1) -> void:
 	_copy_actions_from_schedule(other, only_load_final_level, final_level, true)
-
-func _set_selected_index(index: int) -> void:
-	selected_index = index
-	if selected_index > 0:
-		map.play_area.set_destination(get_viewed_actions()[selected_index - 1], self)
 
 static func is_move_action(action_: Action) -> bool:
 	match action_:

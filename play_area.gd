@@ -41,16 +41,17 @@ func restart_loop() -> void:
 	map.restart_loop()
 	start_loop()
 
-func _on_action_added(entry: ScheduleEntryData, _index: int, schedule: Schedule) -> void:
+func _on_action_added(entry: ScheduleEntryData, schedule: Schedule) -> void:
 	set_destination(entry, schedule)
 
-func _on_action_removed(_index: int, schedule: Schedule) -> void:
-	var new_index := schedule.selected_index - 1 # -1 since we want the one before the cursor
-	if new_index >= 0:
-		var entry := schedule.get_viewed_actions()[new_index]
-		set_destination(entry, schedule)
-	else:
-		_hide_destination()
+func _on_action_removed(schedule: Schedule) -> void:
+	pass # MAGNE TODO
+	#var new_index := schedule.selected_index - 1 # -1 since we want the one before the cursor
+	#if new_index >= 0:
+	#	var entry := schedule.get_viewed_actions()[new_index]
+	#	set_destination(entry, schedule)
+	#else:
+	#	_hide_destination()
 
 func _on_pawn_created(pawn: Pawn, _index: int) -> void:
 	pawn.schedule.action_added.connect(_on_action_added.bind(pawn.schedule))

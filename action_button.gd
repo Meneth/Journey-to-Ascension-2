@@ -171,8 +171,8 @@ func _on_tile_selected(tile: MapTile) -> void:
 
 func _update_schedule_deletion_action() -> void:
 	var schedules := main.get_selected_schedules()
-	if not schedules.any(func(schedule: Schedule):
-		return not schedule.get_viewed_actions().is_empty()):
+	if not schedules.any(func(schedule: ScheduleView):
+		return not schedule.entries.is_empty()):
 			disabled = true
 			return
 	
@@ -180,10 +180,10 @@ func _update_schedule_deletion_action() -> void:
 		disabled = false
 		return
 	
-	var can_erase := func (schedule: Schedule):
+	var can_erase := func (schedule: ScheduleView):
 		if action == UiAction.ERASE:
 			return schedule.selected_index > 0
-		return schedule.selected_index < schedule.get_viewed_actions().size()
+		return schedule.selected_index < schedule.entries.size()
 	
 	disabled = not schedules.any(can_erase)
 
