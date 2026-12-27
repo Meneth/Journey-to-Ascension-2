@@ -11,13 +11,13 @@ const ScheduleLogEntryType = Schedule.ScheduleLogEntryType
 var schedule: Schedule = null
 var last_size_seen: int = 0
 
-func set_pawn(pawn: Pawn, index: int) -> void:
+func set_pawn(pawn: Pawn) -> void:
 	pawn_sprite.pawn = pawn
-	pawn_sprite.set_color_index(index)
+	pawn_sprite.set_color_index(pawn.index)
 	schedule = pawn.schedule
 	schedule.log_updated.connect(_on_log_updated)
 	pawn_sprite.hide_if_only_one_pawn()
-	pawn.pawn_manager.pawn_created.connect(func(_pawn, _index): pawn_sprite.hide_if_only_one_pawn())
+	pawn.pawn_manager.pawn_created.connect(func(_pawn): pawn_sprite.hide_if_only_one_pawn())
 	pawn.map.viewed_map_set.connect(_on_viewed_map_set)
 
 func _on_log_updated() -> void:

@@ -88,7 +88,7 @@ func finish_game_startup():
 	play_area.pawn_manager.pawn_created.connect(_on_pawn_created)
 	play_area.pawn_manager.pawn_count_increased.connect(_on_pawn_count_increased)
 	for i in play_area.pawn_manager.pawns.size():
-		_on_pawn_created(play_area.pawn_manager.pawns[i], i)
+		_on_pawn_created(play_area.pawn_manager.pawns[i])
 
 	play_area.inventory = inventory
 	play_area.ticking = ticking
@@ -263,9 +263,9 @@ func _on_schedule_clicked(clicked_schedule: ScheduleView) -> void:
 	
 	schedule_clicked.emit(clicked_schedule)
 
-func _on_pawn_created(pawn: Pawn, index: int) -> void:
+func _on_pawn_created(pawn: Pawn) -> void:
 	var schedule_view := SCHEDULE_VIEW_SCENE.instantiate() as ScheduleView
-	schedule_view.pawn_index = index
+	schedule_view.pawn_index = pawn.index
 	schedule_view.pawn_sprite.pawn = pawn
 	schedule_view.updated.connect(func (): schedule_view_updated.emit(schedule_view))
 	schedule_view.main = self
@@ -277,10 +277,10 @@ func _on_pawn_created(pawn: Pawn, index: int) -> void:
 	pawn.pawn_died.connect(schedule_view._on_pawn_died)
 
 	var log_view := SCHEDULE_LOG_VIEW_SCENE.instantiate() as ScheduleLogView
-	log_view.set_pawn(pawn, index)
+	log_view.set_pawn(pawn)
 	schedule_logs_container.add_child(log_view)
-	sync_action.visible = index > 0
-	wait_when_done_action.visible = index > 0
+	sync_action.visible = pawn.index > 0
+	wait_when_done_action.visible = pawn.index > 0
 
 func _on_pawn_count_increased() -> void:
 	ticking.restart_next_frame = true

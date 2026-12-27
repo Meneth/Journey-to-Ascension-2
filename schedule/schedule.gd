@@ -105,6 +105,7 @@ var skip_tick: bool = false
 
 signal action_completed(action: ScheduleEntryData)
 signal action_started(action: ScheduleEntryData)
+signal action_added(action: ScheduleEntryData)
 signal schedule_loaded()
 signal shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn, cost: int)
 signal combat_tick(tile: MapTile, pawn: Pawn)
@@ -352,6 +353,8 @@ func add_action(action: Action, tile_pos: Vector2i, index: int) -> void:
 		next_action += 1
 	if index < last_action_started:
 		last_action_started += 1
+	
+	action_added.emit(entry)
 
 func is_active() -> bool:
 	return has_pending_action()

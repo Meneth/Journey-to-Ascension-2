@@ -26,6 +26,7 @@ func finish_game_startup() -> void:
 	main.schedule_view_updated.connect(_set_destination_from_schedule)
 	main.schedule_clicked.connect(_set_destination_from_schedule)
 	main.post_save_loaded.connect(_on_post_save_loaded)
+	pawn_manager.pawn_created.connect(_on_pawn_created)
 	pawn_manager.finish_game_startup()
 	_hide_destination()
 	start_loop()
@@ -100,6 +101,13 @@ func get_tooltip_anchor(tile: MapTile) -> Rect2:
 	var canvas_pos: Vector2 = sub_viewport.get_canvas_transform() * pos
 	var screen_pos := viewport_container.get_global_transform() * canvas_pos
 	return Rect2(screen_pos, map.get_tile_size() * scale)
+
+func _on_pawn_created(pawn: Pawn) -> void:
+	pawn.schedule.action_added.connect(_on_action_added)
+
+func _on_action_added(action: ScheduleEntryData) -> void:
+	if action.action == Schedule.Action.PATHFIND:
+		select_tile(null)
 
 func to_json_data() -> Dictionary:
 	var dict = {

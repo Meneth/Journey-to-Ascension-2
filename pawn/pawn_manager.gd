@@ -10,7 +10,7 @@ const ScheduleEntryData = Schedule.ScheduleEntryData
 @export var PAWN_SCENE: PackedScene
 
 signal toggled_pause(paused: bool)
-signal pawn_created(pawn: Pawn, index: int)
+signal pawn_created(pawn: Pawn)
 signal pawn_count_increased()
 signal shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn, cost: int)
 
@@ -109,7 +109,7 @@ func create_pawn() -> void:
 	pawn.schedule.shared_action_completed.connect(_on_shared_action_completed)
 	pawn.schedule.action_completed.connect(_on_action_completed)
 	pawn.schedule.combat_tick.connect(_on_combat_tick)
-	pawn_created.emit(pawn, pawns.size() - 1)
+	pawn_created.emit(pawn)
 
 func is_any_pawn_acting() -> bool:
 	if not is_active:
