@@ -99,7 +99,7 @@ var skip_tick: bool = false
 
 signal action_completed(action: ScheduleEntryData)
 signal action_started(action: ScheduleEntryData)
-signal actions_replaced()
+signal schedule_loaded()
 signal shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn, cost: int)
 signal combat_tick(tile: MapTile, pawn: Pawn)
 signal healing_tick(amount: int)
@@ -110,7 +110,6 @@ func _ready() -> void:
 		map_datas.push_back(MapData.new())
 	pawn.pawn_manager.shared_action_completed.connect(_on_shared_action_completed)
 	map.went_to_next_map.connect(_on_went_to_next_map)
-	map.viewed_map_set.connect(_on_viewed_map_set)
 
 func tick(energy_per_tick: int) -> void:
 	if skip_tick:
@@ -320,12 +319,10 @@ func erase_range(start: int, end: int) -> void:
 		last_action_started -= actions_deleted
 	
 	get_viewed_map_data().actions = new_actions
-	actions_replaced.emit()
 
 func clear_active_schedule() -> void:
 	get_viewed_actions().clear()
 	_reset_for_new_map()
-	actions_replaced.emit()
 
 func add_action(action: Action, tile_pos: Vector2i, index: int) -> void:
 	var entry := ScheduleEntryData.new()
@@ -537,11 +534,6 @@ func calc_log_total_cost() -> int:
 func _on_went_to_next_map() -> void:
 	_reset_for_new_map()
 
-func _on_viewed_map_set(old_map: int) -> void:
-	if old_map == map.viewed_map:
-		return
-	actions_replaced.emit()
-
 func _copy_actions_from_schedule(other: Schedule, only_load_final_level: bool, final_level: int, copy_executed_actions: bool) -> void:
 	if final_level < 0:
 		final_level = other.map_datas.size() - 1
@@ -565,7 +557,7 @@ func _copy_actions_from_schedule(other: Schedule, only_load_final_level: bool, f
 			map_datas[final_level].actions.push_back(map_data.actions[other.next_action].copy())
 
 	restart()
-	actions_replaced.emit()
+	schedule_loaded.emit()
 
 func copy_actions_from_schedule(other: Schedule, only_load_final_level: bool, final_level: int = -1) -> void:
 	_copy_actions_from_schedule(other, only_load_final_level, final_level, false)

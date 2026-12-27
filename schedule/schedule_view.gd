@@ -29,6 +29,7 @@ func _ready() -> void:
 	pawn_sprite.set_color_index(pawn_index)
 	main.ui_action_triggered.connect(_on_ui_action_triggered)
 	main.save_loaded.connect(_actions_replaced)
+	main.play_area.map.viewed_map_set.connect(_on_viewed_map_set)
 
 	if Engine.is_editor_hint():
 		# We want to show all the actions in the editor, for easy layout and such
@@ -40,7 +41,7 @@ func _ready() -> void:
 
 func set_schedule(new_schedule: Schedule) -> void:
 	schedule = new_schedule
-	schedule.actions_replaced.connect(_actions_replaced)
+	schedule.schedule_loaded.connect(_actions_replaced)
 	if not Engine.is_editor_hint():
 		schedule.main.loop_restarted.connect(_recreate_entries)
 	call_deferred("_update_input_indicator")
@@ -252,14 +253,14 @@ func _erase_single(index: int, erase_leftwards: bool) -> void:
 	if entry.amount <= 1 and erase_leftwards:
 		selected_index -= 1
 
-func _erase_all_in_direction(index: int, erase_leftwards: bool) -> void:
-	var entry := entries[index]
+func _erase_all_in_direction(erase_leftwards: bool) -> void:
+	var schedule_index = _get_schedule_selected_index()
 	if erase_leftwards:
-		schedule.erase_range(0, entry.schedule_entry_index + entry.amount)
+		schedule.erase_range(0, schedule_index)
 		selected_index = 0
 	else:
 		var final_entry := entries[-1]
-		schedule.erase_range(entry.schedule_entry_index, final_entry.schedule_entry_index + final_entry.amount)
+		schedule.erase_range(schedule_index, final_entry.schedule_entry_index + final_entry.amount)
 
 func _erase_at_selection(action_modifier: bool, erase_leftwards: bool) -> void:
 	var index := selected_index
@@ -272,7 +273,7 @@ func _erase_at_selection(action_modifier: bool, erase_leftwards: bool) -> void:
 		return
 	
 	if action_modifier:
-		_erase_all_in_direction(index, erase_leftwards)
+		_erase_all_in_direction(erase_leftwards)
 	else:
 		_erase_single(index, erase_leftwards)
 	
@@ -289,3 +290,9 @@ func get_selected_entry() -> ScheduleEntry:
 		return null
 	
 	return entries[selected_index - 1]
+
+func _on_viewed_map_set(old_map: int) -> void:
+	if old_map == main.play_area.map.viewed_map:
+		return
+
+	_actions_replaced()
