@@ -140,7 +140,7 @@ class PermanentBoostGenerator extends TooltipGenerator:
 class EnergyGenerator extends TooltipGenerator:
 	func generate_tooltip() -> void:
 		_add_header("Energy - %d" % main.remaining_energy)
-		_add_header("Starting Energy - %d" % main.max_energy)
+		_add_paragraph("Starting Energy - %d" % main.max_energy)
 		_add_paragraph("It is possible to have more than your Starting Energy")
 		if main.is_paused():
 			_add_blank_line()
