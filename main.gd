@@ -399,7 +399,7 @@ func _rebuild_permanent_boosts() -> void:
 		permanent_boosts.add_child(scene)
 	
 	var amulet_count = play_area.map.calc_tile_interactions_of_type(MapTile.TileType.AMULET)
-	if mana_crystal_count > 0:
+	if amulet_count > 0:
 		var scene: PermanentBoost = PERMANENT_BOOST_SCENE.instantiate()
 		scene.setup(PermanentBoost.Boost.MAGICAL_AMULET, amulet_count)
 		permanent_boosts.add_child(scene)
