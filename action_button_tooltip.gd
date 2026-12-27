@@ -45,35 +45,40 @@ func generate_tooltip() -> void:
 
 	match action:
 		UiAction.PATHFIND:
-			_add_paragraph("Will only ever pathfind into combat if that's the only possible path")
-			_add_paragraph("Note that the on-map pathfinding preview does not account for map changes that have yet to happen; it's whatever would be the fastest path right now")
 			if action_button.disabled:
 				_add_paragraph("Disabled - No traversible tile selected")
+				_add_blank_line()
+			_add_paragraph("Will only ever pathfind into combat if that's the only possible path")
+			_add_paragraph("Note that the on-map pathfinding preview does not account for map changes that have yet to happen; it's whatever would be the fastest path right now")
 		UiAction.WAIT_WHEN_DONE:
 			_add_paragraph("When enabled, schedule execution pauses if any pawn has nothing to do, thus no Energy is used until you give the finished Pawn(s) more actions")
 			_add_paragraph("Currently enabled" if action_button.selected else "Currently disabled")
 		UiAction.LOAD_BEST_PATH:
-			_add_paragraph("Loads the best path to the selected Mana tile, and restarts the loop")
-			_add_paragraph("Hold CTRL to only change the schedule on this level. Note that this might mean you'll lack Items you need")
 			if action_button.disabled:
 				_add_paragraph("Disabled - No Mana tile selected, or said Mana tile has no recorded path")
+				_add_blank_line()
+			_add_paragraph("Loads the best path to the selected Mana tile, and restarts the loop")
+			_add_paragraph("Hold CTRL to only change the schedule on this level. Note that this might mean you'll lack Items you need")
 		UiAction.ERASE:
-			_add_paragraph("Erase Schedule entry prior to the selection indicator")
-			_add_paragraph("Hold CTRL to erase *all* entries prior to the indicator")
 			if action_button.disabled:
 				_add_paragraph("Disabled - There's no action before the selection indicator")
+				_add_blank_line()
+			_add_paragraph("Erase Schedule entry prior to the selection indicator")
+			_add_paragraph("Hold CTRL to erase *all* entries prior to the indicator")
 		UiAction.ERASE_NEXT:
-			_add_paragraph("Erase Schedule entry after the selection indicator")
-			_add_paragraph("Hold CTRL to erase *all* entries after the indicator")
 			if action_button.disabled:
 				_add_paragraph("Disabled - There's no action after the selection indicator")
+				_add_blank_line()
+			_add_paragraph("Erase Schedule entry after the selection indicator")
+			_add_paragraph("Hold CTRL to erase *all* entries after the indicator")
 		UiAction.CLEAR_SCHEDULE:
+			if action_button.disabled:
+				_add_paragraph("Disabled - Selected Schedule is already empty")
+				_add_blank_line()
 			if main.play_area.pawn_manager.pawn_count > 1:
 				_add_paragraph("Clear selected schedule(s)")
 			if main.play_area.map.highest_map > 0:
 				_add_paragraph("Only affects the viewed level")
-			if action_button.disabled:
-				_add_paragraph("Disabled - Selected Schedule is already empty")
 		UiAction.TRIGGER_PAUSE:
 			_add_paragraph("The game will pause when the Pawn reaches this point in the schedule")
 		UiAction.SAVE:
@@ -83,6 +88,7 @@ func generate_tooltip() -> void:
 		UiAction.LOAD:
 			if action_button.disabled:
 				_add_paragraph("Disabled - No save has been made")
+				_add_blank_line()
 			elif not main.has_save(Main.SAVE_NAME):
 				_add_paragraph("No normal save available, just the backup save")
 			if main.has_save(Main.CLEAR_BACKUP_NAME):
