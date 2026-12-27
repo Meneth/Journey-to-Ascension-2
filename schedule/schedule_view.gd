@@ -249,7 +249,7 @@ func _erase_single(index: int, erase_leftwards: bool) -> void:
 		schedule_index += entry.amount - 1
 	schedule.erase_at(schedule_index)
 
-	if entry.amount <= 1:
+	if entry.amount <= 1 and erase_leftwards:
 		selected_index -= 1
 
 func _erase_all_in_direction(index: int, erase_leftwards: bool) -> void:
