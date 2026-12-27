@@ -93,6 +93,9 @@ func generate_tooltip() -> void:
 			_add_paragraph("Hold CTRL to keep interacting until you're out of the relevant resource")
 		UiAction.SYNC:
 			_add_paragraph("Wait until all other pawns are also doing a Sync action")
+		UiAction.RESTART:
+			if action_button.disabled:
+				_add_paragraph("Disabled - Loop hasn't been started yet")
 		
 	if ActionButton.EVENTS.has(action):
 		_add_blank_line()

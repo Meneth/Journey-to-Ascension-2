@@ -63,6 +63,7 @@ class Ticking:
 	var wait_when_any_done = true
 	var restart_next_frame = false
 	var advance_map_next_frame = false
+	var has_ticked_this_loop = false
 
 	func calc_ticks(energy: int) -> int:
 		return ceil(float(energy) / energy_per_tick)
@@ -76,6 +77,7 @@ class Ticking:
 			"wait_when_any_done": wait_when_any_done,
 			"restart_next_frame": restart_next_frame,
 			"advance_map_next_frame": advance_map_next_frame,
+			"has_ticked_this_loop": has_ticked_this_loop,
 		}
 
 func _ready() -> void:
@@ -120,6 +122,7 @@ func tick() -> void:
 	if not _should_tick():
 		return
 
+	ticking.has_ticked_this_loop = true
 	play_area.tick(ticking.energy_per_tick)
 	remaining_energy -= ticking.energy_per_tick
 	if remaining_energy <= 0:
@@ -141,6 +144,7 @@ func restart_loop() -> void:
 		schedule.restart()
 	update_energy_bar()
 	ticking.restart_next_frame = false
+	ticking.has_ticked_this_loop = false
 	save_game()
 	loop_restarted.emit()
 
