@@ -23,7 +23,7 @@ const ItemDescriptions: Dictionary[Item, String] = {
 	Item.AMBIENT_ENERGY: "Can be turned into Energy at a Meditation Spot. Has other uses as well",
 	Item.LUMBER: "Can be used for crafting a variety of Items",
 	Item.PLANKS: "Handy for building things",
-	Item.WOODEN_SPEAR: "Lets you fight enemies.\nIncreases Strength of all Pawns by 1",
+	Item.WOODEN_SPEAR: "Lets you fight enemies.\nIncreases Strength by 1",
 	Item.WOODEN_SHIELD: "Increases Defense of Pawns by 1, effectively reducing enemy Strength by 1",
 }
 

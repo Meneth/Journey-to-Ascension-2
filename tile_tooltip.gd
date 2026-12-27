@@ -151,7 +151,7 @@ func _add_pathfinding_tooltip() -> void:
 			found_pawn_path = true
 			_add_blank_line()
 		
-		_add_paragraph("Energy needed for Pawn %d to get here: %d" % [pawn_.index + 1, path_cost])
+		_add_paragraph("Energy needed for %s to get here: %d" % [pawn_.get_tooltip_name(), path_cost])
 
 	var selected_tile := main.play_area.selected_tile
 	if selected_tile:

@@ -58,7 +58,7 @@ class PawnGenerator extends TooltipGenerator:
 		pawn = pawn_
 
 	func generate_tooltip() -> void:
-		_add_header("Pawn %d" % (pawn.index + 1))
+		_add_header(pawn.get_tooltip_name())
 		_add_paragraph("Health: %d/%d" % [pawn.health, main.inventory.calc_max_health()])
 		_add_paragraph("Strength: %d" % main.inventory.calc_strength())
 

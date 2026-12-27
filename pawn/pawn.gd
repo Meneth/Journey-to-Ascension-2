@@ -165,6 +165,11 @@ func _on_viewed_map_set(_old_map: int) -> void:
 func create_tooltip_generator() -> Tooltip.TooltipGenerator:
 	return Tooltip.PawnGenerator.new(self)
 
+func get_tooltip_name() -> String:
+	if pawn_manager.pawn_count > 1:
+		return "Pawn %d" % (index + 1)
+	return "Pawn"
+
 func to_json_data() -> Dictionary:
 	var dict = {
 		"schedule": schedule.to_json_data(),
