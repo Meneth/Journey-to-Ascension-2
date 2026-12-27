@@ -23,6 +23,8 @@ func setup(points_: Array[Vector2]) -> void:
 		tri_points.append(last_point + Vector2(-arrowhead_width / 2.0, -head_offset).rotated(angle))
 		tri_points.append(last_point + Vector2(arrowhead_width / 2.0, -head_offset).rotated(angle))
 		tri_points.append(last_point + Vector2(0, head_length - head_offset).rotated(angle))
+		# Ensures it overlaps the viewport and doesn't get culled
+		set_size(points[-1])
 		
 	queue_redraw()
 
