@@ -30,6 +30,7 @@ const UiAction = ActionButton.UiAction
 @export var sync_action: ActionButton
 @export var wait_when_done_action: ActionButton
 @export var play_area_container: SubViewportContainer
+@export var esc_menu: Panel
 @export_group("Constants")
 @export var mana_crystal_energy_amount: int
 @export var magic_amulet_strength: float
@@ -114,6 +115,9 @@ func finish_game_startup():
 	load_game(SAVE_NAME)
 
 func _should_tick() -> bool:
+	if esc_menu.visible:
+		return false
+
 	if ticking.wait_when_any_done:
 		return play_area.pawn_manager.is_every_pawn_acting()
 	return play_area.pawn_manager.is_any_pawn_acting()
@@ -256,6 +260,8 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 			_make_backup_save("clear_backup_savegame")
 			_delete_save()
 			get_tree().reload_current_scene()
+		UiAction.ESC_MENU, UiAction.CLOSE_ESC_MENU:
+			esc_menu.visible = not esc_menu.visible
 
 func _on_schedule_clicked(clicked_schedule: ScheduleView) -> void:
 	if Input.is_action_pressed("multi_select_schedules"):
@@ -414,3 +420,10 @@ func get_selected_schedules() -> Array[ScheduleView]:
 		if schedule.selected_index >= 0:
 			ret.push_back(schedule)
 	return ret
+
+func _unhandled_input(event: InputEvent) -> void:
+	# These buttons are on the pause menu, so we need to handle it ourselves when it's not open
+	if event.is_action_pressed("save"):
+		ui_action_triggered.emit(UiAction.SAVE)
+	if event.is_action_pressed("load"):
+		ui_action_triggered.emit(UiAction.LOAD)

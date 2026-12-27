@@ -29,6 +29,8 @@ const ACTION_HEADERS := {
 	UiAction.ERASE_NEXT: "Erase next",
 	UiAction.CLEAR_SCHEDULE: "Clear Schedule",
 	UiAction.TRIGGER_PAUSE: "Pause Action",
+	UiAction.ESC_MENU: "Open Pause Menu",
+	UiAction.CLOSE_ESC_MENU: "Close Pause Menu",
 }
 
 func _init(entry: ActionButton):

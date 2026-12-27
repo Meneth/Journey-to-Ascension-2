@@ -26,6 +26,8 @@ enum UiAction {
 	CLEAR_SCHEDULE,
 	TRIGGER_PAUSE,
 	SAVE_CLEAR,
+	ESC_MENU,
+	CLOSE_ESC_MENU,
 	NONE
 }
 
@@ -51,6 +53,8 @@ const EVENTS : Dictionary[UiAction, String] = {
 	UiAction.ERASE: "erase",
 	UiAction.ERASE_NEXT: "erase_next",
 	UiAction.WAIT_WHEN_DONE: "wait_when_done",
+	UiAction.ESC_MENU: "esc_menu",
+	UiAction.CLOSE_ESC_MENU: "esc_menu",
 }
 
 const ALLOW_REPEAT := {
@@ -78,6 +82,8 @@ const ICONS := {
 	UiAction.ERASE_NEXT: preload("res://icons/erase_next.png"),
 	UiAction.TRIGGER_PAUSE: preload("res://icons/pause.png"),
 	UiAction.CLEAR_SCHEDULE: preload("res://icons/clear_schedule.png"),
+	UiAction.ESC_MENU: preload("res://icons/esc_menu.png"),
+	UiAction.CLOSE_ESC_MENU: preload("res://icons/close.png"),
 }
 
 const LABELS := {
@@ -130,6 +136,9 @@ func set_selected(value: bool) -> void:
 func _ready() -> void:
 	background = get_theme_stylebox("normal").duplicate()
 	add_theme_stylebox_override("normal", background)
+
+	if not main:
+		main = get_node("/root/Main")
 
 	_update_action()
 	if _is_speed_setting(action):
