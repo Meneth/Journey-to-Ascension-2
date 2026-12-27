@@ -31,6 +31,7 @@ size_flags_horizontal = 0
 text = "Level X"
 
 [node name="Tooltip" type="PanelContainer" parent="." unique_id=1132538604]
+visible = false
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_4lt3g")
 
