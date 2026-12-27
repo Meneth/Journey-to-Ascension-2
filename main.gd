@@ -37,7 +37,10 @@ const UiAction = ActionButton.UiAction
 signal ui_action_triggered(action: UiAction)
 signal changed_speed()
 signal save_loaded()
+signal post_save_loaded()
 signal loop_restarted()
+signal schedule_view_updated(schedule: ScheduleView)
+signal schedule_clicked(schedule: ScheduleView)
 
 var max_energy := 150
 var remaining_energy := max_energy
@@ -257,11 +260,14 @@ func _on_schedule_clicked(clicked_schedule: ScheduleView) -> void:
 	for schedule in schedules:
 		if schedule != clicked_schedule:
 			schedule.deselect_schedule()
+	
+	schedule_clicked.emit(clicked_schedule)
 
 func _on_pawn_created(pawn: Pawn, index: int) -> void:
 	var schedule_view := SCHEDULE_VIEW_SCENE.instantiate() as ScheduleView
 	schedule_view.pawn_index = index
 	schedule_view.pawn_sprite.pawn = pawn
+	schedule_view.updated.connect(func (): schedule_view_updated.emit(schedule_view))
 	schedule_view.main = self
 	schedule_view.set_schedule(pawn.schedule)
 	schedules_container.add_child(schedule_view)
@@ -371,6 +377,7 @@ func load_game(save_name: String) -> void:
 		from_json_data(json.data)
 	
 	save_loaded.emit()
+	post_save_loaded.emit()
 
 func _on_save_loaded() -> void:
 	# For now we don't support mid-loop progress

@@ -97,9 +97,6 @@ var map: MapManager = null
 var main: Main = null
 var skip_tick: bool = false
 
-# MAGNE TODO - Possibly eliminate added and removed and replaced
-signal action_added(action: ScheduleEntryData)
-signal action_removed(index: int)
 signal action_completed(action: ScheduleEntryData)
 signal action_started(action: ScheduleEntryData)
 signal actions_replaced()
@@ -306,7 +303,6 @@ func erase_at(index: int) -> void:
 		next_action -= 1
 	if last_action_started > index:
 		last_action_started -= 1
-	action_removed.emit(index)
 
 func erase_range(start: int, end: int) -> void:
 	var original_actions := get_viewed_actions()
@@ -342,7 +338,6 @@ func add_action(action: Action, tile_pos: Vector2i, index: int) -> void:
 		next_action += 1
 	if index < last_action_started:
 		last_action_started += 1
-	action_added.emit(entry)
 
 func is_active() -> bool:
 	return has_pending_action()
@@ -439,7 +434,7 @@ func _calc_pathfinding_progress() -> float:
 	
 	return float(energy_used) / total_cost
 
-func get_view_path(entry: ScheduleEntryData) -> Array[Vector2i]:
+func get_view_path(entry: ScheduleEntryData, repetitions: int) -> Array[Vector2i]:
 	if not is_move_action(entry.action):
 		return []
 
@@ -447,7 +442,8 @@ func get_view_path(entry: ScheduleEntryData) -> Array[Vector2i]:
 	var entry_index := get_viewed_actions().find(entry)
 	var previous_destination := map.get_viewed_map_data().spawn_location
 	if entry_index > 0:
-		var previous_entry := get_viewed_actions()[entry_index - 1]
+		assert(repetitions <= entry_index)
+		var previous_entry := get_viewed_actions()[entry_index - repetitions]
 		previous_destination = find_destination(previous_entry)
 
 	if destination == previous_destination:

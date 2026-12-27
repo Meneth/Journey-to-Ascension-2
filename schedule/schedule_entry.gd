@@ -68,7 +68,7 @@ func get_tooltip_name() -> String:
 	return NAMES[data.action]
 
 func _on_mouse_entered() -> void:
-	schedule.map.play_area.set_destination(data, schedule)
+	schedule.map.play_area.set_destination(self)
 
 func create_tooltip_generator() -> Tooltip.TooltipGenerator:
 	var generator := Tooltip.ScheduleEntryGenerator.new(self)
@@ -77,3 +77,9 @@ func create_tooltip_generator() -> Tooltip.TooltipGenerator:
 func _gui_input(event: InputEvent) -> void:
 	if event.is_action_pressed("click_schedule"):
 		schedule_view.on_schedule_clicked(event as InputEventMouseButton)
+
+func find_destination() -> MapTile:
+	return schedule.find_destination(data)
+
+func get_view_path() -> Array[Vector2i]:
+	return schedule.get_view_path(data, amount)

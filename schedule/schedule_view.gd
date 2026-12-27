@@ -7,6 +7,7 @@ const ScheduleEntryData = Schedule.ScheduleEntryData
 const UiAction = ActionButton.UiAction
 
 signal schedule_clicked(schedule: Schedule)
+signal updated()
 
 const Action = Schedule.Action
 
@@ -21,7 +22,7 @@ var main: Main = null
 
 var entries: Array[ScheduleEntry] = []
 var pawn_index: int = 0
-var selected_index: int = -1: set = _set_selected_index
+var selected_index: int = -1
 
 func _ready() -> void:
 	assert(schedule and main)
@@ -76,6 +77,7 @@ func _recreate_entries() -> void:
 		run_length = 0
 		entries.push_back(scene)
 
+	updated.emit()
 	# Deferred as the hbox doesn't instantly update its positioning of children
 	call_deferred("_update_input_indicator")
 
@@ -180,12 +182,6 @@ func _process(_delta: float) -> void:
 	_update_input_indicator()
 	_update_progress_bar()
 
-func _set_selected_index(index: int) -> void:
-	selected_index = index
-	if selected_index > 0:
-		pass # MAGNE TODO
-		#map.play_area.set_destination(get_viewed_actions()[selected_index - 1], self)
-
 func _get_schedule_selected_index() -> int:
 	if selected_index < 0:
 		return -1
@@ -217,6 +213,7 @@ func _add_action(action: Schedule.Action) -> void:
 	assert(old_size == entries.size() or (old_size + 1) == entries.size())
 	if entries.size() > old_size:
 		selected_index += 1
+		updated.emit()
 
 func _on_ui_action_triggered(action: UiAction) -> void:
 	match action:
@@ -264,7 +261,6 @@ func _erase_all_in_direction(index: int, erase_leftwards: bool) -> void:
 		var final_entry := entries[-1]
 		schedule.erase_range(entry.schedule_entry_index, final_entry.schedule_entry_index + final_entry.amount)
 
-
 func _erase_at_selection(action_modifier: bool, erase_leftwards: bool) -> void:
 	var index := selected_index
 	if erase_leftwards and not action_modifier:
@@ -281,7 +277,15 @@ func _erase_at_selection(action_modifier: bool, erase_leftwards: bool) -> void:
 		_erase_single(index, erase_leftwards)
 	
 	_recreate_entries()
+	updated.emit()
 
 func _actions_replaced() -> void:
 	_recreate_entries()
 	selected_index = entries.size() if pawn_index == 0 else -1
+	updated.emit()
+
+func get_selected_entry() -> ScheduleEntry:
+	if selected_index <= 0:
+		return null
+	
+	return entries[selected_index - 1]

@@ -19,11 +19,13 @@ var selected_tile: MapTile = null
 
 func finish_game_startup() -> void:
 	map.replaced_tile.connect(_on_replaced_tile)
-	pawn_manager.pawn_created.connect(_on_pawn_created)
 
 	map.inventory = inventory
 	map.finish_game_startup()
 	map.viewed_map_set.connect(_on_viewed_map_set)
+	main.schedule_view_updated.connect(_set_destination_from_schedule)
+	main.schedule_clicked.connect(_set_destination_from_schedule)
+	main.post_save_loaded.connect(_on_post_save_loaded)
 	pawn_manager.finish_game_startup()
 	_hide_destination()
 	start_loop()
@@ -41,22 +43,6 @@ func restart_loop() -> void:
 	map.restart_loop()
 	start_loop()
 
-func _on_action_added(entry: ScheduleEntryData, schedule: Schedule) -> void:
-	set_destination(entry, schedule)
-
-func _on_action_removed(schedule: Schedule) -> void:
-	pass # MAGNE TODO
-	#var new_index := schedule.selected_index - 1 # -1 since we want the one before the cursor
-	#if new_index >= 0:
-	#	var entry := schedule.get_viewed_actions()[new_index]
-	#	set_destination(entry, schedule)
-	#else:
-	#	_hide_destination()
-
-func _on_pawn_created(pawn: Pawn, _index: int) -> void:
-	pawn.schedule.action_added.connect(_on_action_added.bind(pawn.schedule))
-	pawn.schedule.action_removed.connect(_on_action_removed.bind(pawn.schedule))
-
 func select_tile(tile: MapTile) -> void:
 	selected_tile = tile
 	if selected_tile:
@@ -65,13 +51,19 @@ func select_tile(tile: MapTile) -> void:
 	else:
 		$SelectionIndicator.visible = false
 	tile_selected.emit(tile)
-	
 
-func set_destination(entry: ScheduleEntryData, schedule: Schedule) -> void:
-	var destination = schedule.find_destination(entry)
+func _set_destination_from_schedule(schedule: ScheduleView) -> void:
+	set_destination(schedule.get_selected_entry())
+
+func set_destination(entry: ScheduleEntry) -> void:
+	if not entry:
+		_hide_destination()
+		return
+
+	var destination = entry.find_destination()
 	if destination:
 		set_destination_tile(destination)
-		_set_destination_path(schedule.get_view_path(entry))
+		_set_destination_path(entry.get_view_path())
 	else:
 		_hide_destination()
 
@@ -120,3 +112,8 @@ func to_json_data() -> Dictionary:
 func from_json_data(data: Dictionary) -> void:
 	map.from_json_data(data["map"])
 	pawn_manager.from_json_data(data["pawn_manager"])
+
+func _on_post_save_loaded() -> void:
+	var schedules := main.get_selected_schedules()
+	if not schedules.is_empty():
+		_set_destination_from_schedule(schedules[0])
