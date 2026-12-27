@@ -242,6 +242,8 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 		UiAction.CLEAR_SCHEDULE:
 			if selected_index >= 0:
 				schedule.clear_active_schedule()
+				selected_index = 0
+				_recreate_entries()
 
 func _erase_single(index: int, erase_leftwards: bool) -> void:
 	var entry := entries[index]
