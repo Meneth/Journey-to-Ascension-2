@@ -188,6 +188,9 @@ func _update_schedule_deletion_action() -> void:
 	disabled = not schedules.any(can_erase)
 
 func _process(_delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
+
 	match action:
 		UiAction.CLEAR_SCHEDULE, UiAction.ERASE, UiAction.ERASE_NEXT:
 			_update_schedule_deletion_action()
