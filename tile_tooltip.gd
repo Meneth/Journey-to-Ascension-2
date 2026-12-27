@@ -91,9 +91,9 @@ func _add_interaction_rewards_tooltip() -> void:
 	var lines: Array[String] = []
 	match tile.type:
 		MapTile.TileType.MANA_CRYSTAL:
-			lines.append("Permanently increases Max Energy by %d" % main.mana_crystal_energy_amount)
+			lines.append("Permanently increases Starting Energy by %d" % main.mana_crystal_energy_amount)
 			if tile.interaction_count > 0:
-				lines.append("Max Energy granted so far: %d" % (tile.interaction_count * main.mana_crystal_energy_amount))
+				lines.append("Starting Energy granted so far: %d" % (tile.interaction_count * main.mana_crystal_energy_amount))
 		MapTile.TileType.AMULET:
 			var boost := main.magic_amulet_strength * 100
 			lines.append("Permanently boosts Energy gained from Meditation by %d%% per Ambient Energy used" % boost)

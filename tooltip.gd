@@ -132,10 +132,19 @@ class PermanentBoostGenerator extends TooltipGenerator:
 		match permanent_boost.boost:
 			PermanentBoost.Boost.MANA_CRYSTAL:
 				var gain: int = permanent_boost.amount * main.mana_crystal_energy_amount
-				_add_paragraph("%d Max Energy gained" % gain)
+				_add_paragraph("%d Starting Energy gained" % gain)
 			PermanentBoost.Boost.MAGICAL_AMULET:
 				var gain: float = main.energy_granted_mult - 1.0
 				_add_paragraph("+%d%% Energy gained from Meditation" % (gain * 100))
+
+class EnergyGenerator extends TooltipGenerator:
+	func generate_tooltip() -> void:
+		_add_header("Energy - %d" % main.remaining_energy)
+		_add_header("Starting Energy - %d" % main.max_energy)
+		_add_paragraph("It is possible to have more than your Starting Energy")
+		if main.is_paused():
+			_add_blank_line()
+			_add_paragraph("Schedule execution is paused")
 
 static func _create_panel() -> Tooltip:
 	return preload("res://tooltip.tscn").instantiate()
@@ -193,11 +202,27 @@ func _update_position() -> void:
 	global_position = rect.position
 	var viewport_rect := get_viewport_rect()
 
-	if rect.end.x + margin + size.x > viewport_rect.size.x:
+	var too_close_to_right_edge := rect.end.x + margin + size.x > viewport_rect.size.x
+	var too_close_to_left_edge := rect.position.x - margin - size.x < 0
+	var too_close_to_bottom := rect.end.y + margin + size.y > viewport_rect.size.y
+	var place_vertically := too_close_to_right_edge and too_close_to_left_edge
+	var place_above := place_vertically and too_close_to_bottom
+	var place_below := place_vertically and not too_close_to_bottom
+	var place_left := not place_vertically and too_close_to_right_edge
+	var place_right := not place_vertically and not too_close_to_right_edge
+	var shift_up := not place_vertically and too_close_to_bottom
+
+	if place_above:
+		global_position.y -= size.y + margin
+	elif place_below:
+		global_position.y += rect.size.y + margin
+	elif place_left:
 		global_position.x -= size.x + margin
 	else:
+		assert(place_right)
 		global_position.x += rect.size.x + margin
-	if rect.end.y + margin + size.y > viewport_rect.size.y:
+	
+	if shift_up:
 		global_position.y -= size.y - rect.size.y
 
 func _process(_delta: float) -> void:
