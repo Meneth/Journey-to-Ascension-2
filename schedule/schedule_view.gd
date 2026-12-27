@@ -283,6 +283,7 @@ func _erase_at_selection(action_modifier: bool, erase_leftwards: bool) -> void:
 	updated.emit()
 
 func _actions_replaced() -> void:
+	selected_index = -1
 	_recreate_entries()
 	selected_index = entries.size() if pawn_index == 0 else -1
 	updated.emit()
