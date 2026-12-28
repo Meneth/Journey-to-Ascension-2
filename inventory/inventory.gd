@@ -31,7 +31,9 @@ const ENTRY_SCENE := preload("res://inventory/inventory_entry.tscn")
 
 @export var pawn_manager = PawnManager
 
-var items: Dictionary[Item, int] = {}
+var items: Dictionary[Item, int] = {
+	Item.MANA: 0 # Shown from start for UX purposes
+}
 var item_entries: Dictionary[Item, InventoryEntry] = {}
 
 func is_equipment(item: Item) -> bool:

@@ -28,6 +28,7 @@ func finish_game_startup() -> void:
 	main.post_save_loaded.connect(_on_post_save_loaded)
 	pawn_manager.pawn_created.connect(_on_pawn_created)
 	pawn_manager.finish_game_startup()
+	inventory.render_item_list()
 	_hide_destination()
 	start_loop()
 
