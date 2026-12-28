@@ -13,7 +13,7 @@ var COLORS: Dictionary[ScheduleLogEntryType, Color] = {
 	ScheduleLogEntryType.RIP_IN_TIME: Color(0.239, 0.416, 1.0),
 	ScheduleLogEntryType.GATHER_MANA: Color(0.678, 0.239, 0.835),
 	ScheduleLogEntryType.GATHER_LUMBER: Color(0.518, 0.141, 0.047),
-	ScheduleLogEntryType.BRIDGE_BUILDING: Color(0.294, 0.271, 0.208),
+	ScheduleLogEntryType.BRIDGE_BUILDING: Color(0.459, 0.341, 0.208),
 	ScheduleLogEntryType.COMBAT: Color(0.67, 0, 0),
 	ScheduleLogEntryType.MAKE_EQUIPMENT: Color(0.263, 0.549, 0.42),
 	ScheduleLogEntryType.MAKE_CONSUMABLE: Color(0.263, 0.549, 0.42),
