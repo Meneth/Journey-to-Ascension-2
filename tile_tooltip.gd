@@ -27,7 +27,7 @@ func generate_tooltip() -> void:
 		_add_tile_cost_tooltip()
 
 	if tile.granted_item != Inventory.Item.NONE:
-		_add_paragraph("Gives item: %s" % Inventory.ItemNames[tile.granted_item])
+		_add_paragraph("Entering gives item: %s" % Inventory.ItemNames[tile.granted_item])
 	if tile.enter_item_cost != Inventory.Item.NONE:
 		_add_paragraph("Entering uses item: %s" % Inventory.ItemNames[tile.enter_item_cost])
 	
