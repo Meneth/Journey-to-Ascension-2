@@ -60,11 +60,11 @@ func use_item(item: Item, amount: int) -> void:
 	items[item] -= amount
 	render_item_list()
 
-func add_item(item: Item) -> void:
+func add_item(item: Item, amount: int) -> void:
 	if item == Item.NONE:
 		return
 
-	items[item] = get_item_count(item) + 1
+	items[item] = get_item_count(item) + amount
 	render_item_list()
 
 func has_item(item: Item) -> bool:
@@ -72,7 +72,7 @@ func has_item(item: Item) -> bool:
 
 func _on_entered_tile(tile: MapTile) -> void:
 	if tile.granted_item != Item.NONE:
-		add_item(tile.granted_item)
+		add_item(tile.granted_item, tile.calc_items_granted())
 	if tile.enter_item_cost != Item.NONE:
 		use_item(tile.enter_item_cost, 1)
 

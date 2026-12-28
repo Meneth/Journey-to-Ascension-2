@@ -29,6 +29,7 @@ func generate_tooltip() -> void:
 	if tile.granted_item != Inventory.Item.NONE:
 		var arr = ["Entering gives item: "]
 		arr.append_array(_item_to_parts(tile.granted_item))
+		arr.append(" x%d" % tile.calc_items_granted())
 		_add_segmented_paragraph(arr)
 	if tile.enter_item_cost != Inventory.Item.NONE:
 		var arr = ["Entering uses item: "]

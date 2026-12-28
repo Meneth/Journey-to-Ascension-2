@@ -8,6 +8,7 @@
 display_name = "Sturdy Door"
 replacement_on_entering = ExtResource("2_bhyly")
 enter_cost = 75
+granted_item = 2
 log_entry = 1
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]

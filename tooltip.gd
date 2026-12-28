@@ -15,7 +15,7 @@ var tooltip_source: Control = null
 const EXACATION_NAMES := {
 	ScheduleLogEntryType.MOVE: "Move",
 	ScheduleLogEntryType.CHOP: "Chop",
-	ScheduleLogEntryType.DOOR: "Open",
+	ScheduleLogEntryType.DOOR: "Break Down",
 	ScheduleLogEntryType.BRIDGE_BUILDING: "Bridge Building",
 	ScheduleLogEntryType.GATHER_MANA: "Gathering",
 	ScheduleLogEntryType.GATHER_LUMBER: "Gathering",

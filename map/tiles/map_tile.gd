@@ -8,12 +8,14 @@ extends Control
 @export var enter_cost: int = 0
 @export var enter_item_cost: Inventory.Item = Inventory.Item.NONE
 @export var granted_item: Inventory.Item = Inventory.Item.NONE
+@export var granted_item_amount: int = 1
 @export var opaque := true
 @export var log_entry := Schedule.ScheduleLogEntryType.MOVE
 @export var type := TileType.NORMAL
 
 @export_group("Interaction")
 @export var interaction_item: Inventory.Item
+@export var interaction_item_cost: int = 1
 @export var interaction_item_exponent: float = 1.0
 @export var interaction_item_cost_mult_after_first: int = 1
 @export var interaction_cost: int = 0
@@ -87,13 +89,13 @@ func _calc_interaction_item_count(num_interactions: int) -> int:
 		return 0
 
 	if _interaction_item_count_scales_linearly():
-		return num_interactions + 1
+		return interaction_item_cost * (num_interactions + 1)
 
 	var interactions := num_interactions
 	if type == TileType.PAWN_SPAWNER:
 		interactions = map_manager.pawn_manager.pawn_count - 1
 	
-	var ret: int = floor(pow(interaction_item_exponent, interactions))
+	var ret: int = floor(pow(interaction_item_exponent, interactions)) * interaction_item_cost
 	if interactions >= 1:
 		ret *= interaction_item_cost_mult_after_first
 	return ret
@@ -125,3 +127,6 @@ func _on_mouse_entered() -> void:
 
 func _on_mouse_exited() -> void:
 	map_manager.inventory.clear_highlights()
+
+func calc_items_granted() -> int:
+	return granted_item_amount

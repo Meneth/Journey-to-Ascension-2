@@ -265,7 +265,7 @@ func _on_tile_interacted_with(tile: MapTile) -> void:
 	remaining_energy += ceil(tile.energy_granted * energy_granted_mult)
 	update_energy_bar()
 	inventory.use_item(tile.interaction_item, item_cost)
-	inventory.add_item(tile.interaction_item_produced)
+	inventory.add_item(tile.interaction_item_produced, 1)
 
 	match tile.type:
 		MapTile.TileType.MANA_CRYSTAL, MapTile.TileType.AMULET:

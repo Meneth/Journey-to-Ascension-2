@@ -28,7 +28,7 @@ var COLORS: Dictionary[ScheduleLogEntryType, Color] = {
 
 var NAMES: Dictionary[ScheduleLogEntryType, String] = {
 	ScheduleLogEntryType.MOVE: "Moving",
-	ScheduleLogEntryType.DOOR: "Opening doors",
+	ScheduleLogEntryType.DOOR: "Breaking down doors",
 	ScheduleLogEntryType.CHOP: "Chopping bushes",
 	ScheduleLogEntryType.RIP_IN_TIME: "Extending time loop",
 	ScheduleLogEntryType.GATHER_MANA: "Gathering Mana",

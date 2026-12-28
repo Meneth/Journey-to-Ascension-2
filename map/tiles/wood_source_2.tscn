@@ -9,6 +9,7 @@ display_name = "Pine Tree"
 replacement_on_entering = ExtResource("2_fkeeg")
 enter_cost = 250
 granted_item = 2
+granted_item_amount = 3
 opaque = false
 log_entry = 5
 
