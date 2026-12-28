@@ -688,7 +688,13 @@ main = NodePath("../../../../..")
 [node name="Schedules" type="VBoxContainer" parent="VBoxContainer" unique_id=51444310]
 layout_mode = 2
 
+[node name="Placeholder" parent="VBoxContainer/Schedules" unique_id=792494498 instance_placeholder="res://schedule/schedule_view.tscn"]
+layout_mode = 2
+
 [node name="ActionLogs" type="VBoxContainer" parent="VBoxContainer" unique_id=1158062166]
+layout_mode = 2
+
+[node name="Placeholder" parent="VBoxContainer/ActionLogs" unique_id=49312830 instance_placeholder="res://schedule/schedule_log_view.tscn"]
 layout_mode = 2
 
 [node name="EscMenu" parent="." unique_id=1366011200 instance=ExtResource("28_qsp4k")]
