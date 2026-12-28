@@ -108,7 +108,8 @@ func _on_pawn_created(pawn: Pawn) -> void:
 
 func _on_action_added(action: ScheduleEntryData) -> void:
 	if action.action == Schedule.Action.PATHFIND:
-		select_tile(null)
+		# Deferred since if we're editing multiple schedules, this would cause only the first to get edited
+		call_deferred("select_tile", null)
 
 func to_json_data() -> Dictionary:
 	var dict = {

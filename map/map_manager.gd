@@ -281,8 +281,9 @@ func _reload_maps() -> void:
 	set_viewed_map(viewed_map)
 
 func set_active_map(index: int) -> void:
+	var old_active_map := active_map
 	active_map = index
-	if active_map == viewed_map:
+	if old_active_map == viewed_map:
 		set_viewed_map(index)
 
 	active_map_set.emit()
@@ -530,6 +531,9 @@ func calc_tile_interactions_of_type(type: MapTile.TileType) -> int:
 				ret += map_data.tile_interact_counts[tile_id]
 	
 	return ret
+
+func is_viewing_active_map() -> bool:
+	return active_map == viewed_map
 
 func to_json_data() -> Dictionary:
 	var serialized_maps: Array[Dictionary] = []

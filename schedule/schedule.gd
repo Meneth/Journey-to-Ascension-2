@@ -174,7 +174,7 @@ func get_viewed_actions() -> Array[ScheduleEntryData]:
 	return get_viewed_map_data().actions
 
 func _add_to_log_helper(entry: ScheduleEntryData, tile: MapTile) -> void:
-	if entry.action == Action.INTERACT:
+	if is_interaction(entry.action):
 		_add_to_log(tile.interaction_log_entry, main.ticking.energy_per_tick)
 	else:
 		_add_to_log(tile.log_entry, main.ticking.energy_per_tick)
@@ -349,10 +349,11 @@ func add_action(action: Action, tile_pos: Vector2i, index: int) -> void:
 
 	get_viewed_actions().insert(index, entry)
 
-	if index < next_action:
-		next_action += 1
-	if index < last_action_started:
-		last_action_started += 1
+	if map.is_viewing_active_map():
+		if index < next_action:
+			next_action += 1
+		if index < last_action_started:
+			last_action_started += 1
 	
 	action_added.emit(entry)
 
