@@ -3,7 +3,7 @@ extends Control
 class_name ScheduleLogView
 
 @export var pawn_sprite: PawnSprite
-@export var log_hbox: HBoxContainer
+@export var log_box: Container
 @export var ENTRY_SCENE: PackedScene
 
 const ScheduleLogEntryType = Schedule.ScheduleLogEntryType
@@ -31,14 +31,14 @@ func _on_log_updated() -> void:
 		var child : ScheduleLogEntry = ENTRY_SCENE.instantiate()
 		child.setup(latest_entry)
 		last_size_seen = action_log.size()
-		log_hbox.add_child(child)
+		log_box.add_child(child)
 
 	_set_log_sizes()
 
 func _clear_log() -> void:
-	for child in log_hbox.get_children():
+	for child in log_box.get_children():
 		child.queue_free()
-		log_hbox.remove_child(child)
+		log_box.remove_child(child)
 	last_size_seen = 0
 
 func _recreate_log() -> void:
@@ -47,7 +47,7 @@ func _recreate_log() -> void:
 	for entry in schedule.get_viewed_map_data().action_log:
 		var child : ScheduleLogEntry = ENTRY_SCENE.instantiate()
 		child.setup(entry)
-		log_hbox.add_child(child)
+		log_box.add_child(child)
 	
 	last_size_seen = schedule.get_viewed_map_data().action_log.size()
 	_set_log_sizes()
@@ -55,7 +55,7 @@ func _recreate_log() -> void:
 func _set_log_sizes() -> void:
 	var action_log := schedule.get_viewed_map_data().action_log
 	for i in range(last_size_seen):
-		var child: ColorRect = log_hbox.get_child(i)
+		var child: ColorRect = log_box.get_child(i)
 		child.size_flags_stretch_ratio = action_log[i].energy_use
 	
 	# Ensure that tooltips update as the log moves around

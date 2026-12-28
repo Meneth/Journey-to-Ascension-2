@@ -24,8 +24,8 @@ const UiAction = ActionButton.UiAction
 @export var play_area: PlayArea
 @export var inventory: Inventory
 @export var permanent_boosts: GridContainer
-@export var schedules_container: VBoxContainer
-@export var schedule_logs_container: VBoxContainer
+@export var schedules_container: Container
+@export var schedule_logs_container: Container
 @export var level_selection_container: HBoxContainer
 @export var energy_bar: ProgressBar
 @export var energy_label: Label

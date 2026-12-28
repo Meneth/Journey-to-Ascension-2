@@ -56,7 +56,7 @@ func create_tooltip_generator() -> Tooltip.TooltipGenerator:
 func setup(data_: Schedule.ScheduleLogEntryData) -> void:
 	data = data_
 	color = COLORS[data.type]
-	size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 func get_tooltip_name() -> String:
 	return NAMES[data.type]

@@ -4,25 +4,24 @@
 [ext_resource type="PackedScene" uid="uid://dp01xke2s43vs" path="res://pawn/pawn_sprite.tscn" id="2_0ek20"]
 [ext_resource type="PackedScene" uid="uid://efbr2gln2frt" path="res://schedule/schedule_log_entry.tscn" id="2_fqkiw"]
 
-[node name="LogView" type="HBoxContainer" unique_id=49312830 node_paths=PackedStringArray("pawn_sprite", "log_hbox")]
-custom_minimum_size = Vector2(0, 24)
-custom_maximum_size = Vector2(-1, 24)
-anchors_preset = 10
-anchor_right = 1.0
-offset_right = -0.1920166
+[node name="LogView" type="VBoxContainer" unique_id=1879240473 node_paths=PackedStringArray("pawn_sprite", "log_box")]
+custom_minimum_size = Vector2(24, 24)
+custom_maximum_size = Vector2(24, -1)
 offset_bottom = 24.0
-grow_horizontal = 2
+size_flags_vertical = 3
 script = ExtResource("1_5ghmn")
 pawn_sprite = NodePath("Pawn")
-log_hbox = NodePath("Log")
+log_box = NodePath("Log")
 ENTRY_SCENE = ExtResource("2_fqkiw")
 
 [node name="Pawn" parent="." unique_id=1123741226 instance=ExtResource("2_0ek20")]
 modulate = Color(1, 0, 0, 1)
 layout_mode = 2
-expand_mode = 2
+size_flags_vertical = 0
+expand_mode = 4
 
-[node name="Log" type="HBoxContainer" parent="." unique_id=2034959720]
+[node name="Log" type="VBoxContainer" parent="." unique_id=409230279]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_constants/separation = 0

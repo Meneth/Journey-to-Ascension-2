@@ -13,7 +13,7 @@ const Action = Schedule.Action
 
 @export var SCHEDULE_ENTRY_SCENE: PackedScene
 @export var pawn_sprite: PawnSprite
-@export var schedule_hbox: HBoxContainer
+@export var schedule_box: Container
 @export var input_indicator: Control
 @export var progress_bar: ProgressBar
 
@@ -57,9 +57,9 @@ func _should_combine_entries(entry_a: ScheduleEntryData, entry_b: ScheduleEntryD
 	return true
 
 func _recreate_entries() -> void:
-	for child in schedule_hbox.get_children():
+	for child in schedule_box.get_children():
 		child.queue_free()
-		schedule_hbox.remove_child(child)
+		schedule_box.remove_child(child)
 	entries.clear()
 
 	var run_length: int = 0
@@ -74,7 +74,7 @@ func _recreate_entries() -> void:
 		
 		var scene: ScheduleEntry = SCHEDULE_ENTRY_SCENE.instantiate() as ScheduleEntry
 		scene.setup(entry, self, run_length, i + 1)
-		schedule_hbox.add_child(scene)
+		schedule_box.add_child(scene)
 		run_length = 0
 		entries.push_back(scene)
 
@@ -83,7 +83,7 @@ func _recreate_entries() -> void:
 	call_deferred("_update_input_indicator")
 
 func on_schedule_clicked(event: InputEventMouseButton) -> void:
-	var pos := event.global_position - schedule_hbox.global_position
+	var pos := event.global_position - schedule_box.global_position
 	var index = 0
 	for i in entries.size():
 		var child := entries[i]
@@ -107,13 +107,13 @@ func _update_input_indicator() -> void:
 	input_indicator.top_level = true
 
 	if entries.is_empty():
-		input_indicator.global_position = schedule_hbox.global_position
+		input_indicator.global_position = schedule_box.global_position
 		return
 
 	if selected_index == entries.size():
 		input_indicator.global_position = entries[-1].global_position
 		input_indicator.global_position.x += entries[-1].get_rect().size.x
-		input_indicator.global_position.x += schedule_hbox.get("theme_override_constants/separation")
+		input_indicator.global_position.x += schedule_box.get("theme_override_constants/separation")
 		return
 
 	input_indicator.global_position = entries[selected_index].global_position
@@ -160,10 +160,10 @@ func _update_progress_bar() -> void:
 		progress_bar.value = 100
 		return
 
-	var target = relevant_entry.position.x
-	var separation: float = schedule_hbox.get("theme_override_constants/separation")
+	var target = relevant_entry.position.y
+	var separation: float = schedule_box.get("theme_override_constants/separation")
 	target -= separation / 2
-	var width := schedule_hbox.size.x + (separation / 2)
+	var height := schedule_box.size.y + (separation / 2)
 
 	var partial_progress: float = 0.0
 
@@ -173,9 +173,9 @@ func _update_progress_bar() -> void:
 		partial_progress += fraction
 
 	partial_progress += (schedule.get_progress_as_percent() / relevant_entry.amount)
-	target += (relevant_entry.size.x + separation) * partial_progress
+	target += (relevant_entry.size.y + separation) * partial_progress
 
-	var progress: float = target / width
+	var progress: float = target / height
 	progress_bar.value = progress * 100
 	assert(progress <= 1)
 
