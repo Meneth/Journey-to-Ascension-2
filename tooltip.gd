@@ -17,7 +17,7 @@ const EXACATION_NAMES := {
 	ScheduleLogEntryType.CHOP: "Chop",
 	ScheduleLogEntryType.DOOR: "Open",
 	ScheduleLogEntryType.BRIDGE_BUILDING: "Bridge Building",
-	ScheduleLogEntryType.GATHER_AMBIENT_ENERGY: "Gathering",
+	ScheduleLogEntryType.GATHER_MANA: "Gathering",
 	ScheduleLogEntryType.GATHER_LUMBER: "Gathering",
 }
 

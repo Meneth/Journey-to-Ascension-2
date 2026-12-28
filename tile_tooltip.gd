@@ -100,8 +100,8 @@ func _add_interaction_rewards_tooltip() -> void:
 				lines.append("Starting Energy granted so far: %d" % (tile.interaction_count * main.mana_crystal_energy_amount))
 		MapTile.TileType.AMULET:
 			var boost := main.magic_amulet_strength * 100
-			lines.append("Permanently boosts Energy gained from Meditation by %d%% per Ambient Energy used" % boost)
-			lines.append("Uses the highest amount you've managed to sacrifice in one loop. One interaction will use all your Ambient Energy")
+			lines.append("Permanently boosts Energy gained from Meditation by %d%% per Mana used" % boost)
+			lines.append("Uses the highest amount you've managed to sacrifice in one loop. One interaction will use all your Mana")
 		MapTile.TileType.PAWN_SPAWNER:
 			lines.append("Creates another Pawn")
 		MapTile.TileType.PORTAL:

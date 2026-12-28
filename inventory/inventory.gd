@@ -4,7 +4,7 @@ extends Control
 
 enum Item { 
 	NONE, 
-	AMBIENT_ENERGY,
+	MANA,
 	LUMBER,
 	PLANKS,
 	WOODEN_SPEAR,
@@ -12,7 +12,7 @@ enum Item {
 }
 
 const ItemNames: Dictionary[Item, String] = {
-	Item.AMBIENT_ENERGY: "Ambient Energy",
+	Item.MANA: "Mana",
 	Item.LUMBER: "Lumber",
 	Item.PLANKS: "Planks",
 	Item.WOODEN_SPEAR: "Wooden Spear",
@@ -20,7 +20,7 @@ const ItemNames: Dictionary[Item, String] = {
 }
 
 const ItemDescriptions: Dictionary[Item, String] = {
-	Item.AMBIENT_ENERGY: "Can be turned into Energy at a Meditation Spot. Has other uses as well",
+	Item.MANA: "Can be turned into Energy at a Meditation Spot. Has other uses as well",
 	Item.LUMBER: "Can be used for crafting a variety of Items",
 	Item.PLANKS: "Handy for building things",
 	Item.WOODEN_SPEAR: "Lets you fight enemies.\nIncreases Strength by 1",

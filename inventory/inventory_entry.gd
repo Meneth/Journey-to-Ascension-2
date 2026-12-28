@@ -5,7 +5,7 @@ extends Control
 const Item = Inventory.Item
 
 const ICONS := {
-	Item.AMBIENT_ENERGY: preload("res://icons/items/ambient_energy.png"),
+	Item.MANA: preload("res://icons/items/ambient_energy.png"),
 	Item.WOODEN_SPEAR: preload("res://icons/items/spear.png"),
 	Item.LUMBER: preload("res://icons/items/lumber.png"),
 	Item.PLANKS: preload("res://icons/items/planks.png"),

@@ -141,7 +141,7 @@ func _ready() -> void:
 	background = get_theme_stylebox("normal").duplicate()
 	add_theme_stylebox_override("normal", background)
 
-	if not main:
+	if not main and not Engine.is_editor_hint():
 		main = get_node("/root/Main")
 
 	_update_action()

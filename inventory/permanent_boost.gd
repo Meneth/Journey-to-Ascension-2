@@ -14,7 +14,7 @@ const ICONS := {
 }
 
 const Names: Dictionary[Boost, String] = {
-	Boost.MANA_CRYSTAL: "Mana Crystal Interactions",
+	Boost.MANA_CRYSTAL: "Rip in Time Interactions",
 	Boost.MAGICAL_AMULET: "Magical Amulet Interactions",
 }
 

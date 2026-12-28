@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://bx4sb0id0l3jw" path="res://icons/difficulty_1.png" id="3_548q8"]
 
 [node name="AmbientEnergyTile" unique_id=2005301643 instance=ExtResource("1_j1ude")]
-display_name = "Elusive Energy"
+display_name = "Elusive Mana"
 replacement_on_entering = ExtResource("2_j1ude")
 enter_cost = 75
 granted_item = 1
