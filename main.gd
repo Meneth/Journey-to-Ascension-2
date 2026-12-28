@@ -32,6 +32,7 @@ const UiAction = ActionButton.UiAction
 @export var wait_when_done_action: ActionButton
 @export var play_area_container: SubViewportContainer
 @export var esc_menu: Panel
+@export var toast: Toast
 @export_group("Constants")
 @export var mana_crystal_energy_amount: int
 @export var magic_amulet_strength: float
@@ -257,9 +258,11 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 			changed_speed.emit()
 		UiAction.SAVE:
 			save_game()
+			show_toast("Game saved")
 		UiAction.LOAD:
 			var save_name := CLEAR_BACKUP_NAME if Input.is_action_pressed("load_backup_save") else SAVE_NAME
 			load_game(save_name)
+			show_toast("Game loaded")
 		UiAction.RESTART:
 			restart_loop()
 		UiAction.WAIT_WHEN_DONE:
@@ -270,6 +273,7 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 			_make_backup_save("clear_backup_savegame")
 			_delete_save()
 			get_tree().reload_current_scene()
+			show_toast("Save cleared")
 		UiAction.ESC_MENU, UiAction.CLOSE_ESC_MENU:
 			esc_menu.visible = not esc_menu.visible
 		UiAction.PAUSE_AT_END_OF_LOOP:
@@ -439,3 +443,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		ui_action_triggered.emit(UiAction.SAVE)
 	if event.is_action_pressed("load"):
 		ui_action_triggered.emit(UiAction.LOAD)
+
+func show_toast(text: String) -> void:
+	toast.show_toast(text)
