@@ -62,6 +62,9 @@ func _ready() -> void:
 			assert(interaction_item != Inventory.Item.NONE)
 		TileType.PORTAL:
 			assert(is_interactible())
+	
+	mouse_entered.connect(_on_mouse_entered)
+	mouse_exited.connect(_on_mouse_exited)
 
 func is_traverisble() -> bool:
 	return enter_cost > 0
@@ -115,3 +118,10 @@ func _gui_input(event: InputEvent) -> void:
 
 func is_move_progress_shared() -> bool:
 	return replacement_on_entering != null
+
+func _on_mouse_entered() -> void:
+	map_manager.inventory.highlight_items_gained([granted_item, interaction_item_produced])
+	map_manager.inventory.highlight_items_used([enter_item_cost, interaction_item])
+
+func _on_mouse_exited() -> void:
+	map_manager.inventory.clear_highlights()

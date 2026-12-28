@@ -54,9 +54,9 @@ func generate_tooltip() -> void:
 			_add_paragraph("Currently enabled" if action_button.selected else "Currently disabled")
 		UiAction.LOAD_BEST_PATH:
 			if action_button.disabled:
-				_add_paragraph("Disabled - No Mana tile selected, or said Mana tile has no recorded path")
+				_add_paragraph("Disabled - No Rip in Time tile selected, or said tile has no recorded path")
 				_add_blank_line()
-			_add_paragraph("Loads the best path to the selected Mana tile, and restarts the loop")
+			_add_paragraph("Loads the best path to the selected tile, and restarts the loop")
 			_add_paragraph("Hold CTRL to only change the schedule on this level. Note that this might mean you'll lack Items you need")
 		UiAction.ERASE:
 			if action_button.disabled:

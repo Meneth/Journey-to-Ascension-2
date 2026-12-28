@@ -32,6 +32,7 @@ const ENTRY_SCENE := preload("res://inventory/inventory_entry.tscn")
 @export var pawn_manager = PawnManager
 
 var items: Dictionary[Item, int] = {}
+var item_entries: Dictionary[Item, InventoryEntry] = {}
 
 func is_equipment(item: Item) -> bool:
 	match item:
@@ -74,6 +75,8 @@ func _on_entered_tile(tile: MapTile) -> void:
 		use_item(tile.enter_item_cost, 1)
 
 func render_item_list() -> void:
+	item_entries.clear()
+
 	for node in get_children():
 		remove_child(node)
 		node.queue_free()
@@ -86,6 +89,7 @@ func render_item_list() -> void:
 			var entry = ENTRY_SCENE.instantiate()
 			entry.setup_item(item, get_item_count(item))
 			add_child(entry)
+			item_entries[item] = entry
 	
 	for item in Item.values():
 		if !is_equipment(item):
@@ -95,6 +99,7 @@ func render_item_list() -> void:
 			var entry = ENTRY_SCENE.instantiate()
 			entry.setup_item(item, get_item_count(item))
 			add_child(entry)
+			item_entries[item] = entry
 
 func restart_loop() -> void:
 	for item in items.keys():
@@ -116,6 +121,20 @@ func can_get_more_of_item(item: Item) -> bool:
 		return true
 	
 	return get_item_count(item) < pawn_manager.pawn_count
+
+func clear_highlights() -> void:
+	for item in item_entries.keys():
+		item_entries[item].set_highlight(InventoryEntry.Highlight.NONE)
+
+func highlight_items_gained(items_: Array[Item]) -> void:
+	for item in items_:
+		if item_entries.has(item):
+			item_entries[item].set_highlight(InventoryEntry.Highlight.GAINED)
+
+func highlight_items_used(items_: Array[Item]) -> void:
+	for item in items_:
+		if item_entries.has(item):
+			item_entries[item].set_highlight(InventoryEntry.Highlight.USED)
 
 func to_json_data() -> Dictionary:
 	return {

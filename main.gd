@@ -108,7 +108,7 @@ func finish_game_startup():
 	inventory.pawn_manager = play_area.pawn_manager
 
 	ui_action_triggered.connect(_on_ui_action_triggered)
-	save_loaded.connect(_on_save_loaded)
+	post_save_loaded.connect(_on_post_save_loaded)
 	sync_action.visible = false
 	wait_when_done_action.visible = false
 	_setup_level_tabs()
@@ -401,7 +401,7 @@ func load_game(save_name: String) -> void:
 	save_loaded.emit()
 	post_save_loaded.emit()
 
-func _on_save_loaded() -> void:
+func _on_post_save_loaded() -> void:
 	# For now we don't support mid-loop progress
 	restart_loop()
 	_setup_level_tabs()
