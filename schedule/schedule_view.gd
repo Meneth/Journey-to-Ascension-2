@@ -155,8 +155,8 @@ func _update_progress_bar() -> void:
 	
 	if not relevant_entry:
 		assert(next_action == schedule.get_viewed_actions().size())
-		progress_bar.value = 100
-		return
+		relevant_entry = entries[-1]
+		entry_real_index -= relevant_entry.amount
 
 	var target = relevant_entry.position.y
 	var separation: float = schedule_box.get("theme_override_constants/separation")

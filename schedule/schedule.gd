@@ -477,6 +477,8 @@ func _calc_healing_progress(tile: MapTile) -> float:
 	return float(progress) / (progress + remaining)
 
 func get_progress_as_percent() -> float:
+	if not has_actions_left():
+		return 0.0
 	var entry := get_active_actions()[next_action]
 	if entry.action == Action.PATHFIND:
 		return _calc_pathfinding_progress()

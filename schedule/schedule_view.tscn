@@ -37,7 +37,7 @@ bg_color = Color(1, 1, 1, 0.4)
 corner_detail = 6
 
 [node name="ScheduleView" type="VBoxContainer" unique_id=1735790238 node_paths=PackedStringArray("pawn_sprite", "schedule_box", "progress_bar", "input_indicator")]
-custom_minimum_size = Vector2(24, 24)
+custom_minimum_size = Vector2(26, 24)
 offset_right = 24.0
 offset_bottom = 24.0
 size_flags_horizontal = 3

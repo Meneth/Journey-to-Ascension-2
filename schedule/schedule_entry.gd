@@ -60,7 +60,7 @@ func _set_amount(new_amount: int) -> void:
 	amount = new_amount
 	if amount > 1:
 		amount_label.visible = true
-		amount_label.text = "x%d" % amount
+		amount_label.text = "%d" % amount
 	else:
 		amount_label.visible = false
 
