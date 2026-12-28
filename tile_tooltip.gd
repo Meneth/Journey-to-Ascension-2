@@ -27,12 +27,18 @@ func generate_tooltip() -> void:
 		_add_tile_cost_tooltip()
 
 	if tile.granted_item != Inventory.Item.NONE:
-		_add_paragraph("Entering gives item: %s" % Inventory.ItemNames[tile.granted_item])
+		var arr = ["Entering gives item: "]
+		arr.append_array(_item_to_parts(tile.granted_item))
+		_add_segmented_paragraph(arr)
 	if tile.enter_item_cost != Inventory.Item.NONE:
-		_add_paragraph("Entering uses item: %s" % Inventory.ItemNames[tile.enter_item_cost])
+		var arr = ["Entering uses item: "]
+		arr.append_array(_item_to_parts(tile.enter_item_cost))
+		_add_segmented_paragraph(arr)
 	
 	if tile.interaction_item_produced != Inventory.Item.NONE:
-		_add_paragraph("Interaction produces: %s" % Inventory.ItemNames[tile.interaction_item_produced])
+		var arr = ["Interaction produces: "]
+		arr.append_array(_item_to_parts(tile.interaction_item_produced))
+		_add_segmented_paragraph(arr)
 
 	_add_interaction_rewards_tooltip()
 	_add_pathfinding_tooltip()
@@ -72,7 +78,10 @@ func _add_tile_cost_tooltip() -> void:
 	if interaction_cost > 0:
 		_add_cost_line("Interaction energy cost", interaction_cost)
 		if tile.interaction_item != Inventory.Item.NONE:
-			_add_paragraph("Uses item: %d %s" % [tile.calc_interaction_item_count(), Inventory.ItemNames[tile.interaction_item]])
+			var arr = ["Uses item: "]
+			arr.append_array(_item_to_parts(tile.interaction_item))
+			arr.append(" x%d" % tile.calc_interaction_item_count())
+			_add_segmented_paragraph(arr)
 
 		if tile.interaction_cost_exponent > 1:
 			var percent = (tile.interaction_cost_exponent - 1.0) * 100
@@ -83,7 +92,6 @@ func _add_tile_cost_tooltip() -> void:
 	if tile.action_progress > 0:
 		var remaining_cost: int = interaction_cost if interaction_cost > 0 else tile.enter_cost
 		remaining_cost -= tile.action_progress
-
 
 		var label := "Remaining interaction cost"
 		if tile.replacement_on_entering:

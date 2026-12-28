@@ -32,6 +32,26 @@ class TooltipGenerator:
 		tooltip.text.pop()
 		_add_blank_line()
 
+	func _add_segmented_paragraph(parts: Array) -> void:
+		tooltip.text.push_paragraph(HORIZONTAL_ALIGNMENT_LEFT)
+		
+		for part in parts:
+			if part is String:
+				tooltip.text.add_text(part)
+			elif part is Texture2D:
+				_add_image(part)
+			else:
+				assert(false)
+		
+		tooltip.text.pop()
+		_add_blank_line()
+
+	func _item_to_parts(item: Inventory.Item) -> Array:
+		var ret := []
+		ret.append(InventoryEntry.ICONS[item])
+		ret.append(Inventory.ItemNames[item])
+		return ret
+
 	func _add_blank_line() -> void:
 		tooltip.text.newline()
 
@@ -40,10 +60,12 @@ class TooltipGenerator:
 			_add_blank_line()
 
 		tooltip.text.push_paragraph(HORIZONTAL_ALIGNMENT_LEFT)
-		tooltip.text.push_font_size(20)
-		tooltip.text.push_underline()
+		tooltip.text.push_font_size(24)
 		tooltip.text.add_text(string)
 		tooltip.text.pop_all()
+	
+	func _add_image(image: Texture2D) -> void:
+		tooltip.text.add_image(image, 24)
 	
 	@abstract
 	func generate_tooltip() -> void
