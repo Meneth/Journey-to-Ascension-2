@@ -5,6 +5,7 @@ extends Control
 
 const BORDER_PLAY := Color.TRANSPARENT
 const BORDER_PAUSE := Color.ORANGE
+const BORDER_OUT_OF_ENERGY := Color.RED
 const SPEED_1_TIME_PER_TICK: float = 1.0 / 60.0
 const SPEED_2_TIME_PER_TICK: float = SPEED_1_TIME_PER_TICK / 2.0
 const SPEED_3_TIME_PER_TICK: float = SPEED_2_TIME_PER_TICK / 2.0
@@ -62,6 +63,7 @@ class Ticking:
 	var time_per_tick = SPEED_1_TIME_PER_TICK
 	var energy_per_tick = 1
 	var wait_when_any_done = true
+	var pause_at_end_of_loop = true
 	var restart_next_frame = false
 	var advance_map_next_frame = false
 	var has_ticked_this_loop = false
@@ -79,12 +81,15 @@ class Ticking:
 			"restart_next_frame": restart_next_frame,
 			"advance_map_next_frame": advance_map_next_frame,
 			"has_ticked_this_loop": has_ticked_this_loop,
+			"pause_at_end_of_loop": pause_at_end_of_loop,
 		}
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	
+	energy_background = energy_bar.get_theme_stylebox("background").duplicate()
+	energy_bar.add_theme_stylebox_override("background", energy_background)
 	finish_game_startup()
 
 func finish_game_startup():
@@ -102,8 +107,6 @@ func finish_game_startup():
 	play_area.pawn_manager.toggled_pause.connect(_on_toggled_pause)
 	inventory.pawn_manager = play_area.pawn_manager
 
-	energy_background = energy_bar.get_theme_stylebox("background").duplicate()
-	energy_bar.add_theme_stylebox_override("background", energy_background)
 	ui_action_triggered.connect(_on_ui_action_triggered)
 	save_loaded.connect(_on_save_loaded)
 	sync_action.visible = false
@@ -127,9 +130,10 @@ func tick() -> void:
 		return
 
 	ticking.has_ticked_this_loop = true
-	play_area.tick(ticking.energy_per_tick)
-	remaining_energy -= ticking.energy_per_tick
-	if remaining_energy <= 0:
+	if remaining_energy > 0:
+		play_area.tick(ticking.energy_per_tick)
+		remaining_energy -= ticking.energy_per_tick
+	if remaining_energy <= 0 and not ticking.pause_at_end_of_loop:
 		restart_loop()
 
 	update_energy_bar()
@@ -204,8 +208,16 @@ func _print_tick_times_if_relevant() -> void:
 func update_energy_bar() -> void:
 	energy_bar.value = remaining_energy
 	energy_bar.max_value = max_energy
-	var paused_text = "Paused - " if !play_area.pawn_manager.is_active else ""
-	energy_label.text = "%s%d/%d" % [paused_text, remaining_energy, max_energy]
+	var text := ""
+	if remaining_energy <= 0:
+		text = "Out of Energy - "
+		energy_background.border_color = BORDER_OUT_OF_ENERGY
+	elif is_paused():
+		text = "Paused - "
+		energy_background.border_color = BORDER_PAUSE
+	else:
+		energy_background.border_color = BORDER_PLAY
+	energy_label.text = "%s%d/%d" % [text, remaining_energy, max_energy]
 
 func _on_tile_interacted_with(tile: MapTile) -> void:
 	var item_cost := tile.calc_last_interaction_item_count()
@@ -229,9 +241,7 @@ func _on_tile_interacted_with(tile: MapTile) -> void:
 		MapTile.TileType.MANA_CRYSTAL, MapTile.TileType.AMULET:
 			_rebuild_permanent_boosts()
 
-func _on_toggled_pause(paused: bool) -> void:
-	energy_background.border_color = BORDER_PAUSE if paused else BORDER_PLAY
-	energy_background.set_border_width_all(2 if paused else 0)
+func _on_toggled_pause(paused_: bool) -> void:
 	update_energy_bar()
 
 func _on_ui_action_triggered(action: UiAction) -> void:
@@ -262,6 +272,8 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 			get_tree().reload_current_scene()
 		UiAction.ESC_MENU, UiAction.CLOSE_ESC_MENU:
 			esc_menu.visible = not esc_menu.visible
+		UiAction.PAUSE_AT_END_OF_LOOP:
+			ticking.pause_at_end_of_loop = not ticking.pause_at_end_of_loop
 
 func _on_schedule_clicked(clicked_schedule: ScheduleView) -> void:
 	if Input.is_action_pressed("multi_select_schedules"):

@@ -28,6 +28,7 @@ enum UiAction {
 	SAVE_CLEAR,
 	ESC_MENU,
 	CLOSE_ESC_MENU,
+	PAUSE_AT_END_OF_LOOP,
 	NONE
 }
 
@@ -77,6 +78,7 @@ const ICONS := {
 	UiAction.UNPAUSE: preload("res://icons/unpause.png"),
 	UiAction.RESTART: preload("res://icons/restart.png"),
 	UiAction.WAIT_WHEN_DONE: preload("res://icons/wait_when_done.png"),
+	UiAction.PAUSE_AT_END_OF_LOOP: preload("res://icons/wait_when_done.png"),
 	UiAction.LOAD_BEST_PATH: preload("res://icons/load_path.png"),
 	UiAction.ERASE: preload("res://icons/erase.png"),
 	UiAction.ERASE_NEXT: preload("res://icons/erase_next.png"),
@@ -105,12 +107,14 @@ func _update_action() -> void:
 		if action != new_action:
 			action = new_action
 	
-	if background:
+	if background and main:
 		if _is_speed_setting(action):
 			var is_selected: bool = (action - UiAction.SPEED_1 + 1) == main.get_speed_setting()
 			set_selected(is_selected)
 		elif action == UiAction.WAIT_WHEN_DONE:
 			set_selected(main.ticking.wait_when_any_done)
+		elif action == UiAction.PAUSE_AT_END_OF_LOOP:
+			set_selected(main.ticking.pause_at_end_of_loop)
 	
 	if ICONS.has(action):
 		icon = ICONS[action]

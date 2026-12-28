@@ -458,8 +458,7 @@ func get_view_path(entry: ScheduleEntryData, repetitions: int) -> Array[Vector2i
 	var destination = find_destination(entry)
 	var entry_index := get_viewed_actions().find(entry)
 	var previous_destination := map.get_viewed_map_data().spawn_location
-	if entry_index > 0:
-		assert(repetitions <= entry_index)
+	if entry_index >= repetitions:
 		var previous_entry := get_viewed_actions()[entry_index - repetitions]
 		previous_destination = find_destination(previous_entry)
 

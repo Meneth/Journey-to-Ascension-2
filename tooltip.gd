@@ -157,8 +157,9 @@ static func create_generator_tooltip(generator: TooltipGenerator) -> Tooltip:
 
 func _ready() -> void:
 	text.text = ""
-	main = get_node("/root/Main")
-	main.play_area.map.viewed_map_set.connect(_on_viewed_map_set)
+	if not Engine.is_editor_hint():
+		main = get_node("/root/Main")
+		main.play_area.map.viewed_map_set.connect(_on_viewed_map_set)
 
 func _add_paragraph(string: String) -> void:
 	text.push_paragraph(HORIZONTAL_ALIGNMENT_LEFT)

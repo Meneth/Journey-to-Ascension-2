@@ -24,6 +24,7 @@ const ACTION_HEADERS := {
 	UiAction.UNPAUSE: "Unpause schedule execution",
 	UiAction.RESTART: "Restart loop",
 	UiAction.WAIT_WHEN_DONE: "Wait when any Pawn is out of actions",
+	UiAction.PAUSE_AT_END_OF_LOOP: "Pause on running out of Energy",
 	UiAction.LOAD_BEST_PATH: "Load best path to tile",
 	UiAction.ERASE: "Erase last",
 	UiAction.ERASE_NEXT: "Erase next",
@@ -98,6 +99,10 @@ func generate_tooltip() -> void:
 		UiAction.RESTART:
 			if action_button.disabled:
 				_add_paragraph("Disabled - Loop hasn't been started yet")
+		UiAction.PAUSE_AT_END_OF_LOOP:
+			_add_paragraph("Enabled - Pausing at end of loop" if action_button.selected else "Disabled - Restarting at end of loop")
+			_add_blank_line()
+			_add_paragraph("When enabled, you instead manually restart by using the Restart button")
 		
 	if ActionButton.EVENTS.has(action):
 		_add_blank_line()
