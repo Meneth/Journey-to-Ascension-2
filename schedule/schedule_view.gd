@@ -14,8 +14,8 @@ const Action = Schedule.Action
 @export var SCHEDULE_ENTRY_SCENE: PackedScene
 @export var pawn_sprite: PawnSprite
 @export var schedule_box: Container
-@export var input_indicator: Control
 @export var progress_bar: ProgressBar
+@export var input_indicator: ColorRect
 
 var schedule: Schedule = null
 var main: Main = null
@@ -23,6 +23,7 @@ var main: Main = null
 var entries: Array[ScheduleEntry] = []
 var pawn_index: int = 0
 var selected_index: int = -1
+var _input_indicator_tween: Tween
 
 func _ready() -> void:
 	assert(schedule and main)
@@ -30,12 +31,21 @@ func _ready() -> void:
 	main.ui_action_triggered.connect(_on_ui_action_triggered)
 	main.save_loaded.connect(_actions_replaced)
 	main.play_area.map.viewed_map_set.connect(_on_viewed_map_set)
+	input_indicator.visible = false
+	_input_indicator_tween = create_tween()
+	_input_indicator_tween.tween_property(input_indicator, "modulate:a", 0.8, 1)
+	_input_indicator_tween.tween_property(input_indicator, "modulate:a", 0.2, 1)
+	_input_indicator_tween.set_loops()
 
 	if Engine.is_editor_hint():
 		# We want to show all the actions in the editor, for easy layout and such
 		set_schedule(SCHEDULE_SCENE.instantiate())
 		for a in Schedule.Action.values():
 			_add_action(a)
+	else:
+		for child in schedule_box.get_children():
+			if child != input_indicator:
+				child.queue_free()
 	
 	_actions_replaced()
 
@@ -57,7 +67,7 @@ func _should_combine_entries(entry_a: ScheduleEntryData, entry_b: ScheduleEntryD
 	return true
 
 func _recreate_entries() -> void:
-	for child in schedule_box.get_children():
+	for child in entries:
 		child.queue_free()
 		schedule_box.remove_child(child)
 	entries.clear()
@@ -88,9 +98,9 @@ func on_schedule_clicked(event: InputEventMouseButton) -> void:
 	for i in entries.size():
 		var child := entries[i]
 		var rect: Rect2 = child.get_rect()
-		if rect.get_center().x < pos.x:
+		if rect.get_center().y < pos.y:
 			index += 1
-		if rect.end.x >= pos.x:
+		if rect.end.y >= pos.y:
 			break
 	
 	selected_index = index
@@ -102,21 +112,9 @@ func _update_input_indicator() -> void:
 	if not is_selected():
 		input_indicator.visible = false
 		return
-	
+
 	input_indicator.visible = true
-	input_indicator.top_level = true
-
-	if entries.is_empty():
-		input_indicator.global_position = schedule_box.global_position
-		return
-
-	if selected_index == entries.size():
-		input_indicator.global_position = entries[-1].global_position
-		input_indicator.global_position.x += entries[-1].get_rect().size.x
-		input_indicator.global_position.x += schedule_box.get("theme_override_constants/separation")
-		return
-
-	input_indicator.global_position = entries[selected_index].global_position
+	schedule_box.move_child(input_indicator, selected_index)
 
 func restart() -> void:
 	pawn_sprite.set_alive(true)
