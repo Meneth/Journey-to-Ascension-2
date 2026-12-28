@@ -271,7 +271,7 @@ func _on_tile_interacted_with(tile: MapTile) -> void:
 		MapTile.TileType.MANA_CRYSTAL, MapTile.TileType.AMULET:
 			_rebuild_permanent_boosts()
 
-func _on_toggled_pause(paused_: bool) -> void:
+func _on_toggled_pause(_paused: bool) -> void:
 	update_energy_bar()
 
 func _on_ui_action_triggered(action: UiAction) -> void:

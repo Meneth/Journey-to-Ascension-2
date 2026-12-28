@@ -139,7 +139,12 @@ func finish_game_startup() -> void:
 
 	_reload_maps()
 	set_viewed_map(0)
-	
+
+func _process(_delta: float) -> void:
+	if get_viewport_rect() != _viewport_rect:
+		_viewport_rect = get_viewport_rect()
+		apply_fit_transform(get_uncovered_bounds())
+
 func setup_astar_grid(map_data: MapData) -> void:
 	var astar_grid := AStarGrid2D.new()
 	astar_grid.region = map_data.tiles.get_used_rect()

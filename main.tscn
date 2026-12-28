@@ -354,15 +354,15 @@ SCHEDULE_LOG_VIEW_SCENE = ExtResource("3_vivmo")
 LEVEL_BUTTON_SCENE = ExtResource("4_cegan")
 PERMANENT_BOOST_SCENE = ExtResource("5_0odxb")
 play_area = NodePath("VBoxContainer/Maps, inventory, actions/PanelContainer/Maps/SubViewportContainer/SubViewport/PlayArea")
-inventory = NodePath("VBoxContainer/Maps, inventory, actions/VBoxContainer/Inventory")
-permanent_boosts = NodePath("VBoxContainer/Maps, inventory, actions/VBoxContainer/PermanentBoosts")
-schedules_container = NodePath("VBoxContainer/Schedules")
-schedule_logs_container = NodePath("VBoxContainer/ActionLogs")
+inventory = NodePath("VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Inventory & Boosts/Inventory")
+permanent_boosts = NodePath("VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Inventory & Boosts/PermanentBoosts")
+schedules_container = NodePath("VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/Schedules")
+schedule_logs_container = NodePath("VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/ActionLogs")
 level_selection_container = NodePath("VBoxContainer/Maps, inventory, actions/PanelContainer/Maps/LevelSelection")
 energy_bar = NodePath("VBoxContainer/Speed and energy/EnergyBar")
 energy_label = NodePath("VBoxContainer/Speed and energy/EnergyBar/Label")
 energy_status_label = NodePath("VBoxContainer/Speed and energy/EnergyBar/StatusLabel")
-sync_action = NodePath("VBoxContainer/Maps, inventory, actions/Actions/Row 2/Sync")
+sync_action = NodePath("VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Actions/Row 2/Sync")
 wait_when_done_action = NodePath("VBoxContainer/Speed and energy/WaitWhenDone")
 play_area_container = NodePath("VBoxContainer/Maps, inventory, actions/PanelContainer/Maps/SubViewportContainer")
 esc_menu = NodePath("EscMenu")
@@ -496,9 +496,11 @@ main = NodePath("../../..")
 
 [node name="Maps, inventory, actions" type="HBoxContainer" parent="VBoxContainer" unique_id=530127556]
 layout_mode = 2
+size_flags_vertical = 3
 
 [node name="PanelContainer" type="PanelContainer" parent="VBoxContainer/Maps, inventory, actions" unique_id=378069970]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_gss4e")
 
 [node name="Maps" type="VBoxContainer" parent="VBoxContainer/Maps, inventory, actions/PanelContainer" unique_id=1148279766]
@@ -516,10 +518,12 @@ layout_mode = 2
 
 [node name="SubViewportContainer" type="SubViewportContainer" parent="VBoxContainer/Maps, inventory, actions/PanelContainer/Maps" unique_id=1517988866]
 layout_mode = 2
+size_flags_vertical = 3
+stretch = true
 
 [node name="SubViewport" type="SubViewport" parent="VBoxContainer/Maps, inventory, actions/PanelContainer/Maps/SubViewportContainer" unique_id=457957902]
 handle_input_locally = false
-size = Vector2i(1024, 640)
+size = Vector2i(1110, 877)
 render_target_update_mode = 4
 
 [node name="PanelContainer" type="PanelContainer" parent="VBoxContainer/Maps, inventory, actions/PanelContainer/Maps/SubViewportContainer/SubViewport" unique_id=673394823]
@@ -531,122 +535,129 @@ grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_f6a44")
 
 [node name="PlayArea" parent="VBoxContainer/Maps, inventory, actions/PanelContainer/Maps/SubViewportContainer/SubViewport" unique_id=1962010575 node_paths=PackedStringArray("inventory", "main", "viewport_container") instance=ExtResource("1_ig7tw")]
-anchors_preset = 0
-anchor_right = 0.0
-anchor_bottom = 0.0
-offset_right = 40.0
-offset_bottom = 40.0
-grow_horizontal = 1
-grow_vertical = 1
-inventory = NodePath("../../../../../VBoxContainer/Inventory")
+size_flags_horizontal = 3
+size_flags_vertical = 3
+inventory = NodePath("../../../../../MarginContainer/VBoxContainer/HBoxContainer/Inventory & Boosts/Inventory")
 main = NodePath("../../../../../../..")
 viewport_container = NodePath("../..")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/Maps, inventory, actions" unique_id=282158666]
+[node name="MarginContainer" type="MarginContainer" parent="VBoxContainer/Maps, inventory, actions" unique_id=411687054]
+custom_minimum_size = Vector2(800, 0)
+layout_mode = 2
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="VBoxContainer/Maps, inventory, actions/MarginContainer" unique_id=1866593179]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer" unique_id=1497631295]
 layout_mode = 2
 
-[node name="InventoryLabel" type="Label" parent="VBoxContainer/Maps, inventory, actions/VBoxContainer" unique_id=701463121]
+[node name="Inventory & Boosts" type="VBoxContainer" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer" unique_id=282158666]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="InventoryLabel" type="Label" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Inventory & Boosts" unique_id=701463121]
 layout_mode = 2
 text = "Inventory:"
 
-[node name="Inventory" type="GridContainer" parent="VBoxContainer/Maps, inventory, actions/VBoxContainer" unique_id=325075096]
-custom_minimum_size = Vector2(200, 0)
-custom_maximum_size = Vector2(200, -1)
+[node name="Inventory" type="GridContainer" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Inventory & Boosts" unique_id=325075096]
 layout_mode = 2
-columns = 3
+columns = 4
 script = ExtResource("3_h2yge")
 
-[node name="PermanentBoostsLabel" type="Label" parent="VBoxContainer/Maps, inventory, actions/VBoxContainer" unique_id=2037279010]
+[node name="PermanentBoostsLabel" type="Label" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Inventory & Boosts" unique_id=2037279010]
 layout_mode = 2
 text = "Permanent Boosts:"
 
-[node name="PermanentBoosts" type="GridContainer" parent="VBoxContainer/Maps, inventory, actions/VBoxContainer" unique_id=357051530]
+[node name="PermanentBoosts" type="GridContainer" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Inventory & Boosts" unique_id=357051530]
 layout_mode = 2
-columns = 3
+columns = 4
 
-[node name="Actions" type="VBoxContainer" parent="VBoxContainer/Maps, inventory, actions" unique_id=713248058]
-layout_mode = 2
-
-[node name="Row 1" type="HBoxContainer" parent="VBoxContainer/Maps, inventory, actions/Actions" unique_id=373249437]
+[node name="Actions" type="VBoxContainer" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer" unique_id=713248058]
 layout_mode = 2
 
-[node name="Left" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 1" unique_id=541094452 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+[node name="Row 1" type="HBoxContainer" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Actions" unique_id=373249437]
+layout_mode = 2
+
+[node name="Left" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Actions/Row 1" unique_id=541094452 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_4k2k6")
 shortcut = SubResource("Shortcut_0rl1p")
 shortcut_feedback = false
 icon = ExtResource("6_5vw27")
 action = 2
-main = NodePath("../../../../..")
+main = NodePath("../../../../../../../..")
 
-[node name="Right" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 1" unique_id=1278741903 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+[node name="Right" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Actions/Row 1" unique_id=1278741903 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_0rl1p")
 shortcut = SubResource("Shortcut_facbu")
 shortcut_feedback = false
 icon = ExtResource("7_kek77")
 action = 3
-main = NodePath("../../../../..")
+main = NodePath("../../../../../../../..")
 
-[node name="Up" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 1" unique_id=656962005 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+[node name="Up" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Actions/Row 1" unique_id=656962005 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_ok6jj")
 shortcut = SubResource("Shortcut_4lmeg")
 shortcut_feedback = false
-main = NodePath("../../../../..")
+main = NodePath("../../../../../../../..")
 
-[node name="Down" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 1" unique_id=12050966 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+[node name="Down" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Actions/Row 1" unique_id=12050966 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_facbu")
 shortcut = SubResource("Shortcut_h8e4i")
 shortcut_feedback = false
 icon = ExtResource("11_vivmo")
 action = 1
-main = NodePath("../../../../..")
+main = NodePath("../../../../../../../..")
 
-[node name="Row 2" type="HBoxContainer" parent="VBoxContainer/Maps, inventory, actions/Actions" unique_id=1925949150]
+[node name="Row 2" type="HBoxContainer" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Actions" unique_id=1925949150]
 layout_mode = 2
 
-[node name="Interact" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 2" unique_id=1198701176 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+[node name="Interact" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Actions/Row 2" unique_id=1198701176 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_b1qrp")
 shortcut = SubResource("Shortcut_0cp0l")
 shortcut_feedback = false
 icon = ExtResource("9_efxa6")
 action = 4
-main = NodePath("../../../../..")
+main = NodePath("../../../../../../../..")
 
-[node name="Pathfind" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 2" unique_id=1362740983 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+[node name="Pathfind" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Actions/Row 2" unique_id=1362740983 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_come4")
 shortcut = SubResource("Shortcut_gngh3")
 shortcut_feedback = false
 icon = ExtResource("14_yaehf")
 action = 5
-main = NodePath("../../../../..")
+main = NodePath("../../../../../../../..")
 
-[node name="Pause" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 2" unique_id=766938150 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+[node name="Pause" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Actions/Row 2" unique_id=766938150 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_h8e4i")
 shortcut = SubResource("Shortcut_0cbny")
 shortcut_feedback = false
 icon = ExtResource("16_ryguw")
 action = 20
-main = NodePath("../../../../..")
+main = NodePath("../../../../../../../..")
 
-[node name="Sync" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 2" unique_id=1455021368 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+[node name="Sync" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Actions/Row 2" unique_id=1455021368 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_4lmeg")
 shortcut = SubResource("Shortcut_wnkbs")
 shortcut_feedback = false
 icon = ExtResource("11_ycdy4")
 action = 6
-main = NodePath("../../../../..")
+main = NodePath("../../../../../../../..")
 
-[node name="Row 3" type="HBoxContainer" parent="VBoxContainer/Maps, inventory, actions/Actions" unique_id=791303859]
+[node name="Row 3" type="HBoxContainer" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Actions" unique_id=791303859]
 layout_mode = 2
 
-[node name="Erase" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 3" unique_id=753116708 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+[node name="Erase" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Actions/Row 3" unique_id=753116708 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_0cp0l")
 disabled = true
@@ -654,9 +665,9 @@ shortcut = SubResource("Shortcut_hrvbo")
 shortcut_feedback = false
 icon = ExtResource("17_82xsv")
 action = 17
-main = NodePath("../../../../..")
+main = NodePath("../../../../../../../..")
 
-[node name="Erase Next" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 3" unique_id=978275210 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+[node name="Erase Next" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Actions/Row 3" unique_id=978275210 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_d2t1y")
 disabled = true
@@ -664,9 +675,9 @@ shortcut = SubResource("Shortcut_blkrb")
 shortcut_feedback = false
 icon = ExtResource("18_getpj")
 action = 18
-main = NodePath("../../../../..")
+main = NodePath("../../../../../../../..")
 
-[node name="Clear Schedule" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 3" unique_id=2003469174 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+[node name="Clear Schedule" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Actions/Row 3" unique_id=2003469174 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_gngh3")
 disabled = true
@@ -674,27 +685,31 @@ shortcut = SubResource("Shortcut_xuqvo")
 shortcut_feedback = false
 icon = ExtResource("20_1u8w0")
 action = 19
-main = NodePath("../../../../..")
+main = NodePath("../../../../../../../..")
 
-[node name="Load Best Path" parent="VBoxContainer/Maps, inventory, actions/Actions/Row 3" unique_id=78777327 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+[node name="Load Best Path" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/HBoxContainer/Actions/Row 3" unique_id=78777327 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_0n3wm")
 shortcut = SubResource("Shortcut_xuqvo")
 shortcut_feedback = false
 icon = ExtResource("19_getpj")
 action = 16
-main = NodePath("../../../../..")
+main = NodePath("../../../../../../../..")
 
-[node name="Schedules" type="VBoxContainer" parent="VBoxContainer" unique_id=51444310]
+[node name="Spacer" type="Control" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer" unique_id=1516701240]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Schedules" type="VBoxContainer" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer" unique_id=51444310]
 layout_mode = 2
 
-[node name="Placeholder" parent="VBoxContainer/Schedules" unique_id=792494498 instance_placeholder="res://schedule/schedule_view.tscn"]
+[node name="Placeholder" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/Schedules" unique_id=792494498 instance_placeholder="res://schedule/schedule_view.tscn"]
 layout_mode = 2
 
-[node name="ActionLogs" type="VBoxContainer" parent="VBoxContainer" unique_id=1158062166]
+[node name="ActionLogs" type="VBoxContainer" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer" unique_id=1158062166]
 layout_mode = 2
 
-[node name="Placeholder" parent="VBoxContainer/ActionLogs" unique_id=49312830 instance_placeholder="res://schedule/schedule_log_view.tscn"]
+[node name="Placeholder" parent="VBoxContainer/Maps, inventory, actions/MarginContainer/VBoxContainer/ActionLogs" unique_id=49312830 instance_placeholder="res://schedule/schedule_log_view.tscn"]
 layout_mode = 2
 
 [node name="EscMenu" parent="." unique_id=1366011200 instance=ExtResource("28_qsp4k")]

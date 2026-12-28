@@ -17,8 +17,8 @@ config/icon="res://icons/pawn.svg"
 
 [display]
 
-window/size/viewport_width=1850
-window/size/viewport_height=1020
+window/size/viewport_width=1900
+window/size/viewport_height=950
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
