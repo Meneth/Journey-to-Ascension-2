@@ -142,9 +142,17 @@ class EnergyGenerator extends TooltipGenerator:
 		_add_header("Energy - %d" % main.remaining_energy)
 		_add_paragraph("Starting Energy - %d" % main.max_energy)
 		_add_paragraph("It is possible to have more than your Starting Energy")
-		if main.is_paused():
-			_add_blank_line()
-			_add_paragraph("Schedule execution is paused")
+		_add_blank_line()
+		match main.get_tick_status():
+			Main.TickStatus.TICKING:
+				_add_paragraph("Schedule execution is happening")
+			Main.TickStatus.OUT_OF_ENERGY:
+				_add_paragraph("Out of Energy - Restart loop and make a better Schedule")
+			Main.TickStatus.PAUSED:
+				_add_paragraph("Schedule execution is paused by you")
+			Main.TickStatus.SCHEDULE_DONE:
+				_add_paragraph("Schedule execution is paused due to a finished Schedule")
+	
 
 static func _create_panel() -> Tooltip:
 	return preload("res://tooltip.tscn").instantiate()

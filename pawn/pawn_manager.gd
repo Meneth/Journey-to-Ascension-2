@@ -112,9 +112,6 @@ func create_pawn() -> void:
 	pawn_created.emit(pawn)
 
 func is_any_pawn_acting() -> bool:
-	if not is_active:
-		return false
-
 	if _can_sync_be_executed():
 		return true
 
@@ -131,9 +128,6 @@ func is_any_pawn_acting() -> bool:
 
 func is_every_pawn_acting() -> bool:
 	if not is_any_pawn_acting():
-		return false
-
-	if not is_active:
 		return false
 
 	for pawn in pawns:

@@ -5,6 +5,7 @@ extends Control
 
 const BORDER_PLAY := Color.TRANSPARENT
 const BORDER_PAUSE := Color.ORANGE
+const BORDER_SCHEDULE_DONE := Color.BLUE
 const BORDER_OUT_OF_ENERGY := Color.RED
 const SPEED_1_TIME_PER_TICK: float = 1.0 / 60.0
 const SPEED_2_TIME_PER_TICK: float = SPEED_1_TIME_PER_TICK / 2.0
@@ -28,6 +29,7 @@ const UiAction = ActionButton.UiAction
 @export var level_selection_container: HBoxContainer
 @export var energy_bar: ProgressBar
 @export var energy_label: Label
+@export var energy_status_label: Label
 @export var sync_action: ActionButton
 @export var wait_when_done_action: ActionButton
 @export var play_area_container: SubViewportContainer
@@ -54,6 +56,13 @@ var energy_background: StyleBoxFlat = null
 var ticking = Ticking.new()
 var tick_times: Array[int] = []
 var tick_times_enabled = false
+
+enum TickStatus {
+	TICKING,
+	PAUSED,
+	OUT_OF_ENERGY,
+	SCHEDULE_DONE,
+}
 
 func default_from_json_data(object: Object, data: Dictionary) -> void:
 	for key in data:
@@ -118,16 +127,30 @@ func finish_game_startup():
 	play_area.finish_game_startup()
 	load_game(SAVE_NAME)
 
-func _should_tick() -> bool:
-	if esc_menu.visible:
-		return false
-
+func get_tick_status() -> TickStatus:
 	if ticking.wait_when_any_done:
-		return play_area.pawn_manager.is_every_pawn_acting()
-	return play_area.pawn_manager.is_any_pawn_acting()
+		if not play_area.pawn_manager.is_every_pawn_acting():
+			return TickStatus.SCHEDULE_DONE
+	elif not play_area.pawn_manager.is_any_pawn_acting():
+		return TickStatus.SCHEDULE_DONE
+
+	if remaining_energy <= 0:
+		return TickStatus.OUT_OF_ENERGY
+
+	if is_paused():
+		return TickStatus.PAUSED
+	
+	return TickStatus.TICKING
+
+func _should_tick() -> bool:
+	match get_tick_status():
+		TickStatus.TICKING, TickStatus.OUT_OF_ENERGY:
+			return true
+	return false
 
 func tick() -> void:
 	if not _should_tick():
+		update_energy_bar()
 		return
 
 	ticking.has_ticked_this_loop = true
@@ -210,15 +233,21 @@ func update_energy_bar() -> void:
 	energy_bar.value = remaining_energy
 	energy_bar.max_value = max_energy
 	var text := ""
-	if remaining_energy <= 0:
-		text = "Out of Energy - "
-		energy_background.border_color = BORDER_OUT_OF_ENERGY
-	elif is_paused():
-		text = "Paused - "
-		energy_background.border_color = BORDER_PAUSE
-	else:
-		energy_background.border_color = BORDER_PLAY
-	energy_label.text = "%s%d/%d" % [text, remaining_energy, max_energy]
+	match get_tick_status():
+		TickStatus.TICKING:
+			energy_background.border_color = BORDER_PLAY
+		TickStatus.OUT_OF_ENERGY:
+			text = "Out of Energy"
+			energy_background.border_color = BORDER_OUT_OF_ENERGY
+		TickStatus.PAUSED:
+			text = "Paused"
+			energy_background.border_color = BORDER_PAUSE
+		TickStatus.SCHEDULE_DONE:
+			text = "Schedule complete"
+			energy_background.border_color = BORDER_SCHEDULE_DONE
+
+	energy_status_label.text = text
+	energy_label.text = "%d/%d" % [remaining_energy, max_energy]
 
 func _on_tile_interacted_with(tile: MapTile) -> void:
 	var item_cost := tile.calc_last_interaction_item_count()
