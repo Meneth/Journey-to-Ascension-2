@@ -214,7 +214,14 @@ func assign_tile_data(tile: MapTile, map_data: MapData) -> void:
 		cost += 1000000
 	map_data.astar_grid.set_point_weight_scale(tile.tile_pos, cost)
 	map_data.tile_lookup[tile.tile_pos] = tile
+
+func get_pathfinding_cost(tile_id: Vector2i, map_data: MapData) -> int:
+	var astar := map_data.astar_grid
+	if astar.is_point_solid(tile_id):
+		return INT32_MAX
 	
+	return int(astar.get_point_weight_scale(tile_id))
+
 func _find_tile_data_for_scene(scene: PackedScene, map_data: MapData) -> Dictionary:
 	var tile_set = map_data.tiles.tile_set
 	
