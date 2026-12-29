@@ -108,30 +108,6 @@ func calc_action_cost(entry: ScheduleEntryData, target_tile: MapTile) -> int:
 		return target_tile.calc_interaction_cost()
 	return 0
 
-func is_action_legal(from_tile: MapTile, entry: ScheduleEntryData) -> bool:
-	var target_tile: MapTile = schedule.get_next_target_tile(from_tile, entry)
-	
-	if !target_tile:
-		if entry.action != Schedule.Action.PATHFIND:
-			push_error("No target tile")
-		return false
-	
-	if Schedule.is_interaction(entry.action) and from_tile.healing > 0:
-		if health >= main.inventory.calc_max_health():
-			return false
-
-	return pawn_manager.is_action_legal(target_tile, entry)
-
-func is_action_executable(from_tile: MapTile, entry: ScheduleEntryData) -> bool:
-	var target_tile: MapTile = schedule.get_next_target_tile(from_tile, entry)
-	
-	if !target_tile:
-		if entry.action != Schedule.Action.PATHFIND:
-			push_error("No target tile")
-		return false
-
-	return pawn_manager.is_action_executable(target_tile, entry)
-
 func set_index(index_: int) -> void:
 	index = index_
 	sprite.set_color_index(index)

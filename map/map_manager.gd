@@ -389,9 +389,20 @@ func apply_fit_transform(uncovered: Rect2i) -> void:
 	play_area.scale = Vector2(scale_combined, scale_combined)
 	play_area.position = target_center - uncovered_rect.get_center() * scale_combined
 
+func get_simplified_path_between(tile_a: MapTile, tile_b: MapTile) -> Array[Vector2i]:
+	var path := get_path_between(tile_a, tile_b)
+	var pathfinder := Pathfinding.new(self, tile_a.map_data)
+	return pathfinder.simplify_path(path)
+
 func get_path_between(tile_a: MapTile, tile_b: MapTile) -> Array[Vector2i]:
 	assert(tile_a.map_data == tile_b.map_data)
-	return tile_a.map_data.astar_grid.get_id_path(tile_a.tile_pos, tile_b.tile_pos)
+	var path := tile_a.map_data.astar_grid.get_id_path(tile_a.tile_pos, tile_b.tile_pos)
+	return path
+
+func has_path_between(tile_a: MapTile, tile_b: MapTile) -> bool:
+	assert(tile_a.map_data == tile_b.map_data)
+	var path := tile_a.map_data.astar_grid.get_id_path(tile_a.tile_pos, tile_b.tile_pos)
+	return path.size() > 1
 
 func calc_path_cost(tile_a: MapTile, tile_b: MapTile) -> int:
 	if tile_a.map_data != tile_b.map_data:

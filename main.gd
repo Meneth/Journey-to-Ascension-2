@@ -110,11 +110,9 @@ func finish_game_startup():
 
 	play_area.inventory = inventory
 	play_area.ticking = ticking
-	update_energy_bar()
 	play_area.map.tile_interaction_completed.connect(_on_tile_interacted_with)
 	play_area.map.entered_tile.connect(inventory._on_entered_tile)
 	play_area.map.went_to_next_map.connect(_on_went_to_next_map)
-	play_area.pawn_manager.toggled_pause.connect(_on_toggled_pause)
 	inventory.pawn_manager = play_area.pawn_manager
 
 	ui_action_triggered.connect(_on_ui_action_triggered)
@@ -142,15 +140,16 @@ func get_tick_status() -> TickStatus:
 	
 	return TickStatus.TICKING
 
-func _should_tick() -> bool:
-	match get_tick_status():
+func _should_tick(status: TickStatus) -> bool:
+	match status:
 		TickStatus.TICKING, TickStatus.OUT_OF_ENERGY:
 			return true
 	return false
 
 func tick() -> void:
-	if not _should_tick():
-		update_energy_bar()
+	var status := get_tick_status()
+	update_energy_bar(status)
+	if not _should_tick(status):
 		return
 
 	ticking.has_ticked_this_loop = true
@@ -159,8 +158,6 @@ func tick() -> void:
 		remaining_energy -= ticking.energy_per_tick
 	if remaining_energy <= 0 and not ticking.pause_at_end_of_loop:
 		restart_loop()
-
-	update_energy_bar()
 
 func is_paused() -> bool:
 	if Engine.is_editor_hint():
@@ -174,7 +171,6 @@ func restart_loop() -> void:
 	inventory.restart_loop()
 	for schedule in schedules:
 		schedule.restart()
-	update_energy_bar()
 	ticking.restart_next_frame = false
 	ticking.has_ticked_this_loop = false
 	save_game()
@@ -229,11 +225,11 @@ func _print_tick_times_if_relevant() -> void:
 	print("Longest tick was %d us" % longest_tick)
 	tick_times.clear()
 
-func update_energy_bar() -> void:
+func update_energy_bar(status: TickStatus) -> void:
 	energy_bar.value = remaining_energy
 	energy_bar.max_value = max_energy
 	var text := ""
-	match get_tick_status():
+	match status:
 		TickStatus.TICKING:
 			energy_background.border_color = BORDER_PLAY
 		TickStatus.OUT_OF_ENERGY:
@@ -263,16 +259,12 @@ func _on_tile_interacted_with(tile: MapTile) -> void:
 		energy_granted_mult += magic_amulet_strength * interaction_mult
 
 	remaining_energy += round(tile.energy_granted * energy_granted_mult)
-	update_energy_bar()
 	inventory.use_item(tile.interaction_item, item_cost)
 	inventory.add_item(tile.interaction_item_produced, 1)
 
 	match tile.type:
 		MapTile.TileType.MANA_CRYSTAL, MapTile.TileType.AMULET:
 			_rebuild_permanent_boosts()
-
-func _on_toggled_pause(_paused: bool) -> void:
-	update_energy_bar()
 
 func _on_ui_action_triggered(action: UiAction) -> void:
 	match action:

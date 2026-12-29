@@ -19,6 +19,7 @@ func get_tooltip_anchor() -> Rect2:
 
 func generate_tooltip() -> void:
 	_add_header(tile.display_name)
+	# _add_paragraph("%s" % tile.tile_pos)
 	if !tile.description.is_empty():
 		_add_paragraph(tile.description)
 		_add_blank_line()

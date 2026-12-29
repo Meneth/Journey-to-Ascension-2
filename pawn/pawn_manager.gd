@@ -185,35 +185,6 @@ func from_json_data(data: Dictionary) -> void:
 		pawns[pawns.size() - 1].from_json_data(pawn_data)
 	is_active = data["is_active"]
 
-func is_action_legal(target_tile: MapTile, entry: ScheduleEntryData) -> bool:
-	if Schedule.is_move_action(entry.action):
-		return target_tile.is_traverisble()
-	elif Schedule.is_interaction(entry.action):
-		if not target_tile.is_interactible():
-			return false
-		if not inventory.can_get_more_of_item(target_tile.interaction_item_produced):
-			return false
-	
-	return true
-
-func is_action_executable(target_tile: MapTile, entry: ScheduleEntryData) -> bool:
-	if not is_action_legal(target_tile, entry):
-		return false
-	
-	if Schedule.is_interaction(entry.action):
-		var item_count = target_tile.calc_interaction_item_count()
-		if play_area.inventory.get_item_count(target_tile.interaction_item) < item_count:
-			return false
-
-	if Schedule.is_move_action(entry.action) and target_tile.enter_item_cost != Inventory.Item.NONE:
-		if !play_area.inventory.has_item(target_tile.enter_item_cost):
-			return false
-
-	if entry.action == Schedule.Action.SYNC:
-		return false # Handled by the pawn manager
-
-	return true
-
 func get_pawns_in_tile(tile: MapTile) -> Array[Pawn]:
 	var ret: Array[Pawn] = []
 	for pawn in pawns:

@@ -56,12 +56,25 @@ class ExecutedActionData extends ScheduleEntryData:
 class ScheduleEntryData:
 	var action: Action = Action.UP
 	var target_tile: Vector2i = Vector2i.MIN
+	var _cached_path: Array[Vector2i] = []
 	
 	func copy() -> ScheduleEntryData:
 		var ret := ScheduleEntryData.new()
 		ret.action = action
 		ret.target_tile = target_tile
 		return ret
+	
+	func calc_or_get_cached_path(from_tile: MapTile, map: MapManager) -> Array[Vector2i]:
+		if _cached_path.find(from_tile.tile_pos) < 0:
+			cache_path(from_tile, map)
+		
+		var start_index = _cached_path.find(from_tile.tile_pos)
+		assert(start_index >= 0)
+		return _cached_path.slice(start_index)
+	
+	func cache_path(from_tile: MapTile, map: MapManager) -> void:
+		var map_data := from_tile.map_data
+		_cached_path = map.get_simplified_path_between(from_tile, map.get_tile(target_tile, map_data))
 
 class MapData:
 	var actions: Array[ScheduleEntryData] = []
@@ -93,6 +106,14 @@ class MapData:
 		for action in source:
 			res.actions.push_back(action.copy())
 		return res
+	
+	func invalidate_cached_paths(map: MapManager, map_data: MapManager.MapData, from_index: int) -> void:
+		for entry in actions.slice(from_index):
+			if entry._cached_path.is_empty():
+				continue
+			
+			var tile := map.get_tile(entry._cached_path[0], map_data)
+			entry.cache_path(tile, map)
 
 var map_datas: Array[MapData] = []
 var next_action: int = 0
@@ -117,6 +138,7 @@ func _ready() -> void:
 		map_datas.push_back(MapData.new())
 	pawn.pawn_manager.shared_action_completed.connect(_on_shared_action_completed)
 	map.went_to_next_map.connect(_on_went_to_next_map)
+	map.replaced_tile.connect(_on_tile_replaced)
 
 func tick(energy_per_tick: int) -> void:
 	if skip_tick:
@@ -130,7 +152,7 @@ func tick(energy_per_tick: int) -> void:
 		return
 
 	var action_entry := get_active_actions()[next_action]
-	if not pawn.is_action_executable(pawn.tile, action_entry):
+	if not is_action_executable(pawn.tile, action_entry):
 		var log_type: ScheduleLogEntryType = ScheduleLogEntryType.SYNCING if action_entry.action == Action.SYNC else ScheduleLogEntryType.MISSING_RESOURCE
 		_add_to_log(log_type, energy_per_tick)
 		return
@@ -147,16 +169,16 @@ func tick(energy_per_tick: int) -> void:
 		return
 	
 	if is_interaction(action_entry.action) and tile.healing > 0:
-		set_progress(get_progress() + energy_per_tick)
+		set_progress(get_progress(tile) + energy_per_tick, tile)
 		healing_tick.emit(tile.healing)
 		return
 
-	var progress := get_progress()
+	var progress := get_progress(tile)
 	progress += energy_per_tick
 	
 	var cost: int = pawn.calc_action_cost(action_entry, tile)
 	var finished := progress >= cost
-	set_progress(progress)
+	set_progress(progress, tile)
 
 	if finished:
 		complete_action(tile)
@@ -193,12 +215,12 @@ func _skip_illegal_actions() -> void:
 	if not has_actions_left():
 		return
 
-	while next_action < get_active_actions().size() and not pawn.is_action_legal(pawn.tile, get_active_actions()[next_action]):
+	while next_action < get_active_actions().size() and not is_action_legal(pawn.tile, get_active_actions()[next_action]):
 		next_action += 1
 
 func complete_action(tile: MapTile):
 	var action_entry := get_active_actions()[next_action]
-	var cost := get_progress()
+	var cost := get_progress(tile)
 	action_completed.emit(action_entry)
 	_complete_action_affect_only_schedule(action_entry, tile, cost)
 	if is_shared_task(action_entry, tile):
@@ -238,7 +260,7 @@ func has_pending_action() -> bool:
 	
 	for i in range(next_action, get_active_actions().size()):
 		var action := get_active_actions()[i]
-		if pawn.is_action_legal(pawn.tile, action):
+		if is_action_legal(pawn.tile, action):
 			return true
 
 	return false
@@ -249,7 +271,7 @@ func has_pending_executable_action() -> bool:
 	
 	for i in range(next_action, get_active_actions().size()):
 		var action := get_active_actions()[i]
-		if pawn.is_action_legal(pawn.tile, action) and pawn.is_action_executable(pawn.tile, action):
+		if is_action_executable(pawn.tile, action):
 			return true
 
 	return false
@@ -274,12 +296,14 @@ func _get_target_tile_internal(from_tile: MapTile, entry: ScheduleEntryData, fin
 		Action.DOWN:
 			target_tile = map.get_tile(from_tile.tile_pos + Vector2i(0, 1), map_data)
 		Action.PATHFIND:
-			var path := map.get_path_between(from_tile, map.get_tile(entry.target_tile, map_data))
 			if final_destination:
-				var target = path[-1] if not path.is_empty() else from_tile.tile_pos
-				target_tile = map.get_tile(target, map_data)
-			elif path.size() > 1:
-				target_tile = map.get_tile(path[1], map_data)
+				target_tile = map.get_tile(entry.target_tile, map_data)
+				if not map.has_path_between(from_tile, target_tile):
+					target_tile = from_tile
+			else:
+				var path := entry.calc_or_get_cached_path(from_tile, map)
+				if path.size() > 1:
+					target_tile = map.get_tile(path[1], map_data)
 		_:
 			target_tile = from_tile
 	
@@ -290,7 +314,7 @@ func get_next_target_tile(from_tile: MapTile, entry: ScheduleEntryData) -> MapTi
 
 # Note that unlike get_next_target_tile, this checks the move is legal
 func get_final_target_tile(from_tile: MapTile, entry: ScheduleEntryData) -> MapTile:
-	if not pawn.is_action_legal(from_tile, entry):
+	if not is_action_legal(from_tile, entry):
 		return from_tile
 	
 	return _get_target_tile_internal(from_tile, entry, true)
@@ -301,7 +325,7 @@ func should_repeat_action(entry: ScheduleEntryData) -> bool:
 			var target_tile = get_next_target_tile(pawn.tile, entry)
 			return target_tile.type == MapTile.TileType.MANA_CRYSTAL
 		Action.INTERACT_REPEATEDLY:
-			return pawn.is_action_executable(pawn.tile, entry)
+			return is_action_executable(pawn.tile, entry)
 		Action.PATHFIND:
 			return get_next_target_tile(pawn.tile, entry) != null
 	
@@ -368,6 +392,8 @@ func restart() -> void:
 	for map_data in map_datas:
 		map_data.action_log.clear()
 		map_data.actions_executed.clear()
+		var from_index := 0
+		map_data.invalidate_cached_paths(map, map.map_datas[map_datas.find(map_data)], from_index)
 	log_updated.emit()
 
 func _reset_for_new_map() -> void:
@@ -409,21 +435,19 @@ func is_shared_task(entry: ScheduleEntryData, tile: MapTile) -> bool:
 		return false
 	return true
 
-func set_progress(progress: int) -> void:
+func set_progress(progress: int, tile: MapTile) -> void:
 	var entry := get_active_actions()[next_action]
-	var tile := get_next_target_tile(pawn.tile, entry)
 	var shared_task := is_shared_task(entry, tile)
 	if shared_task:
 		tile.action_progress = progress
 	else:
 		progress_towards_next_solo_action = progress
 
-func get_progress() -> int:
+func get_progress(tile: MapTile) -> int:
 	if not has_actions_left():
 		return 0
 
 	var entry := get_active_actions()[next_action]
-	var tile := get_next_target_tile(pawn.tile, entry)
 	if not tile:
 		return 0
 	var shared_task := is_shared_task(entry, tile)
@@ -434,8 +458,8 @@ func _calc_pathfinding_progress() -> float:
 	var entry := get_active_actions()[next_action]
 	var previous_tile := _find_executed_entries_destination()
 	var map_data := previous_tile.map_data
-	var path := map.get_path_between(previous_tile, map.get_tile(entry.target_tile, map_data))
-	var energy_used := get_progress()
+	var path := entry.calc_or_get_cached_path(previous_tile, map)
+	var energy_used := 0 if path.size() <= 1 else get_progress(map.get_tile(path[1], map_data))
 	var total_cost := 0
 	var actions_executed := _get_active_map_data().actions_executed
 	if !actions_executed.is_empty() and actions_executed[-1].matching_entry == entry:
@@ -467,12 +491,12 @@ func get_view_path(entry: ScheduleEntryData, repetitions: int) -> Array[Vector2i
 		return []
 	
 	if entry.action == Action.PATHFIND:
-		return map.get_path_between(previous_destination, destination)
+		return entry.calc_or_get_cached_path(previous_destination, map)
 
 	return [previous_destination.tile_pos, destination.tile_pos]
 
 func _calc_healing_progress(tile: MapTile) -> float:
-	var progress := get_progress()
+	var progress := get_progress(tile)
 	var remaining: int = ceil(float(pawn.get_max_health() - pawn.health) / tile.healing)
 	remaining *= main.ticking.energy_per_tick
 	return float(progress) / (progress + remaining)
@@ -487,7 +511,7 @@ func get_progress_as_percent() -> float:
 	if entry.action == Action.INTERACT and tile.type == MapTile.TileType.HEALING:
 		return _calc_healing_progress(tile)
 
-	var progress := get_progress()
+	var progress := get_progress(tile)
 	var cost := pawn.calc_action_cost(entry, tile)
 	if cost <= 0:
 		return 0.0
@@ -594,6 +618,13 @@ static func is_move_action(action_: Action) -> bool:
 		_:
 			return false
 
+static func is_basic_move_action(action_: Action) -> bool:
+	match action_:
+		Action.LEFT, Action.RIGHT, Action.UP, Action.DOWN:
+			return true
+		_:
+			return false
+
 static func is_interaction(action_: Action) -> bool:
 	match action_:
 		Action.INTERACT, Action.INTERACT_REPEATEDLY:
@@ -616,7 +647,44 @@ func get_state() -> State:
 	
 	for i in range(next_action, get_active_actions().size()):
 		var action := get_active_actions()[i]
-		if pawn.is_action_legal(pawn.tile, action):
-			return State.ACTING if pawn.is_action_executable(pawn.tile, action) else State.WAITING_FOR_ACTION_TO_BE_EXECUTABLE
+		if is_action_legal(pawn.tile, action):
+			return State.ACTING if is_action_executable(pawn.tile, action) else State.WAITING_FOR_ACTION_TO_BE_EXECUTABLE
 	
 	return State.OUT_OF_ACTIONS
+
+func is_action_legal(from_tile: MapTile, entry: ScheduleEntryData) -> bool:
+	if is_basic_move_action(entry.action):
+		return get_next_target_tile(from_tile, entry).is_traverisble()
+	elif entry.action == Action.PATHFIND:
+		var target_tile := map.get_tile(entry.target_tile, from_tile.map_data)
+		return map.has_path_between(from_tile, target_tile)
+	elif is_interaction(entry.action):
+		if not from_tile.is_interactible():
+			return false
+		var inventory := map.inventory
+		if not inventory.can_get_more_of_item(from_tile.interaction_item_produced):
+			return false
+	
+	return true
+
+func is_action_executable(from_tile: MapTile, entry: ScheduleEntryData) -> bool:
+	if not is_action_legal(from_tile, entry):
+		return false
+
+	if is_interaction(entry.action):
+		var item_count = from_tile.calc_interaction_item_count()
+		if map.inventory.get_item_count(from_tile.interaction_item) < item_count:
+			return false
+
+	if is_move_action(entry.action):
+		var target_tile: MapTile = get_next_target_tile(from_tile, entry)
+		if !map.inventory.has_item(target_tile.enter_item_cost):
+			return false
+
+	if entry.action == Schedule.Action.SYNC:
+		return false # Handled by the pawn manager
+
+	return true
+
+func _on_tile_replaced(old_tile: MapTile, _new_tile: MapTile) -> void:
+	map_datas[old_tile.map_data.index].invalidate_cached_paths(map, old_tile.map_data, next_action)
