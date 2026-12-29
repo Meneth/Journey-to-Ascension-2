@@ -161,10 +161,15 @@ func _add_best_path_tooltip() -> void:
 		return
 	
 	var cost_per_pawn: int = ceil(float(path.total_cost) / path.num_pawns_available)
-	var remaining_energy = main.max_energy - cost_per_pawn
+	var remaining_energy := main.max_energy - cost_per_pawn
 	_add_blank_line()
 	if main.play_area.pawn_manager.pawn_count == 1:
 		_add_paragraph("Stored path gets to this tile with %d energy remaining" % remaining_energy)
 	else:
 		_add_paragraph("Stored path gets %d Pawns to this tile with %d energy remaining" % [path.num_pawns, remaining_energy])
+	
+	var total_remaining_energy := remaining_energy * path.num_pawns
+	if total_remaining_energy > tile.calc_interaction_cost():
+		_add_paragraph("Rerunning this path should let you Interact with the Rip in Time at least once more")
+	
 	_add_paragraph("You can load that path by selecting the path then using the 'Load best path to tile' button")
