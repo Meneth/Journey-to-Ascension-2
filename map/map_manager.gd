@@ -66,6 +66,9 @@ class StoredSchedules:
 
 	func get_level_count() -> int:
 		return schedules[0].map_datas.size()
+	
+	func calc_energy_used() -> int:
+		return ceil(float(total_cost) / num_pawns_available)
 
 	func to_json_data() -> Dictionary:
 		var serialized_schedules: Array[Dictionary] = []
@@ -203,11 +206,7 @@ func assign_tile_datas(map_data: MapData) -> void:
 		uncover_tile(get_tile(tile, map_data))
 
 func assign_tile_data(tile: MapTile, map_data: MapData) -> void:
-	tile.tile_pos = map_data.tiles.local_to_map(tile.position)
-	tile.visible = false
-	tile.map_manager = self
-	tile.interaction_count = map_data.tile_interact_counts.get(tile.tile_pos, 0)
-	tile.map_data = map_data
+	tile.setup(map_data.tiles.local_to_map(tile.position), self, map_data)
 	var cost := tile.calc_enter_cost()
 	if tile.is_combat() or tile.has_item_enter_cost():
 		# We can't make the point solid as it'll break destination prediction
@@ -439,6 +438,15 @@ func go_to_next_map():
 
 func get_best_schedules_to_tile(tile: MapTile) -> StoredSchedules:
 	return tile.map_data.best_tile_paths.get(tile.tile_pos, null)
+
+func can_repeat_tile_interaction_on_best_path(tile: MapTile) -> bool:
+	var path := get_best_schedules_to_tile(tile)
+	if not path:
+		return false
+
+	var remaining_energy := play_area.main.max_energy - path.calc_energy_used()
+	var total_remaining_energy := remaining_energy * path.num_pawns
+	return total_remaining_energy >= tile.calc_interaction_cost()
 
 func _try_store_best_mana_path(tile: MapTile, add_tick_to_cost: bool):
 	if tile.type != MapTile.TileType.MANA_CRYSTAL:

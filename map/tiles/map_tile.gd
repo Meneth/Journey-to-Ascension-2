@@ -68,6 +68,16 @@ func _ready() -> void:
 	mouse_entered.connect(_on_mouse_entered)
 	mouse_exited.connect(_on_mouse_exited)
 
+func setup(tile_pos_: Vector2i, map_manager_: MapManager, map_data_: MapManager.MapData) -> void:
+	tile_pos = tile_pos_
+	map_manager = map_manager_
+	map_data = map_data_
+	visible = false
+	interaction_count =  map_data.tile_interact_counts.get(tile_pos, 0)
+
+	if type == TileType.MANA_CRYSTAL:
+		$ColorRect/Repeat.visible = map_manager.can_repeat_tile_interaction_on_best_path(self)
+
 func is_traverisble() -> bool:
 	return enter_cost > 0
 

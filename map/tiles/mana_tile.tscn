@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://df2ojue2r3kr7"]
 
 [ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_2nk0k"]
+[ext_resource type="Texture2D" uid="uid://blsu81gext51r" path="res://icons/repeat.png" id="2_i3ocg"]
 
 [node name="ManaTile" unique_id=2005301643 instance=ExtResource("1_2nk0k")]
 display_name = "Rip in Time"
@@ -13,3 +14,17 @@ interaction_log_entry = 3
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(0.23921569, 0.41568628, 1, 1)
+
+[node name="Repeat" type="TextureRect" parent="ColorRect" index="0" unique_id=1957125614]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_i3ocg")
