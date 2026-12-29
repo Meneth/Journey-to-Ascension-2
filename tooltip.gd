@@ -157,7 +157,7 @@ class PermanentBoostGenerator extends TooltipGenerator:
 				_add_paragraph("%d Starting Energy gained" % gain)
 			PermanentBoost.Boost.MAGICAL_AMULET:
 				var gain: float = main.energy_granted_mult - 1.0
-				_add_paragraph("+%d%% Energy gained from Meditation" % (gain * 100))
+				_add_paragraph("+%d%% Energy gained from Meditation" % round(gain * 100))
 
 class EnergyGenerator extends TooltipGenerator:
 	func generate_tooltip() -> void:

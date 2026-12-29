@@ -80,7 +80,7 @@ func _can_sync_be_executed() -> bool:
 		if pawn.schedule.get_next_action().action != Schedule.Action.SYNC:
 			return false
 	
-	return true
+	return pawns.any(func(pawn): return pawn.is_alive())
 
 func _handle_sync_actions() -> void:
 	if not _can_sync_be_executed():
@@ -121,7 +121,7 @@ func is_any_pawn_acting() -> bool:
 	
 	for pawn in pawns:
 		var state := pawn.get_state()
-		if state != Pawn.State.WAITING:
+		if state != Pawn.State.WAITING and state != Pawn.State.DEAD:
 			return true # We can't *all* be waiting
 
 	return false

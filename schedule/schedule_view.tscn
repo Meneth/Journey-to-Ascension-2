@@ -81,4 +81,5 @@ layout_mode = 2
 [node name="InputIndicator" type="ColorRect" parent="PanelContainer/Schedule" unique_id=1858002658]
 custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
+mouse_filter = 1
 color = Color(0, 0, 0, 1)

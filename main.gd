@@ -262,7 +262,7 @@ func _on_tile_interacted_with(tile: MapTile) -> void:
 		var interaction_mult := 1 + extra_items
 		energy_granted_mult += magic_amulet_strength * interaction_mult
 
-	remaining_energy += floor(tile.energy_granted * energy_granted_mult)
+	remaining_energy += round(tile.energy_granted * energy_granted_mult)
 	update_energy_bar()
 	inventory.use_item(tile.interaction_item, item_cost)
 	inventory.add_item(tile.interaction_item_produced, 1)
