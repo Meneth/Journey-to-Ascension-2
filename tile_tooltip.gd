@@ -137,7 +137,7 @@ func _add_pathfinding_tooltip() -> void:
 	var map := main.play_area.map
 
 	for pawn_ in main.play_area.pawn_manager.pawns:
-		var path_cost := map.calc_path_cost(pawn_.tile, tile)
+		var path_cost := map.find_path_cost(pawn_.tile, tile)
 		
 		if path_cost <= 0:
 			continue
@@ -150,7 +150,7 @@ func _add_pathfinding_tooltip() -> void:
 
 	var selected_tile := main.play_area.selected_tile
 	if selected_tile:
-		var path_cost := map.calc_path_cost(selected_tile, tile)
+		var path_cost := map.find_path_cost(selected_tile, tile)
 		if path_cost > 0:
 			if not found_pawn_path:
 				found_pawn_path = true

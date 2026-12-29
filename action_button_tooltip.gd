@@ -147,7 +147,7 @@ func _generate_pathfinding_tooltip() -> void:
 				_add_blank_line()
 			
 			var pawn := schedule.pawn_sprite.pawn
-			var path_cost := map.calc_path_cost(pawn.tile, tile)
+			var path_cost := map.find_path_cost(pawn.tile, tile)
 			if path_cost > 0:
 				_add_paragraph("Energy needed for %s to get here: %d" % [pawn.get_tooltip_name(), path_cost])
 			else:

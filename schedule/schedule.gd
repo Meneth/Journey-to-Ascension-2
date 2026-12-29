@@ -112,8 +112,12 @@ class MapData:
 			if entry._cached_path.is_empty():
 				continue
 			
-			var tile := map.get_tile(entry._cached_path[0], map_data)
-			entry.cache_path(tile, map)
+			var start := map.get_tile(entry._cached_path[0], map_data)
+			var end := map.get_tile(entry.target_tile, map_data)
+			var old_cost = map.calc_path_cost(entry._cached_path, start.map_data)
+			var new_cost = map.find_path_cost(start, end)
+			if (old_cost != new_cost):
+				entry.cache_path(start, map)
 
 var map_datas: Array[MapData] = []
 var next_action: int = 0
