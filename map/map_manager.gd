@@ -209,7 +209,7 @@ func assign_tile_data(tile: MapTile, map_data: MapData) -> void:
 	tile.interaction_count = map_data.tile_interact_counts.get(tile.tile_pos, 0)
 	tile.map_data = map_data
 	var cost := tile.calc_enter_cost()
-	if tile.is_combat():
+	if tile.is_combat() or tile.has_item_enter_cost():
 		# We can't make the point solid as it'll break destination prediction
 		# So we just make it a last resort instead
 		cost += 1000000
@@ -407,6 +407,8 @@ func calc_path_cost(tile_a: MapTile, tile_b: MapTile) -> int:
 		var tile := get_tile(tile_id, tile_b.map_data)
 		path_cost += tile.calc_enter_cost()
 		if tile.is_combat():
+			return 0
+		if tile.has_item_enter_cost() and tile.tile_pos != path[-1]:
 			return 0
 	
 	return path_cost

@@ -74,6 +74,9 @@ func is_traverisble() -> bool:
 func is_combat() -> bool:
 	return strength > 0
 
+func has_item_enter_cost() -> bool:
+	return enter_item_cost != Inventory.Item.NONE
+
 func calc_enter_cost() -> int:
 	return enter_cost
 	

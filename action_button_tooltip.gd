@@ -131,7 +131,7 @@ func _generate_pathfinding_tooltip() -> void:
 	if action_button.disabled:
 		_add_paragraph("Disabled - No traversible tile selected")
 		_add_blank_line()
-	_add_paragraph("Will only ever pathfind into combat if that's the only possible path")
+	_add_paragraph("Will only ever pathfind into combat or a tile that costs Items to enter if that's the only possible path")
 	_add_paragraph("Note that the on-map pathfinding preview does not account for map changes that have yet to happen; it's whatever would be the fastest path right now")
 
 	var found_pawn_path = false
