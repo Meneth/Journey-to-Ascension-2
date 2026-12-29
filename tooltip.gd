@@ -236,12 +236,14 @@ func _update_position() -> void:
 	var too_close_to_right_edge := rect.end.x + margin + size.x > viewport_rect.size.x
 	var too_close_to_left_edge := rect.position.x - margin - size.x < 0
 	var too_close_to_bottom := rect.position.y + margin + size.y > viewport_rect.size.y
+	var too_close_to_top := rect.end.y - margin - size.y < 0
 	var place_vertically := too_close_to_right_edge and too_close_to_left_edge
 	var place_above := place_vertically and too_close_to_bottom
 	var place_below := place_vertically and not too_close_to_bottom
 	var place_left := not place_vertically and too_close_to_right_edge
 	var place_right := not place_vertically and not too_close_to_right_edge
-	var shift_up := not place_vertically and too_close_to_bottom
+	var place_fully_right := not place_vertically and too_close_to_bottom and too_close_to_top
+	var shift_up := not place_vertically and too_close_to_bottom and not place_fully_right
 
 	if place_above:
 		global_position.y -= size.y + margin
@@ -249,6 +251,9 @@ func _update_position() -> void:
 		global_position.y += rect.size.y + margin
 	elif place_left:
 		global_position.x -= size.x + margin
+	elif place_fully_right:
+		global_position.y = 0
+		global_position.x += rect.size.x + margin
 	else:
 		assert(place_right)
 		global_position.x += rect.size.x + margin
