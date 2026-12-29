@@ -497,7 +497,9 @@ func _try_store_portal_path() -> void:
 		map_data.best_portal_paths.push_back(path)
 
 func _should_keep_path(path: StoredSchedules, other_path: StoredSchedules) -> bool:
-	if path.total_cost < other_path.total_cost:
+	var cost := float(path.total_cost) / path.num_pawns_available
+	var other_cost := float(other_path.total_cost) / other_path.num_pawns_available
+	if cost < other_cost:
 		return true
 	for item in path.items.keys():
 		if path.items[item] > other_path.items.get(item, 0):

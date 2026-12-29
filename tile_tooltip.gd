@@ -117,7 +117,7 @@ func _add_interaction_rewards_tooltip() -> void:
 			lines.append("Takes you to the next map")
 
 	if tile.energy_granted > 0:
-		lines.append("Increases Energy by %d" % ceil(tile.energy_granted * main.energy_granted_mult))
+		lines.append("Increases Energy by %d" % floor(tile.energy_granted * main.energy_granted_mult))
 	if tile.healing > 0:
 		lines.append("Heals %d every tick" % tile.healing)
 

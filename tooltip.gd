@@ -134,7 +134,7 @@ class LevelPathGenerator extends TooltipGenerator:
 		_add_paragraph("Click to load")
 
 		if path.num_pawns_available < main.play_area.pawn_manager.pawn_count:
-			_add_paragraph("Path was recorded with %d Pawns. Re-running it will likely lower its cost")
+			_add_paragraph("Path was recorded with %d Pawns. Re-running it will likely lower its cost" % path.num_pawns_available )
 
 		if not path.items.is_empty():
 			_add_blank_line()
@@ -235,7 +235,7 @@ func _update_position() -> void:
 
 	var too_close_to_right_edge := rect.end.x + margin + size.x > viewport_rect.size.x
 	var too_close_to_left_edge := rect.position.x - margin - size.x < 0
-	var too_close_to_bottom := rect.end.y + margin + size.y > viewport_rect.size.y
+	var too_close_to_bottom := rect.position.y + margin + size.y > viewport_rect.size.y
 	var place_vertically := too_close_to_right_edge and too_close_to_left_edge
 	var place_above := place_vertically and too_close_to_bottom
 	var place_below := place_vertically and not too_close_to_bottom

@@ -5,7 +5,7 @@
 [node name="ManaTile" unique_id=2005301643 instance=ExtResource("1_2nk0k")]
 display_name = "Rip in Time"
 description = "A tear in the fabric of time itself. Mend it to extend the time loop"
-enter_cost = 10
+enter_cost = 5
 type = 1
 interaction_cost = 50
 interaction_cost_exponent = 1.25
