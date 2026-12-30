@@ -26,6 +26,7 @@
 [ext_resource type="PackedScene" uid="uid://cpdvy2fr4j6ou" path="res://map/tiles/portal_end_of_game.tscn" id="19_swrad"]
 [ext_resource type="PackedScene" uid="uid://dvjw4x2x1khiu" path="res://map/tiles/ravine.tscn" id="20_rqht6"]
 [ext_resource type="PackedScene" uid="uid://dm0fv85ol7qmb" path="res://map/tiles/door_2.tscn" id="21_jv16s"]
+[ext_resource type="PackedScene" uid="uid://yckrkao8r18" path="res://map/tiles/debug_tile.tscn" id="27_p05us"]
 
 [sub_resource type="TileSetScenesCollectionSource" id="TileSetScenesCollectionSource_sfcdl"]
 scenes/1/scene = ExtResource("1_osa4i")
@@ -59,6 +60,13 @@ scenes/26/scene = ExtResource("19_swrad")
 tile_size = Vector2i(128, 128)
 sources/0 = SubResource("TileSetScenesCollectionSource_sfcdl")
 
+[sub_resource type="TileSetScenesCollectionSource" id="TileSetScenesCollectionSource_csogj"]
+scenes/1/scene = ExtResource("27_p05us")
+
+[sub_resource type="TileSet" id="TileSet_y0frp"]
+tile_size = Vector2i(128, 128)
+sources/0 = SubResource("TileSetScenesCollectionSource_csogj")
+
 [node name="Map" type="Control" unique_id=888292794]
 layout_mode = 3
 anchors_preset = 15
@@ -79,3 +87,8 @@ offset_top = 157.0
 offset_right = 857.0
 offset_bottom = 213.0
 color = Color(0.35370448, 0.7206657, 1, 1)
+
+[node name="RevealedTiles" type="TileMapLayer" parent="." unique_id=292374968]
+visible = false
+tile_map_data = PackedByteArray("AAAFAAAAAAAAAAAAAQAGAAAAAAAAAAAAAQAGAAEAAAAAAAAAAQAGAAIAAAAAAAAAAQAFAAEAAAAAAAAAAQAFAAIAAAAAAAAAAQAHAAIAAAAAAAAAAQAHAAEAAAAAAAAAAQAHAAAAAAAAAAAAAQAIAAAAAAAAAAAAAQAIAAEAAAAAAAAAAQAIAAIAAAAAAAAAAQAJAAIAAAAAAAAAAQAJAAEAAAAAAAAAAQAJAAAAAAAAAAAAAQAJAP//AAAAAAAAAQAIAP//AAAAAAAAAQAHAP//AAAAAAAAAQAGAP//AAAAAAAAAQAFAP//AAAAAAAAAQAKAP//AAAAAAAAAQAKAAAAAAAAAAAAAQAKAAEAAAAAAAAAAQAKAAIAAAAAAAAAAQAIAP7/AAAAAAAAAQAJAP7/AAAAAAAAAQAKAP7/AAAAAAAAAQA=")
+tile_set = SubResource("TileSet_y0frp")

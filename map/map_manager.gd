@@ -282,7 +282,11 @@ func _reload_maps() -> void:
 		setup_astar_grid(map_data)
 		assign_tile_datas(map_data)
 		map_data.spawn_location = get_tile_from_local_pos(spawn.position, map_data)
-		uncover_tiles_around(map_data.spawn_location, false) # After assign_tile_data as we don't have tile_pos yet
+		var revealed_tiles := fresh_map.get_node("RevealedTiles") as TileMapLayer
+		for tile_id in revealed_tiles.get_used_cells():
+			var tile := get_tile(tile_id, map_data)
+			uncover_tile(tile) # After assign_tile_data as we don't have tile_pos until then
+		revealed_tiles.queue_free()
 	
 	set_viewed_map(viewed_map)
 

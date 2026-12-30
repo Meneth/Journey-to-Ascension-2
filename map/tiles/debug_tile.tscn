@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://yckrkao8r18"]
+
+[node name="TextureRect" type="ColorRect" unique_id=1041184020]
+custom_minimum_size = Vector2(128, 128)
+offset_left = -64.0
+offset_top = -64.0
+offset_right = 64.0
+offset_bottom = 64.0
+color = Color(0.896353, 0.8867024, 2.3102762e-06, 0.5019608)
