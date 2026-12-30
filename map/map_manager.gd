@@ -115,7 +115,7 @@ signal replaced_tile(old_tile: MapTile, new_tile: MapTile)
 signal went_to_next_map()
 signal active_map_set()
 signal viewed_map_set(old_map: int)
-signal portal_path_deleted()
+signal portal_paths_updated()
 
 var play_area: PlayArea = null
 var inventory: Inventory = null
@@ -521,6 +521,9 @@ func _try_store_portal_path() -> void:
 	
 	if add_path:
 		map_data.best_portal_paths.push_back(path)
+	
+	_sort_paths()
+	portal_paths_updated.emit()
 
 func _should_keep_path(path: StoredSchedules, other_path: StoredSchedules) -> bool:
 	var cost := float(path.total_cost) / path.num_pawns_available
@@ -540,11 +543,22 @@ func _remove_portal_paths_worse_than(path: StoredSchedules) -> void:
 			return _should_keep_path(other_path, path)
 	)
 
+static func _should_path_sort_before(path: StoredSchedules, other_path: StoredSchedules) -> bool:
+	for item in Inventory.Item.values():
+		if path.items.get(item, 0) != other_path.items.get(item, 0):
+			return path.items.get(item, 0) > other_path.items.get(item, 0)
+	
+	return false
+
+func _sort_paths() -> void:
+	var map_data = get_active_map_data()
+	map_data.best_portal_paths.sort_custom(_should_path_sort_before)
+
 func delete_portal_path(path: StoredSchedules) -> void:
 	var map_data := map_datas[path.get_level_count() - 1]
 	assert(map_data.best_portal_paths.has(path))
 	map_data.best_portal_paths.erase(path)
-	portal_path_deleted.emit(path)
+	portal_paths_updated.emit()
 
 func get_map_data(index: int) -> MapData:
 	return map_datas[index]
@@ -599,5 +613,6 @@ func from_json_data(data: Dictionary) -> void:
 	for i in range(map_datas.size(), MapManager.MAPS.size()):
 		map_datas.push_back(MapData.new())
 
+	_sort_paths()
 	_reload_maps()
 	set_viewed_map(viewed_map)

@@ -30,7 +30,7 @@ func _ready() -> void:
 	tooltip.top_level = true
 	tooltip.visible = false
 	button.mouse_entered.connect(_on_mouse_entered_button)
-	map.portal_path_deleted.connect(_on_path_deleted)
+	map.portal_paths_updated.connect(_on_paths_changed)
 	_on_viewed_map_set(-1)
 
 func setup(map_data_: MapManager.MapData, map_: MapManager) -> void:
@@ -70,8 +70,5 @@ func _on_mouse_entered_button() -> void:
 	tooltip.global_position = button.global_position
 	tooltip.global_position.y += button.size.y
 
-func _on_path_deleted(path: MapManager.StoredSchedules) -> void:
-	if path.get_level_count() != (map_data.index + 1):
-		return
-	
+func _on_paths_changed() -> void:
 	setup(map_data, map)
