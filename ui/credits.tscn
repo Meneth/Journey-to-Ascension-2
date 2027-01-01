@@ -1,0 +1,124 @@
+[gd_scene format=3 uid="uid://c01wf1442qfyr"]
+
+[ext_resource type="PackedScene" uid="uid://b21co8mvv6w2e" path="res://ui/action_button.tscn" id="1_42u7w"]
+[ext_resource type="Script" uid="uid://yur807klt0gi" path="res://ui/credits.gd" id="1_74u3g"]
+[ext_resource type="Texture2D" uid="uid://wywilpmw5oxj" path="res://icons/close.png" id="2_d0gn6"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wyfq4"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.101960786, 0.101960786, 0.101960786, 0)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4yblc"]
+content_margin_left = 5.0
+content_margin_top = 5.0
+content_margin_right = 5.0
+content_margin_bottom = 5.0
+bg_color = Color(0.5176471, 0.5176471, 0.5176471, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jdvki"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.2231029, 0.2231029, 0.22310287, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_42u7w"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[node name="Credits" type="Panel" unique_id=1366011200 node_paths=PackedStringArray("label", "close_button")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 1.0
+offset_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_wyfq4")
+script = ExtResource("1_74u3g")
+label = NodePath("Panel/VBoxContainer/RichTextLabel")
+close_button = NodePath("Panel/VBoxContainer/Panel/Close Button")
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=2023642022]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -232.5
+offset_right = 250.0
+offset_bottom = 232.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_4yblc")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel" unique_id=1182963861]
+layout_mode = 2
+
+[node name="Panel" type="PanelContainer" parent="Panel/VBoxContainer" unique_id=1718988144]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_jdvki")
+
+[node name="Label" type="Label" parent="Panel/VBoxContainer/Panel" unique_id=824695169]
+layout_mode = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 32
+text = "Credits"
+horizontal_alignment = 1
+
+[node name="Close Button" parent="Panel/VBoxContainer/Panel" unique_id=1932456677 instance=ExtResource("1_42u7w")]
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_styles/normal = SubResource("StyleBoxFlat_42u7w")
+icon = ExtResource("2_d0gn6")
+action = 23
+
+[node name="RichTextLabel" type="RichTextLabel" parent="Panel/VBoxContainer" unique_id=1666732225]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+bbcode_enabled = true
+text = "Game created by Magne 'Meneth' Skjæran
+Sequel to [url=https://galaxy.click/play/738]Journey to Ascension[/url]
+
+Inspired by [url=https://store.steampowered.com/app/1814010/Stuck_In_Time/]Stuck in Time[/url] and [url=https://nucaranlaeg.github.io/incremental/CavernousII/]Cavernous 2[/url]
+
+Icon credits:
+[ul] Most icons by [url=https://www.flaticon.com/authors/ilham-fitrotul-hayat]Ilham Fitrotul Hayat[/url] from [url=https://www.flaticon.com]www.flaticon.com[/url][/ul]
+[ul] Spear, Mana, and Credits icons by [url=https://www.flaticon.com/authors/magnific]Magnific[/url] from [url=https://www.flaticon.com]www.flaticon.com[/url][/ul]
+[ul] Hourglass icon by [url=https://www.flaticon.com/authors/tanah-basah]Tanah Bash[/url] from [url=https://www.flaticon.com]www.flaticon.com[/url][/ul]
+[ul] Lumber icon by [url=https://www.flaticon.com/authors/those-icons]Those Icons[/url] from [url=https://www.flaticon.com]www.flaticon.com[/url][/ul]
+[ul] Planks icon by [url=https://www.flaticon.com/authors/fatihicon]fatihicon[/url] from [url=https://www.flaticon.com]www.flaticon.com[/url][/ul]
+[ul] Path icon by [url=https://www.flaticon.com/authors/mike-zuidgeest]Mike Zuidgeest[/url] from [url=https://www.flaticon.com]www.flaticon.com[/url][/ul]
+[ul] Erase icon by [url=https://www.flaticon.com/authors/any-icon]Any Icon[/url] from [url=https://www.flaticon.com]www.flaticon.com[/url][/ul]
+[ul] Shield icon by [url=https://www.flaticon.com/authors/maniprasanth]Maniprasanth[/url] from [url=https://www.flaticon.com]www.flaticon.com[/url][/ul]
+[ul] Infinity icon by [url=https://www.flaticon.com/authors/iconographics]iconographics[/url] from [url=https://www.flaticon.com]www.flaticon.com[/url][/ul]
+[ul] Repeat icon by [url=https://www.flaticon.com/authors/amazona-adorada]Amazona Adorada[/url] from [url=https://www.flaticon.com]www.flaticon.com[/url][/ul]"

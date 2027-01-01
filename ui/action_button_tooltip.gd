@@ -32,6 +32,8 @@ const ACTION_HEADERS := {
 	UiAction.TRIGGER_PAUSE: "Pause Action",
 	UiAction.ESC_MENU: "Open Pause Menu",
 	UiAction.CLOSE_ESC_MENU: "Close Pause Menu",
+	UiAction.CREDITS: "Open Credits",
+	UiAction.CLOSE_CREDITS: "Close Credits",
 }
 
 func _init(entry: ActionButton):

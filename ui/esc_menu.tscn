@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://gknt4i6ylgdd" path="res://icons/load.png" id="3_kjw2m"]
 [ext_resource type="Texture2D" uid="uid://dk8v22d883kwm" path="res://icons/save_clear.png" id="4_ateoh"]
 [ext_resource type="Texture2D" uid="uid://dekpxaffiaa3t" path="res://icons/wait_when_done.png" id="6_kjw2m"]
+[ext_resource type="Texture2D" uid="uid://exqsuktojp2e" path="res://icons/credits.png" id="7_hqvje"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4yblc"]
 content_margin_left = 5.0
@@ -31,7 +32,7 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 corner_detail = 5
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ateoh"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_p3af2"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
@@ -43,7 +44,7 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 corner_detail = 5
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ypum2"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ijb2y"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
@@ -57,7 +58,7 @@ corner_detail = 5
 
 [sub_resource type="Shortcut" id="Shortcut_315ya"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_n0hiu"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4thvn"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
@@ -71,7 +72,7 @@ corner_detail = 5
 
 [sub_resource type="Shortcut" id="Shortcut_hefmr"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_spqsq"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1nmo6"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
@@ -83,7 +84,19 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 corner_detail = 5
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_315ya"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_f0mqi"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.1, 0.1, 0.1, 0.6)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oovtc"]
 content_margin_left = 4.0
 content_margin_top = 4.0
 content_margin_right = 4.0
@@ -134,13 +147,13 @@ horizontal_alignment = 1
 [node name="Close Button" parent="Panel/VBoxContainer/Panel" unique_id=1932456677 instance=ExtResource("1_3jj7u")]
 layout_mode = 2
 size_flags_horizontal = 8
-theme_override_styles/normal = SubResource("StyleBoxFlat_ateoh")
+theme_override_styles/normal = SubResource("StyleBoxFlat_p3af2")
 icon = ExtResource("2_kjw2m")
 action = 23
 
 [node name="Save" parent="Panel/VBoxContainer" unique_id=1655182965 instance=ExtResource("1_3jj7u")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_ypum2")
+theme_override_styles/normal = SubResource("StyleBoxFlat_ijb2y")
 shortcut = SubResource("Shortcut_315ya")
 shortcut_feedback = false
 icon = ExtResource("2_jdvki")
@@ -161,7 +174,7 @@ vertical_alignment = 1
 
 [node name="Load" parent="Panel/VBoxContainer" unique_id=1749300059 instance=ExtResource("1_3jj7u")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_n0hiu")
+theme_override_styles/normal = SubResource("StyleBoxFlat_4thvn")
 shortcut = SubResource("Shortcut_hefmr")
 shortcut_feedback = false
 icon = ExtResource("3_kjw2m")
@@ -182,7 +195,7 @@ vertical_alignment = 1
 
 [node name="Clear Save" parent="Panel/VBoxContainer" unique_id=684645560 instance=ExtResource("1_3jj7u")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_spqsq")
+theme_override_styles/normal = SubResource("StyleBoxFlat_1nmo6")
 shortcut = SubResource("Shortcut_hefmr")
 shortcut_feedback = false
 icon = ExtResource("4_ateoh")
@@ -203,7 +216,7 @@ vertical_alignment = 1
 
 [node name="Pause on Loop" parent="Panel/VBoxContainer" unique_id=662320352 instance=ExtResource("1_3jj7u")]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_315ya")
+theme_override_styles/normal = SubResource("StyleBoxFlat_f0mqi")
 shortcut = SubResource("Shortcut_hefmr")
 shortcut_feedback = false
 icon = ExtResource("6_kjw2m")
@@ -219,5 +232,26 @@ grow_vertical = 2
 theme_override_colors/font_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 32
 text = "Pause on Loop"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Credits" parent="Panel/VBoxContainer" unique_id=911932891 instance=ExtResource("1_3jj7u")]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_oovtc")
+shortcut = SubResource("Shortcut_hefmr")
+shortcut_feedback = false
+icon = ExtResource("7_hqvje")
+action = 25
+
+[node name="Label" type="Label" parent="Panel/VBoxContainer/Credits" unique_id=1663249649]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0, 0, 0, 1)
+theme_override_font_sizes/font_size = 32
+text = "Credits"
 horizontal_alignment = 1
 vertical_alignment = 1

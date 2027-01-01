@@ -35,6 +35,7 @@ const UiAction = ActionButton.UiAction
 @export var wait_when_done_action: ActionButton
 @export var play_area_container: SubViewportContainer
 @export var esc_menu: Panel
+@export var credits: Panel
 @export var toast: Toast
 @export var tutorial: Tutorial
 @export_group("Tutorial Highlight Nodes")
@@ -314,6 +315,8 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 			show_toast("Save cleared")
 		UiAction.ESC_MENU, UiAction.CLOSE_ESC_MENU:
 			esc_menu.visible = not esc_menu.visible
+		UiAction.CREDITS, UiAction.CLEAR_SCHEDULE:
+			credits.visible = not credits.visible
 		UiAction.PAUSE_AT_END_OF_LOOP:
 			ticking.pause_at_end_of_loop = not ticking.pause_at_end_of_loop
 

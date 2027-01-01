@@ -29,6 +29,8 @@ enum UiAction {
 	ESC_MENU,
 	CLOSE_ESC_MENU,
 	PAUSE_AT_END_OF_LOOP,
+	CREDITS,
+	CLOSE_CREDITS,
 	NONE
 }
 
@@ -56,6 +58,7 @@ const EVENTS : Dictionary[UiAction, String] = {
 	UiAction.WAIT_WHEN_DONE: "wait_when_done",
 	UiAction.ESC_MENU: "esc_menu",
 	UiAction.CLOSE_ESC_MENU: "esc_menu",
+	UiAction.CLOSE_CREDITS: "esc_menu",
 }
 
 const ALLOW_REPEAT := {
@@ -86,6 +89,8 @@ const ICONS := {
 	UiAction.CLEAR_SCHEDULE: preload("res://icons/clear_schedule.png"),
 	UiAction.ESC_MENU: preload("res://icons/esc_menu.png"),
 	UiAction.CLOSE_ESC_MENU: preload("res://icons/close.png"),
+	UiAction.CREDITS: preload("res://icons/credits.png"),
+	UiAction.CLOSE_CREDITS: preload("res://icons/close.png"),
 }
 
 const LABELS := {
