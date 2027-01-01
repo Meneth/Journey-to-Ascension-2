@@ -35,6 +35,7 @@ const UiAction = ActionButton.UiAction
 @export var play_area_container: SubViewportContainer
 @export var esc_menu: Panel
 @export var toast: Toast
+@export var tutorial: Tutorial
 @export_group("Constants")
 @export var mana_crystal_energy_amount: int
 @export var magic_amulet_strength: float
@@ -121,6 +122,7 @@ func finish_game_startup():
 	wait_when_done_action.visible = false
 	_setup_level_tabs()
 	_rebuild_permanent_boosts()
+	tutorial.trigger_lesson(Tutorial.Lesson.INTRO)
 
 	play_area.finish_game_startup()
 	load_game(SAVE_NAME)
@@ -378,6 +380,7 @@ func to_json_data() -> Dictionary:
 		"energy_granted_mult": energy_granted_mult,
 		"inventory": inventory.to_json_data(),
 		"play_area": play_area.to_json_data(),
+		"tutorial": tutorial.to_json_data(),
 	}
 
 	return dict
@@ -392,6 +395,8 @@ func from_json_data(data: Dictionary) -> void:
 	default_from_json_data(ticking, data["ticking"])
 	inventory.from_json_data(data["inventory"])
 	play_area.from_json_data(data["play_area"])
+	if data.has("tutorial"):
+		tutorial.from_json_data(data["tutorial"])
 	max_energy = data["max_energy"]
 	remaining_energy = data["remaining_energy"]
 	energy_granted_mult = data.get("energy_granted_mult", 1.0)

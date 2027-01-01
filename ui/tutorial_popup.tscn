@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://crbnyb4tonbl7"]
+
+[ext_resource type="Script" uid="uid://b70qpacbrheqg" path="res://ui/tutorial.gd" id="1_givj4"]
+[ext_resource type="Texture2D" uid="uid://wywilpmw5oxj" path="res://icons/close.png" id="1_p2cmy"]
+[ext_resource type="Script" uid="uid://d2nt0w1bp0yuf" path="res://generic_button.gd" id="1_rgi1k"]
+
+[node name="TutorialPopup" type="Control" unique_id=1928519227 node_paths=PackedStringArray("title", "text", "panel", "close_button")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_givj4")
+title = NodePath("PanelContainer/VBoxContainer/Title")
+text = NodePath("PanelContainer/VBoxContainer/Text")
+panel = NodePath("PanelContainer")
+close_button = NodePath("PanelContainer/GenericButton")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=129441870]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -202.0
+offset_right = 250.0
+offset_bottom = 202.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=864143004]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="PanelContainer/VBoxContainer" unique_id=1091993997]
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Lorem Ipsum"
+
+[node name="Text" type="Label" parent="PanelContainer/VBoxContainer" unique_id=30958681]
+custom_minimum_size = Vector2(500, 0)
+custom_maximum_size = Vector2(500, -1)
+layout_mode = 2
+text = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris bibendum, nisl vel semper gravida, risus ex interdum diam, et vulputate arcu nunc quis velit. Sed nec rutrum ex, vel scelerisque odio. Proin feugiat dolor eget lacinia blandit. Pellentesque ultrices enim eu ante auctor iaculis. Nullam lacinia velit et rutrum tincidunt. Maecenas at eros volutpat, pellentesque ipsum quis, aliquam lectus. Aliquam a sem placerat, rhoncus nunc cursus, sagittis neque. Donec orci nulla, efficitur a nulla finibus, blandit venenatis elit. Sed viverra fringilla libero sit amet mattis. Fusce bibendum ac enim at gravida. Praesent vehicula nulla eu neque vehicula, vitae rutrum ligula posuere. Etiam dapibus, nisl at accumsan varius, felis urna maximus urna, vel vulputate ante lorem in tortor. Nullam quis erat at turpis volutpat varius vitae in magna."
+autowrap_mode = 3
+
+[node name="GenericButton" type="Button" parent="PanelContainer" unique_id=916858137]
+custom_minimum_size = Vector2(48, 48)
+custom_maximum_size = Vector2(48, 48)
+layout_mode = 2
+size_flags_horizontal = 8
+size_flags_vertical = 0
+icon = ExtResource("1_p2cmy")
+expand_icon = true
+script = ExtResource("1_rgi1k")
+metadata/_custom_type_script = "uid://d2nt0w1bp0yuf"

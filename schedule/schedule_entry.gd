@@ -51,10 +51,10 @@ func _ready() -> void:
 
 func _update_icon() -> void:
 	var icon := get_node_or_null("Icon") as TextureRect
-	if icon and ICONS.has(data.action):
+	if data and icon and ICONS.has(data.action):
 		icon.texture = ICONS[data.action]
 
-	infinity_icon.visible = data.action == Action.INTERACT_REPEATEDLY
+	infinity_icon.visible = not data or data.action == Action.INTERACT_REPEATEDLY
 
 func _set_amount(new_amount: int) -> void:
 	amount = new_amount

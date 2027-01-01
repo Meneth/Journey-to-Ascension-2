@@ -92,7 +92,6 @@ func _l_cells(a: Vector2i, b: Vector2i, incoming_dir: Vector2i) -> Array[Vector2
 	var continues_x = false
 	if cost_x == cost_y:
 		var dir_x := signi(b.x - a.x)
-		var dir_y := signi(b.y - a.y)
 		continues_x = (dir_x != 0 and incoming_dir.x == dir_x) or (dir_x == 0 and incoming_dir.x != 0)
 
 	if continues_x or cost_x < cost_y:
