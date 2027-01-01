@@ -3,6 +3,7 @@ class_name Main
 
 extends Control
 
+const GAME_VERSION := "0.1"
 const BORDER_PLAY := Color.TRANSPARENT
 const BORDER_PAUSE := Color.ORANGE
 const BORDER_SCHEDULE_DONE := Color.BLUE
@@ -391,6 +392,7 @@ func _setup_level_tabs() -> void:
 
 func to_json_data() -> Dictionary:
 	var dict = {
+		"version": GAME_VERSION,
 		"ticking": ticking.to_json_data(),
 		"max_energy": max_energy,
 		"remaining_energy": remaining_energy,
