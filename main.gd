@@ -36,6 +36,8 @@ const UiAction = ActionButton.UiAction
 @export var esc_menu: Panel
 @export var toast: Toast
 @export var tutorial: Tutorial
+@export_group("Tutorial Highlight Nodes")
+@export var move_buttons: Container
 @export_group("Constants")
 @export var mana_crystal_energy_amount: int
 @export var magic_amulet_strength: float

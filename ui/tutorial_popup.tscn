@@ -16,6 +16,8 @@ title = NodePath("PanelContainer/VBoxContainer/Title")
 text = NodePath("PanelContainer/VBoxContainer/Text")
 panel = NodePath("PanelContainer")
 close_button = NodePath("PanelContainer/GenericButton")
+STROKE_COLOR = Color(0.6666667, 0, 0, 1)
+stroke_width = 5.0
 
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=129441870]
 layout_mode = 1
