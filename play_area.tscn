@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://cr4q7iin2ny65" path="res://play_area.gd" id="1_vkdyd"]
 [ext_resource type="PackedScene" uid="uid://d0xu4q01aby4a" path="res://pawn/pawn.tscn" id="2_vkdyd"]
 [ext_resource type="PackedScene" uid="uid://cyvoxloxtuo1g" path="res://map/map_manager.tscn" id="3_frxyd"]
-[ext_resource type="Script" uid="uid://bjiy5jknaq8oy" path="res://destination_indicator.gd" id="4_ffmjr"]
+[ext_resource type="Script" uid="uid://bjiy5jknaq8oy" path="res://map/destination_indicator.gd" id="4_ffmjr"]
 [ext_resource type="Script" uid="uid://7i2rrlbv6ehl" path="res://pawn/pawn_manager.gd" id="4_frxyd"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_frxyd"]

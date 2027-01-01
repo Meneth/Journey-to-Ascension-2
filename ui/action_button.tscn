@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b21co8mvv6w2e"]
 
 [ext_resource type="Texture2D" uid="uid://c40eb81xv12ar" path="res://icons/up.png" id="1_iievj"]
-[ext_resource type="Script" uid="uid://cqy3hfmgg7pqf" path="res://action_button.gd" id="2_iievj"]
+[ext_resource type="Script" uid="uid://cqy3hfmgg7pqf" path="res://ui/action_button.gd" id="2_iievj"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hae2l"]
 content_margin_left = 4.0

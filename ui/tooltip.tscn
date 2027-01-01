@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://blcdy3b0pv0hx"]
 
-[ext_resource type="Script" uid="uid://draemg5qaev7a" path="res://tooltip.gd" id="1_gwequ"]
+[ext_resource type="Script" uid="uid://draemg5qaev7a" path="res://ui/tooltip.gd" id="1_gwequ"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_gwequ"]
 content_margin_left = 4.0

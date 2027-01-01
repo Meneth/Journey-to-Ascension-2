@@ -7,14 +7,13 @@
 [ext_resource type="PackedScene" uid="uid://3x7jwtlg2b44" path="res://schedule/schedule_log_view.tscn" id="3_vivmo"]
 [ext_resource type="PackedScene" uid="uid://bspj1h31csnfb" path="res://level_ui/level_button.tscn" id="4_cegan"]
 [ext_resource type="PackedScene" uid="uid://dfuobcgcnco1t" path="res://inventory/permanent_boost.tscn" id="5_0odxb"]
-[ext_resource type="PackedScene" uid="uid://b21co8mvv6w2e" path="res://action_button.tscn" id="5_lquwl"]
+[ext_resource type="PackedScene" uid="uid://b21co8mvv6w2e" path="res://ui/action_button.tscn" id="5_lquwl"]
 [ext_resource type="Texture2D" uid="uid://bp32wakr28epr" path="res://icons/restart.png" id="5_vivmo"]
-[ext_resource type="Texture2D" uid="uid://4al5vxtulles" path="res://icons/unpause.png" id="5_yaehf"]
 [ext_resource type="Texture2D" uid="uid://c38e3wyrp70p3" path="res://icons/left.png" id="6_5vw27"]
 [ext_resource type="Texture2D" uid="uid://wpxi15bbjlun" path="res://icons/right.png" id="7_kek77"]
 [ext_resource type="Texture2D" uid="uid://dekpxaffiaa3t" path="res://icons/wait_when_done.png" id="7_yaehf"]
 [ext_resource type="Texture2D" uid="uid://de44kuvri838j" path="res://icons/interact.png" id="9_efxa6"]
-[ext_resource type="Script" uid="uid://d1xucchov6ejl" path="res://energy_bar.gd" id="10_a6jrf"]
+[ext_resource type="Script" uid="uid://d1xucchov6ejl" path="res://ui/energy_bar.gd" id="10_a6jrf"]
 [ext_resource type="Texture2D" uid="uid://csrv3l5hlwwv8" path="res://icons/down.png" id="11_vivmo"]
 [ext_resource type="Texture2D" uid="uid://x23qnqxvlx37" path="res://icons/esc_menu.png" id="11_xuqvo"]
 [ext_resource type="Texture2D" uid="uid://dfjhv8ymckine" path="res://icons/sync.png" id="11_ycdy4"]
@@ -24,9 +23,9 @@
 [ext_resource type="Texture2D" uid="uid://xuq40xthpnrt" path="res://icons/erase_next.png" id="18_getpj"]
 [ext_resource type="Texture2D" uid="uid://bp5m1bmsx4oha" path="res://icons/load_path.png" id="19_getpj"]
 [ext_resource type="Texture2D" uid="uid://dqpdb2075hstv" path="res://icons/clear_schedule.png" id="20_1u8w0"]
-[ext_resource type="PackedScene" uid="uid://blcdy3b0pv0hx" path="res://tooltip.tscn" id="26_lswn8"]
-[ext_resource type="PackedScene" uid="uid://qv7jlodojtgo" path="res://toast.tscn" id="27_a6jrf"]
-[ext_resource type="PackedScene" uid="uid://cxwajuciqfojc" path="res://esc_menu.tscn" id="28_qsp4k"]
+[ext_resource type="PackedScene" uid="uid://blcdy3b0pv0hx" path="res://ui/tooltip.tscn" id="26_lswn8"]
+[ext_resource type="PackedScene" uid="uid://qv7jlodojtgo" path="res://ui/toast.tscn" id="27_a6jrf"]
+[ext_resource type="PackedScene" uid="uid://cxwajuciqfojc" path="res://ui/esc_menu.tscn" id="28_qsp4k"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_a6jrf"]
 content_margin_left = 4.0
@@ -388,8 +387,8 @@ theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_a6jrf")
 shortcut = SubResource("Shortcut_d13ii")
 shortcut_feedback = false
-icon = ExtResource("5_yaehf")
-action = 13
+icon = ExtResource("16_ryguw")
+action = 12
 main = NodePath("../../..")
 
 [node name="Speed 1" parent="VBoxContainer/Speed and energy" unique_id=49090108 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]

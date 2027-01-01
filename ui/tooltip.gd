@@ -3,6 +3,7 @@ extends PanelContainer
 class_name Tooltip
 
 @export var text: RichTextLabel
+@export var TOOLTIP_SCENE: PackedScene
 
 const ScheduleLogEntryType = Schedule.ScheduleLogEntryType
 
@@ -177,7 +178,7 @@ class EnergyGenerator extends TooltipGenerator:
 	
 
 static func _create_panel() -> Tooltip:
-	return preload("res://tooltip.tscn").instantiate()
+	return preload("res://ui/tooltip.tscn").instantiate()
 
 static func create_generator_tooltip(generator: TooltipGenerator) -> Tooltip:
 	var panel := _create_panel()

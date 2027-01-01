@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://qv7jlodojtgo"]
 
-[ext_resource type="Script" uid="uid://8wxtjq0uvne3" path="res://toast.gd" id="1_uh3k1"]
+[ext_resource type="Script" uid="uid://8wxtjq0uvne3" path="res://ui/toast.gd" id="1_uh3k1"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_uh3k1"]
 content_margin_left = 6.0
