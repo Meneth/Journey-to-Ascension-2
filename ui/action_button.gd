@@ -222,3 +222,5 @@ func _process(_delta: float) -> void:
 			visible = main.tutorial.has_seen_lesson(Tutorial.Lesson.MEDITATION_SPOT_WITH_MANA)
 		UiAction.PATHFIND:
 			visible = main.tutorial.has_seen_lesson(Tutorial.Lesson.MANA)
+		UiAction.TRIGGER_PAUSE:
+			visible = main.tutorial.has_seen_lesson(Tutorial.Lesson.PAUSE_ACTION)

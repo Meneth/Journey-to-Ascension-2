@@ -11,7 +11,7 @@ var _path_prefix := PackedInt64Array()          # rebuilt per simplify_path call
 func _init(map_: MapManager, map_data_: MapManager.MapData) -> void:
 	map = map_
 	map_data = map_data_
-	_build_map_prefixes(map.get_uncovered_bounds())
+	_build_map_prefixes(map.get_uncovered_bounds(map_data))
 
 func _get_tile_cost(tile_id: Vector2i) -> int:
 	return map.get_pathfinding_cost(tile_id, map_data)

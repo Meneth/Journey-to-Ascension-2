@@ -340,7 +340,7 @@ content_margin_right = 0.0
 content_margin_bottom = 0.0
 bg_color = Color(0.2231029, 0.2231029, 0.22310287, 0.6)
 
-[node name="Main" type="Control" unique_id=1511030784 node_paths=PackedStringArray("play_area", "inventory", "permanent_boosts", "schedules_container", "schedule_logs_container", "level_selection_container", "energy_bar", "energy_label", "energy_status_label", "sync_action", "wait_when_done_action", "play_area_container", "esc_menu", "toast", "tutorial", "move_buttons", "interact_button", "pathfind_button", "restart_button", "schedule_erase_buttons")]
+[node name="Main" type="Control" unique_id=1511030784 node_paths=PackedStringArray("play_area", "inventory", "permanent_boosts", "schedules_container", "schedule_logs_container", "level_selection_container", "energy_bar", "energy_label", "energy_status_label", "sync_action", "wait_when_done_action", "play_area_container", "esc_menu", "toast", "tutorial", "move_buttons", "interact_button", "pathfind_button", "restart_button", "pause_action_button", "schedule_erase_buttons", "schedules_and_logs")]
 top_level = true
 texture_filter = 5
 layout_mode = 3
@@ -373,7 +373,9 @@ move_buttons = NodePath("VBoxContainer/Maps, inventory, actions/Inventory and ac
 interact_button = NodePath("VBoxContainer/Maps, inventory, actions/Inventory and actions/HBoxContainer/Actions/Row 2/Interact")
 pathfind_button = NodePath("VBoxContainer/Maps, inventory, actions/Inventory and actions/HBoxContainer/Actions/Row 2/Pathfind")
 restart_button = NodePath("VBoxContainer/Speed and energy/Restart")
+pause_action_button = NodePath("VBoxContainer/Maps, inventory, actions/Inventory and actions/HBoxContainer/Actions/Row 2/Pause")
 schedule_erase_buttons = NodePath("VBoxContainer/Maps, inventory, actions/Inventory and actions/HBoxContainer/Actions/Row 3/Erase buttons")
+schedules_and_logs = NodePath("VBoxContainer/Maps, inventory, actions/Schedules - MarginContainer")
 mana_crystal_energy_amount = 15
 magic_amulet_strength = 0.05
 

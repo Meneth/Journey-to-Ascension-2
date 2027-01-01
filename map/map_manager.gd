@@ -116,6 +116,7 @@ signal went_to_next_map()
 signal active_map_set()
 signal viewed_map_set(old_map: int)
 signal portal_paths_updated()
+signal tile_uncovered(tile: MapTile)
 
 var play_area: PlayArea = null
 var inventory: Inventory = null
@@ -146,7 +147,7 @@ func finish_game_startup() -> void:
 func _process(_delta: float) -> void:
 	if get_viewport_rect() != _viewport_rect:
 		_viewport_rect = get_viewport_rect()
-		apply_fit_transform(get_uncovered_bounds())
+		apply_fit_transform(get_uncovered_bounds(get_viewed_map_data()))
 
 func setup_astar_grid(map_data: MapData) -> void:
 	var astar_grid := AStarGrid2D.new()
@@ -306,7 +307,7 @@ func set_viewed_map(index: int) -> void:
 		map_.visible = false
 	maps[index].visible = true
 
-	apply_fit_transform(get_uncovered_bounds())
+	apply_fit_transform(get_uncovered_bounds(get_viewed_map_data()))
 
 	viewed_map_set.emit(old_map)
 
@@ -358,18 +359,20 @@ func uncover_tiles_around(tile: MapTile, is_repeat: bool) -> void:
 				uncover_tiles_around(adjacent_tile, true)
 	
 	if tile.map_data.index == viewed_map and not is_repeat:
-		apply_fit_transform(get_uncovered_bounds())
+		apply_fit_transform(get_uncovered_bounds(get_viewed_map_data()))
 
 func uncover_tile(tile: MapTile) -> void:
 	if not tile:
 		return
-	tile.map_data.uncovered_tiles[tile.tile_pos] = true
 	tile.visible = true
 	if tile.is_traverisble():
 		tile.map_data.astar_grid.set_point_solid(tile.tile_pos, false)
+	
+	if not tile.map_data.uncovered_tiles.has(tile.tile_pos):
+		tile.map_data.uncovered_tiles[tile.tile_pos] = true
+		tile_uncovered.emit(tile)
 
-func get_uncovered_bounds() -> Rect2i:
-	var map_data := get_viewed_map_data()
+func get_uncovered_bounds(map_data: MapData) -> Rect2i:
 	var uncovered_tiles := map_data.uncovered_tiles
 	assert(not uncovered_tiles.is_empty())
 	var ret: Rect2i = Rect2i(uncovered_tiles.keys()[0], Vector2i(0, 0))

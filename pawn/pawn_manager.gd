@@ -13,6 +13,7 @@ signal toggled_pause(paused: bool)
 signal pawn_created(pawn: Pawn)
 signal pawn_count_increased()
 signal shared_action_completed(action: ScheduleEntryData, tile: MapTile, pawn: Pawn, cost: int)
+signal combat_tick(pawns: Array[Pawn])
 
 var inventory: Inventory
 
@@ -56,6 +57,8 @@ func tick(energy_per_tick: int) -> void:
 func _handle_combat() -> void:
 	for tile in _combat_ticks.keys():
 		var fighters := _combat_ticks[tile]
+		combat_tick.emit(fighters.pawns)
+
 		var num_fighters := fighters.pawns.size()
 		var total_strength := play_area.inventory.calc_strength() * num_fighters
 		total_strength -= tile.defense * num_fighters

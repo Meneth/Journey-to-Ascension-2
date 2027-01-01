@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://x5flpd3vwv0l" path="res://map/tiles/map_tile.tscn" id="1_nnq64"]
 
 [node name="PawnSpawner" unique_id=2005301643 instance=ExtResource("1_nnq64")]
-display_name = "Pawn Spawner"
+display_name = "Ritual Circle"
 enter_cost = 5
 opaque = false
 type = 5

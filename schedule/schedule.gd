@@ -346,6 +346,7 @@ func erase_at(index: int) -> void:
 
 	if next_action > index:
 		next_action -= 1
+		main.tutorial.trigger_lesson(Tutorial.Lesson.EXECUTED_SCHEDULE_EDITING)
 	if last_action_started > index:
 		last_action_started -= 1
 
@@ -355,10 +356,12 @@ func erase_range(start: int, end: int) -> void:
 	var actions_deleted := end - start
 	new_actions = original_actions.slice(0, start)
 	new_actions += original_actions.slice(end)
-	if next_action >= start and next_action < end:
+	if next_action > start and next_action < end:
 		next_action = start
+		main.tutorial.trigger_lesson(Tutorial.Lesson.EXECUTED_SCHEDULE_EDITING)
 	elif next_action >= end:
 		next_action -= actions_deleted
+		main.tutorial.trigger_lesson(Tutorial.Lesson.EXECUTED_SCHEDULE_EDITING)
 	if last_action_started >= start and last_action_started < end:
 		last_action_started = start - 1
 	elif last_action_started >= end:
@@ -380,6 +383,7 @@ func add_action(action: Action, tile_pos: Vector2i, index: int) -> void:
 	if map.is_viewing_active_map():
 		if index < next_action:
 			next_action += 1
+			main.tutorial.trigger_lesson(Tutorial.Lesson.EXECUTED_SCHEDULE_EDITING)
 		if index < last_action_started:
 			last_action_started += 1
 	

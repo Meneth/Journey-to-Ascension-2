@@ -41,7 +41,9 @@ const UiAction = ActionButton.UiAction
 @export var interact_button: ActionButton
 @export var pathfind_button: ActionButton
 @export var restart_button: ActionButton
+@export var pause_action_button: ActionButton
 @export var schedule_erase_buttons: Container
+@export var schedules_and_logs: Container
 @export_group("Constants")
 @export var mana_crystal_energy_amount: int
 @export var magic_amulet_strength: float
@@ -269,6 +271,7 @@ func _on_tile_interacted_with(tile: MapTile) -> void:
 		play_area.map.add_tile_interactions(tile, extra_items)
 		var interaction_mult := 1 + extra_items
 		energy_granted_mult += magic_amulet_strength * interaction_mult
+		ticking.restart_next_frame = true
 
 	remaining_energy += round(tile.energy_granted * energy_granted_mult)
 	inventory.use_item(tile.interaction_item, item_cost)
@@ -341,6 +344,9 @@ func _on_pawn_created(pawn: Pawn) -> void:
 	schedule_logs_container.add_child(log_view)
 	sync_action.visible = pawn.index > 0
 	wait_when_done_action.visible = pawn.index > 0
+
+	if pawn.index > 0:
+		tutorial.trigger_lesson(Tutorial.Lesson.SECOND_PAWN)
 
 func _on_pawn_count_increased() -> void:
 	ticking.restart_next_frame = true
