@@ -3,7 +3,7 @@ name: Export Web
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   workflow_dispatch:   # manual "Run workflow" button, handy for testing
 
 permissions:
