@@ -340,7 +340,7 @@ content_margin_right = 0.0
 content_margin_bottom = 0.0
 bg_color = Color(0.2231029, 0.2231029, 0.22310287, 0.6)
 
-[node name="Main" type="Control" unique_id=1511030784 node_paths=PackedStringArray("play_area", "inventory", "permanent_boosts", "schedules_container", "schedule_logs_container", "level_selection_container", "energy_bar", "energy_label", "energy_status_label", "sync_action", "wait_when_done_action", "play_area_container", "esc_menu", "toast", "tutorial", "move_buttons")]
+[node name="Main" type="Control" unique_id=1511030784 node_paths=PackedStringArray("play_area", "inventory", "permanent_boosts", "schedules_container", "schedule_logs_container", "level_selection_container", "energy_bar", "energy_label", "energy_status_label", "sync_action", "wait_when_done_action", "play_area_container", "esc_menu", "toast", "tutorial", "move_buttons", "interact_button", "pathfind_button", "restart_button", "schedule_erase_buttons")]
 top_level = true
 texture_filter = 5
 layout_mode = 3
@@ -370,6 +370,10 @@ esc_menu = NodePath("EscMenu")
 toast = NodePath("Toast")
 tutorial = NodePath("TutorialPopup")
 move_buttons = NodePath("VBoxContainer/Maps, inventory, actions/Inventory and actions/HBoxContainer/Actions/Row 1")
+interact_button = NodePath("VBoxContainer/Maps, inventory, actions/Inventory and actions/HBoxContainer/Actions/Row 2/Interact")
+pathfind_button = NodePath("VBoxContainer/Maps, inventory, actions/Inventory and actions/HBoxContainer/Actions/Row 2/Pathfind")
+restart_button = NodePath("VBoxContainer/Speed and energy/Restart")
+schedule_erase_buttons = NodePath("VBoxContainer/Maps, inventory, actions/Inventory and actions/HBoxContainer/Actions/Row 3/Erase buttons")
 mana_crystal_energy_amount = 15
 magic_amulet_strength = 0.05
 
@@ -592,7 +596,10 @@ main = NodePath("../../../../../../..")
 [node name="Row 3" type="HBoxContainer" parent="VBoxContainer/Maps, inventory, actions/Inventory and actions/HBoxContainer/Actions" unique_id=791303859]
 layout_mode = 2
 
-[node name="Erase" parent="VBoxContainer/Maps, inventory, actions/Inventory and actions/HBoxContainer/Actions/Row 3" unique_id=753116708 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+[node name="Erase buttons" type="HBoxContainer" parent="VBoxContainer/Maps, inventory, actions/Inventory and actions/HBoxContainer/Actions/Row 3" unique_id=660085703]
+layout_mode = 2
+
+[node name="Erase" parent="VBoxContainer/Maps, inventory, actions/Inventory and actions/HBoxContainer/Actions/Row 3/Erase buttons" unique_id=753116708 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_d2t1y")
 disabled = true
@@ -600,9 +607,9 @@ shortcut = SubResource("Shortcut_hrvbo")
 shortcut_feedback = false
 icon = ExtResource("17_82xsv")
 action = 17
-main = NodePath("../../../../../../..")
+main = NodePath("../../../../../../../..")
 
-[node name="Erase Next" parent="VBoxContainer/Maps, inventory, actions/Inventory and actions/HBoxContainer/Actions/Row 3" unique_id=978275210 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+[node name="Erase Next" parent="VBoxContainer/Maps, inventory, actions/Inventory and actions/HBoxContainer/Actions/Row 3/Erase buttons" unique_id=978275210 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_gngh3")
 disabled = true
@@ -610,9 +617,9 @@ shortcut = SubResource("Shortcut_blkrb")
 shortcut_feedback = false
 icon = ExtResource("18_getpj")
 action = 18
-main = NodePath("../../../../../../..")
+main = NodePath("../../../../../../../..")
 
-[node name="Clear Schedule" parent="VBoxContainer/Maps, inventory, actions/Inventory and actions/HBoxContainer/Actions/Row 3" unique_id=2003469174 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
+[node name="Clear Schedule" parent="VBoxContainer/Maps, inventory, actions/Inventory and actions/HBoxContainer/Actions/Row 3/Erase buttons" unique_id=2003469174 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2
 theme_override_styles/normal = SubResource("StyleBoxFlat_0n3wm")
 disabled = true
@@ -620,7 +627,7 @@ shortcut = SubResource("Shortcut_xuqvo")
 shortcut_feedback = false
 icon = ExtResource("20_1u8w0")
 action = 19
-main = NodePath("../../../../../../..")
+main = NodePath("../../../../../../../..")
 
 [node name="Load Best Path" parent="VBoxContainer/Maps, inventory, actions/Inventory and actions/HBoxContainer/Actions/Row 3" unique_id=78777327 node_paths=PackedStringArray("main") instance=ExtResource("5_lquwl")]
 layout_mode = 2

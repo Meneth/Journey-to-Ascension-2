@@ -206,12 +206,19 @@ func _process(_delta: float) -> void:
 
 	match action:
 		UiAction.CLEAR_SCHEDULE, UiAction.ERASE, UiAction.ERASE_NEXT:
+			visible = main.tutorial.has_seen_lesson(Tutorial.Lesson.TIME_LOOP)
 			_update_schedule_deletion_action()
 		UiAction.LOAD:
 			disabled = not main.has_save(main.SAVE_NAME) and not main.has_save(main.CLEAR_BACKUP_NAME)
 		UiAction.LOAD_BEST_PATH:
+			visible = main.tutorial.has_seen_lesson(Tutorial.Lesson.SECOND_RIP_IN_TIME)
 			var tile := main.play_area.selected_tile
 			var map := main.play_area.map
 			disabled = tile == null or map.get_best_schedules_to_tile(tile) == null
 		UiAction.RESTART:
+			visible = main.tutorial.has_seen_lesson(Tutorial.Lesson.OUT_OF_ENERGY)
 			disabled = not main.ticking.has_ticked_this_loop
+		UiAction.INTERACT:
+			visible = main.tutorial.has_seen_lesson(Tutorial.Lesson.MEDITATION_SPOT_WITH_MANA)
+		UiAction.PATHFIND:
+			visible = main.tutorial.has_seen_lesson(Tutorial.Lesson.MANA)

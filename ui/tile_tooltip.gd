@@ -90,7 +90,7 @@ func _add_tile_cost_tooltip() -> void:
 		if tile.interaction_cost_exponent > 1:
 			var percent = (tile.interaction_cost_exponent - 1.0) * 100
 			_add_paragraph("Cost increases by %d%% each interaction" % percent)
-		if tile.type == MapTile.TileType.MANA_CRYSTAL:
+		if tile.type == MapTile.TileType.MANA_CRYSTAL and main.tutorial.has_seen_lesson(Tutorial.Lesson.RIP_IN_TIME_REPEAT):
 			_add_paragraph("Will repeat until you run out of Energy, keeping the progress each from the previous interaction as the cost increases. So you won't need to run another loop to max it out")
 
 	if tile.action_progress > 0:

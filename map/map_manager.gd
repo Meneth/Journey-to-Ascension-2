@@ -567,6 +567,17 @@ func delete_portal_path(path: StoredSchedules) -> void:
 func get_map_data(index: int) -> MapData:
 	return map_datas[index]
 
+func calc_unique_tile_interactions_of_type(type: MapTile.TileType) -> int:
+	var ret := 0
+
+	for map_data in map_datas:
+		for tile_id in map_data.tile_interact_counts:
+			var tile := get_tile(tile_id, map_data)
+			if tile.type == type:
+				ret += min(map_data.tile_interact_counts[tile_id], 1)
+	
+	return ret
+
 func calc_tile_interactions_of_type(type: MapTile.TileType) -> int:
 	var ret := 0
 

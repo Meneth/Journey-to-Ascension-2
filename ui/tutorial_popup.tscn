@@ -4,6 +4,18 @@
 [ext_resource type="Texture2D" uid="uid://wywilpmw5oxj" path="res://icons/close.png" id="1_p2cmy"]
 [ext_resource type="Script" uid="uid://d2nt0w1bp0yuf" path="res://generic_button.gd" id="1_rgi1k"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xuqvo"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.101960786, 0.101960786, 0.101960786, 0.7529412)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
 [node name="TutorialPopup" type="Control" unique_id=1928519227 node_paths=PackedStringArray("title", "text", "panel", "close_button")]
 layout_mode = 3
 anchors_preset = 15
@@ -32,6 +44,7 @@ offset_right = 250.0
 offset_bottom = 202.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_xuqvo")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=864143004]
 layout_mode = 2

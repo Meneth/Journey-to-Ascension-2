@@ -38,6 +38,10 @@ const UiAction = ActionButton.UiAction
 @export var tutorial: Tutorial
 @export_group("Tutorial Highlight Nodes")
 @export var move_buttons: Container
+@export var interact_button: ActionButton
+@export var pathfind_button: ActionButton
+@export var restart_button: ActionButton
+@export var schedule_erase_buttons: Container
 @export_group("Constants")
 @export var mana_crystal_energy_amount: int
 @export var magic_amulet_strength: float
@@ -153,6 +157,9 @@ func _should_tick(status: TickStatus) -> bool:
 func tick() -> void:
 	var status := get_tick_status()
 	update_energy_bar(status)
+	if remaining_energy <= 0:
+		tutorial.trigger_lesson(Tutorial.Lesson.OUT_OF_ENERGY)
+
 	if not _should_tick(status):
 		return
 
@@ -162,6 +169,7 @@ func tick() -> void:
 		remaining_energy -= ticking.energy_per_tick
 	if remaining_energy <= 0 and not ticking.pause_at_end_of_loop:
 		restart_loop()
+		tutorial.trigger_lesson(Tutorial.Lesson.TIME_LOOP)
 
 func is_paused() -> bool:
 	if Engine.is_editor_hint():
@@ -290,6 +298,7 @@ func _on_ui_action_triggered(action: UiAction) -> void:
 			show_toast("Game loaded")
 		UiAction.RESTART:
 			restart_loop()
+			tutorial.trigger_lesson(Tutorial.Lesson.TIME_LOOP)
 		UiAction.WAIT_WHEN_DONE:
 			ticking.wait_when_any_done = not ticking.wait_when_any_done
 		UiAction.LOAD_BEST_PATH:
