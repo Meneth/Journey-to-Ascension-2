@@ -10,7 +10,7 @@ config_version=5
 
 [application]
 
-config/name="Incremental Scheduler"
+config/name="Journey to Ascension 2"
 run/main_scene="uid://djcopmdumsrbc"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icons/pawn.svg"
