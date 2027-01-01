@@ -40,6 +40,7 @@ enum Lesson {
 	DEFENSE_GOBLIN,
 	DEFENSE_SHIELD,
 	EXECUTED_SCHEDULE_EDITING,
+	END_OF_CONTENT,
 }
 
 const LESSON_TITLES: Dictionary[Lesson, String] = {
@@ -67,6 +68,7 @@ const LESSON_TITLES: Dictionary[Lesson, String] = {
 	Lesson.DEFENSE_GOBLIN: "Armored Enemies",
 	Lesson.DEFENSE_SHIELD: "Shield",
 	Lesson.EXECUTED_SCHEDULE_EDITING: "Editing Completed Actions",
+	Lesson.END_OF_CONTENT: "End of Content",
 }
 
 const LESSON_TEXTS: Dictionary[Lesson, String] = {
@@ -94,6 +96,7 @@ const LESSON_TEXTS: Dictionary[Lesson, String] = {
 	Lesson.DEFENSE_GOBLIN: "In front of you is a goblin decked out in armor. You're unsure if your spears will do anything at all to it.\n\nEnemies's Defense effectively reduces your Pawns Strength by one. If your Strength is 2 and their Defense is 1, that means your Damage output is halved. This reduction happens before accounting for the number of Pawns in the battle",
 	Lesson.DEFENSE_SHIELD: "You've made a shield. This will make it far harder for the goblins to hurt you.\n\nEDefense effectively reduces enemy Strength by one. If their Strength is one and your Defense is one, you'll take no Damage at all",
 	Lesson.EXECUTED_SCHEDULE_EDITING: "You changed a part of the Schedule that's already been completed. This will only take effect during the next Loop.\nNote that however, all position prediction is based on running the Schedule from the start, so until you start a new loop, your Pawn may be going elsewhere than the predictions say. E.G., if you add an extra move, all subsequent moves will be off by one",
+	Lesson.END_OF_CONTENT: "You've reached the end of the game, congrats!\n\nCome back when I've added more to it, and please let me know what you thought of the game!",
 }
 
 func _ready() -> void:
@@ -172,6 +175,8 @@ func _on_entered_tile(tile: MapTile) -> void:
 		trigger_lesson(Lesson.SPEAR_STATION)
 	if tile.log_entry == Schedule.ScheduleLogEntryType.DOOR:
 		trigger_lesson(Lesson.SCHEDULE)
+	if tile.type == MapTile.TileType.END_OF_CONTENT:
+		trigger_lesson(Lesson.END_OF_CONTENT)
 
 func _on_tile_interacted_with(tile: MapTile) -> void:
 	if tile.type == MapTile.TileType.MANA_CRYSTAL:

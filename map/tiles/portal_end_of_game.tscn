@@ -7,6 +7,7 @@ display_name = "Portal - End of game"
 description = "This is the end of content for now, congrats for making it!"
 enter_cost = 5
 opaque = false
+type = 7
 
 [node name="ColorRect" parent="." index="0" unique_id=602336443]
 color = Color(9.62615e-08, 0.7636406, 0.45388317, 1)

@@ -37,6 +37,7 @@ enum TileType {
 	COMBAT,
 	PAWN_SPAWNER,
 	PORTAL,
+	END_OF_CONTENT,
 }
 
 var map_manager: MapManager = null
