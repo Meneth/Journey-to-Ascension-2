@@ -1,0 +1,56 @@
+# .github/workflows/export-web.yml
+name: Export Web
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:   # manual "Run workflow" button, handy for testing
+
+permissions:
+  pages: write
+  id-token: write      # required by the Pages deploy action
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest        # plain runner, no container
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot
+        run: |
+          curl -L -o godot.zip \
+            https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip godot.zip
+          chmod +x Godot_v4.8-stable_linux.x86_64
+          sudo mv Godot_v4.8-stable_linux.x86_64 /usr/local/bin/godot
+          godot --version   # sanity check: must print 4.8.stable
+
+      - name: Install export templates
+        run: |
+          curl -L -o tpz.tpz \
+            https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates
+          unzip tpz.tpz -d /tmp/templates
+          mv /tmp/templates/templates ~/.local/share/godot/export_templates/4.8.stable
+          
+      - name: Export web build
+        run: |
+          mkdir -p build/web
+          godot --headless --export-release "Web" build/web/index.html
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: build/web
+
+  deploy:
+    needs: export
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
